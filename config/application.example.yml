@@ -1,0 +1,19 @@
+# Bu dosyayı config/application.yml olarak kopyalayın ve şifreyi doldurun.
+# config/application.yml git'e eklenmez.
+
+# 8080'i web sitesi (npm --prefix web run serve) kullanıyor; backend yerelde 8081'de çalışır.
+server:
+  port: 8081
+
+spring:
+  datasource:
+    username: ustam_app
+    password: CHANGE_ME
+
+app:
+  jwt:
+    # En az 32 karakter rastgele değer, örn: openssl rand -base64 48
+    secret: CHANGE_ME_TO_A_LONG_RANDOM_SECRET
+  admin:
+    email: admin@ustamnerede.local
+    password: CHANGE_ME

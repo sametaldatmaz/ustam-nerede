@@ -1,0 +1,114 @@
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.category-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--t-base) var(--ease),
+    box-shadow var(--t-base) var(--ease),
+    border-color var(--t-base) var(--ease);
+}
+
+.category-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
+}
+
+.category-card__media {
+  aspect-ratio: 16 / 10;
+}
+
+.category-card__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgb(10 31 61 / 45%));
+}
+
+.category-card:hover .category-card__media img {
+  transform: scale(1.06);
+}
+
+.category-card__icon {
+  position: absolute;
+  top: 0;
+  left: 18px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--tint);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-50%);
+}
+
+.category-card__body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+  padding: 30px 20px 20px;
+}
+
+.category-card__body h3 {
+  font-size: var(--fs-lg);
+}
+
+.category-card__body p {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.category-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 10px;
+  color: var(--teal-600);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+}
+
+.category-card__cta svg {
+  transition: transform var(--t-base) var(--ease);
+}
+
+.category-card:hover .category-card__cta svg {
+  transform: translateX(4px);
+}
+
+@media (max-width: 1024px) {
+  .category-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .category-card__body {
+    padding: 28px 14px 16px;
+  }
+
+  .category-card__body p {
+    display: none;
+  }
+}

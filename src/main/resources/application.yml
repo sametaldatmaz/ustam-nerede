@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: ustam-nerede-backend
+
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/ustam_nerede?serverTimezone=UTC&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true}
+    # Kullanıcı adı / şifre: ortam değişkeni (DB_USERNAME, DB_PASSWORD)
+    # veya git'e eklenmeyen config/application.yml dosyası.
+    username: ${DB_USERNAME:ustam_app}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  jwt:
+    # En az 32 karakterlik gizli anahtar. Ortam değişkeni (JWT_SECRET) veya
+    # git'e eklenmeyen config/application.yml ile verilir; boşsa uygulama açılmaz.
+    secret: ${JWT_SECRET:}
+    expiration: 8h
+  booking:
+    # Bir randevunun ustanın takviminde kapladığı süre (çakışma kontrolü).
+    slot-hours: 2
+    # En fazla kaç gün sonrasına randevu alınabilir.
+    max-days-ahead: 180
+  admin:
+    # İlk yönetici hesabı: e-posta ve şifre verilirse ve bu e-postayla hesap yoksa
+    # uygulama açılışında bir kez oluşturulur. Değerler config/application.yml'de tutulur.
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
