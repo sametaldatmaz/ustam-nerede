@@ -1,0 +1,125 @@
+# Ustam Nerede CI/CD
+# Her push'ta: web sitesi + backend derlenir, testler MySQL ile çalışır.
+# main dalına push'ta ayrıca: jar S3'e yüklenir ve Elastic Beanstalk yeni sürüme geçer.
+# AWS'ye erişim kalıcı anahtar yerine OIDC ile (GitHub kısa süreli kimlik alır); repoda gizli bilgi yoktur.
+
+name: Ustam Nerede CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_REGION: eu-north-1
+  AWS_ROLE_ARN: arn:aws:iam::423714263646:role/github-actions-ustam-deploy
+  EB_BUCKET: elasticbeanstalk-eu-north-1-423714263646
+  EB_APP: ustam-nerede
+  EB_ENV: ustam-nerede-env
+
+jobs:
+  build:
+    name: Derle ve test et
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: ustam_nerede_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Web sitesini derle (web/dist)
+        working-directory: web
+        env:
+          VITE_API_BASE_URL: /api
+        run: |
+          npm ci
+          npm run build
+
+      - name: Backend'i derle, testleri çalıştır, JAR üret
+        env:
+          TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/ustam_nerede_test?serverTimezone=UTC&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: ./mvnw -B clean package
+
+      - name: JAR'ı sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: ustam-nerede-jar
+          path: target/backend-*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: AWS'ye dağıt
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: aws-deploy
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: JAR'ı al
+        uses: actions/download-artifact@v4
+        with:
+          name: ustam-nerede-jar
+
+      - name: AWS kimliği (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: S3'e yükle ve Beanstalk'ı güncelle
+        run: |
+          VERSION="gh-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          JAR=$(ls backend-*.jar | grep -v plain | head -1)
+          aws s3 cp "$JAR" "s3://$EB_BUCKET/ustam-nerede/$VERSION.jar" --only-show-errors
+          aws elasticbeanstalk create-application-version \
+            --application-name "$EB_APP" --version-label "$VERSION" \
+            --source-bundle "S3Bucket=$EB_BUCKET,S3Key=ustam-nerede/$VERSION.jar" \
+            --description "GitHub Actions, commit ${GITHUB_SHA::7}" > /dev/null
+          aws elasticbeanstalk update-environment --environment-name "$EB_ENV" --version-label "$VERSION" > /dev/null
+          echo "Dağıtılıyor: $VERSION"
+          aws elasticbeanstalk wait environment-updated --environment-names "$EB_ENV"
+          aws elasticbeanstalk describe-environments --environment-names "$EB_ENV" \
+            --query 'Environments[0].[VersionLabel,Status,Health]' --output text
+
+      - name: Canlı site kontrolü
+        run: |
+          for path in /actuator/health /api/categories /; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://dsc1qfu3sjdl4.cloudfront.net$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || exit 1
+          done

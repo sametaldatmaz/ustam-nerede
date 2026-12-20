@@ -44,6 +44,24 @@ değişkenlerindedir. Bu dosya git'e eklenmez; paylaşmayın.
 
 ## Yeni sürüm yükleme
 
+### Otomatik: GitHub Actions (önerilen)
+
+Repo: https://github.com/sametaldatmaz/ustam-nerede — iş akışı `.github/workflows/main.yml`.
+
+```
+git push (main) ─► GitHub Actions
+                     1. Derle ve test et: web/dist + Maven, testler MySQL servisiyle
+                     2. AWS'ye dağıt: JAR → S3 → Beanstalk yeni sürüm → canlı site kontrolü
+```
+
+- `main` dalına her push'ta site birkaç dakikada kendiliğinden güncellenir; durum repodaki **Actions** sekmesinde görünür.
+- Pull request'lerde yalnızca derleme ve testler çalışır, dağıtım yapılmaz.
+- AWS'ye bağlantı **OIDC** ile: GitHub her çalışmada kısa süreli kimlik alır ve `github-actions-ustam-deploy`
+  rolünü üstlenir. Rol yalnızca bu reponun `main` dalına güvenir ve yalnızca Beanstalk yetkisi taşır.
+  Bu yüzden GitHub'da AWS anahtarı (secret) saklanmaz; repo public olsa da gizli bilgi yoktur.
+
+### Elle: bilgisayardan
+
 Kodu değiştirdikten sonra proje klasöründe:
 
 ```powershell
