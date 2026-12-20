@@ -118,8 +118,13 @@ jobs:
 
       - name: Canlı site kontrolü
         run: |
+          # Uygulama yeni sürümle açılırken birkaç dakika 502 dönebilir; 5 dakikaya kadar yeniden denenir.
           for path in /actuator/health /api/categories /; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "https://dsc1qfu3sjdl4.cloudfront.net$path")
+            for try in $(seq 1 30); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://dsc1qfu3sjdl4.cloudfront.net$path")
+              [ "$code" = "200" ] && break
+              echo "$path -> $code, bekleniyor ($try/30)"; sleep 10
+            done
             echo "$path -> $code"
             [ "$code" = "200" ] || exit 1
           done
