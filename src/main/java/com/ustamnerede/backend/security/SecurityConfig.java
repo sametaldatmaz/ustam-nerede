@@ -52,7 +52,15 @@ public class SecurityConfig {
                                 "/api/categories", "/api/categories/*",
                                 "/api/providers", "/api/providers/*", "/api/providers/*/reviews").permitAll()
                         .requestMatchers("/api/categories/**", "/api/admin/**").hasRole("ADMIN")
+                        // Herkese açık statik sayfalar (Google Play gizlilik ve hesap silme bağlantıları) ve sağlık kontrolü.
+                        .requestMatchers(HttpMethod.GET, "/gizlilik.html", "/hesap-silme.html", "/sayfa.css",
+                                "/actuator/health").permitAll()
                         .requestMatchers("/error").permitAll()
+                        // Web sitesinin kendisi (index.html, JS/CSS, React sayfa yolları) herkese açık;
+                        // /api ve /actuator altı yukarıdaki kurallara tabidir.
+                        .requestMatchers(request -> HttpMethod.GET.matches(request.getMethod())
+                                && !request.getRequestURI().startsWith("/api/")
+                                && !request.getRequestURI().startsWith("/actuator")).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))

@@ -56,4 +56,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     @Query("select new com.ustamnerede.backend.repository.StatusCount(b.status, count(b)) from Booking b group by b.status")
     List<StatusCount> countByStatus();
+
+    /** Hesap silme: müşterinin tüm randevuları (adres anlık görüntüsünü anonimleştirmek için). */
+    List<Booking> findAllByCustomerId(Long customerId);
+
+    /** Hesap silme: ustanın hâlâ aktif (bekleyen/onaylı) randevuları. */
+    List<Booking> findAllByProviderIdAndStatusIn(Long providerId, Collection<BookingStatus> statuses);
 }

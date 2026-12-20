@@ -27,6 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasItems;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -329,6 +330,45 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.bookingsByStatus.PENDING").isNumber());
         perform(get("/api/admin/providers").param("approved", "false"), adminToken, null)
                 .andExpect(jsonPath("$.content[*].profile.id", hasItem((int) provider.id)));
+    }
+
+    // 16. Hesap silme (Google Play zorunluluğu)
+    @Test
+    void customerCanDeleteOwnAccountAndPersonalDataIsAnonymized() throws Exception {
+        Provider provider = createProvider(true);
+        String email = uniqueEmail("silinecek");
+        String customer = register(email, "CUSTOMER", null);
+        long userId = userRepository.findByEmail(email).orElseThrow().getId();
+        String created = perform(post("/api/bookings"), customer, bookingJson(provider.id, electricId, futureSlot(6)))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long bookingId = ((Number) JsonPath.read(created, "$.id")).longValue();
+
+        mvc.perform(delete("/api/users/me").contentType(MediaType.APPLICATION_JSON).content("{\"password\":\"x\"}"))
+                .andExpect(status().isUnauthorized());
+        perform(delete("/api/users/me"), customer, "{\"password\":\"Yanlis1234\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors.password").exists());
+        perform(delete("/api/users/me"), customer, "{}").andExpect(status().isBadRequest());
+        perform(delete("/api/users/me"), adminToken, "{\"password\":\"" + PASSWORD + "\"}").andExpect(status().isForbidden());
+
+        perform(delete("/api/users/me"), customer, "{\"password\":\"" + PASSWORD + "\"}").andExpect(status().isNoContent());
+        entityManager.flush();
+        entityManager.clear();
+
+        User deleted = userRepository.findById(userId).orElseThrow();
+        assertThat(deleted.getEmail()).doesNotContain("silinecek").endsWith("@silindi.invalid");
+        assertThat(deleted.getFirstName()).isEqualTo("Silinmiş");
+        assertThat(deleted.getPhone()).isNull();
+        assertThat(deleted.isEnabled()).isFalse();
+        assertThat(bookingRepository.findById(bookingId)).hasValueSatisfying(b -> {
+            assertThat(b.getStatus().name()).isEqualTo("CANCELLED");
+            assertThat(b.getAddressLine()).isEqualTo("Hesap silindi");
+        });
+
+        // Eski token ve eski şifre artık çalışmaz; e-posta yeniden kayıt için serbesttir.
+        perform(get("/api/users/me"), customer, null).andExpect(status().isForbidden());
+        perform(post("/api/auth/login"), null, loginJson(email, PASSWORD)).andExpect(status().isUnauthorized());
+        register(email, "CUSTOMER", null);
     }
 
     // ---------- yardımcılar ----------

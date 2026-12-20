@@ -1,3 +1,10 @@
+# Bulut sunucusu (Railway vb.) portu PORT ortam değişkeniyle verir.
+# Yerelde config/application.yml bunu 8081 yapar.
+server:
+  port: ${PORT:8080}
+  # HTTPS'i önündeki proxy sonlandırır; doğru şema/adres için X-Forwarded-* başlıkları okunur.
+  forward-headers-strategy: framework
+
 spring:
   application:
     name: ustam-nerede-backend

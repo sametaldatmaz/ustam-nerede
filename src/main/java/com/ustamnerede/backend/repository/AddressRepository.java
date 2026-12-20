@@ -23,4 +23,7 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Address a set a.defaultAddress = false where a.user.id = :userId and a.defaultAddress = true")
     int clearDefaultForUser(@Param("userId") Long userId);
+
+    /** Hesap silme: kullanıcının pasif olanlar dahil tüm adresleri. */
+    List<Address> findAllByUserId(Long userId);
 }

@@ -1,13 +1,16 @@
 package com.ustamnerede.backend.controller;
 
+import com.ustamnerede.backend.dto.request.AccountDeleteRequest;
 import com.ustamnerede.backend.dto.request.LoginRequest;
 import com.ustamnerede.backend.dto.request.RegisterRequest;
 import com.ustamnerede.backend.dto.response.AuthResponse;
 import com.ustamnerede.backend.dto.response.UserResponse;
+import com.ustamnerede.backend.service.AccountService;
 import com.ustamnerede.backend.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final AccountService accountService;
 
     @PostMapping("/api/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
@@ -35,5 +39,12 @@ public class AuthController {
     @GetMapping("/api/users/me")
     public UserResponse me() {
         return authService.me();
+    }
+
+    /** Kullanıcı kendi hesabını siler (kişisel veriler anonimleştirilir). Şifre onayı istenir. */
+    @DeleteMapping("/api/users/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMe(@Valid @RequestBody AccountDeleteRequest request) {
+        accountService.deleteMine(request);
     }
 }
