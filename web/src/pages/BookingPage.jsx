@@ -11,10 +11,13 @@ import { useToast } from '../context/ToastContext'
 import { CITIES, DISTRICTS } from '../data/turkeyCities'
 import { useAsync } from '../hooks/useAsync'
 import { createBooking } from '../services/bookingService'
+import { fetchPaymentConfig } from '../services/paymentService'
+import { formatMoney } from '../utils/format'
 import { fetchProvider } from '../services/providerService'
-import { PATHS, providerDetailPath } from '../utils/paths'
+import { PATHS, paymentPath, providerDetailPath } from '../utils/paths'
 import { collectErrors } from '../utils/validation'
 import '../components/form/form.css'
+import '../components/payment/payment.css'
 import './pages.css'
 
 const TIME_SLOTS = Array.from({ length: 12 }, (_, index) => `${String(8 + index).padStart(2, '0')}:00`)
@@ -56,6 +59,9 @@ export default function BookingPage() {
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState(null)
+  const payment = useAsync(() => fetchPaymentConfig().catch(() => ({ enabled: false })), [])
+  const paymentEnabled = Boolean(payment.data?.enabled)
+  const [termsAccepted, setTermsAccepted] = useState(false)
 
   if (loading) {
     return (
@@ -97,13 +103,14 @@ export default function BookingPage() {
     event.preventDefault()
     const values = { ...form, categoryId: selectedCategoryId }
     const found = validate(values)
+    if (paymentEnabled && !termsAccepted) found.paymentTermsAccepted = 'Devam etmek için ödeme koşullarını kabul etmelisin.'
     setErrors(found)
     setServerError(null)
     if (Object.keys(found).length > 0) return
 
     setSubmitting(true)
     try {
-      await createBooking({
+      const created = await createBooking({
         providerId: provider.id,
         categoryId: Number(values.categoryId),
         scheduledAt: `${values.date}T${values.time}`,
@@ -111,7 +118,13 @@ export default function BookingPage() {
         district: values.district.trim(),
         addressLine: values.addressLine.trim(),
         description: values.description.trim(),
+        paymentTermsAccepted: paymentEnabled ? termsAccepted : undefined,
       })
+      if (created.payment?.status === 'DEPOSIT_PENDING') {
+        toast.success('Randevu oluşturuldu. Talebin ustaya iletilmesi için kaporayı öde.')
+        navigate(paymentPath(created.id, 'deposit'))
+        return
+      }
       toast.success('Randevu talebin ustaya iletildi. Durumunu "Randevularım" sayfasından takip edebilirsin.')
       navigate(PATHS.myBookings)
     } catch (apiError) {
@@ -268,6 +281,28 @@ export default function BookingPage() {
                   )}
                 />
               </div>
+
+              {paymentEnabled && (
+                <div className="field--full">
+                  <label className={`terms-check ${errors.paymentTermsAccepted ? 'terms-check--error' : ''}`}>
+                    <input
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(event) => {
+                        setTermsAccepted(event.target.checked)
+                        setErrors((previous) => ({ ...previous, paymentTermsAccepted: undefined }))
+                      }}
+                    />
+                    <span>
+                      <strong>{formatMoney(payment.data.depositAmount)} kapora</strong> ödeyeceğimi ve kartımın iyzico'da saklanacağını
+                      kabul ediyorum. Usta işi bitirince ücreti kalem kalem girer; kaporayı düşüp kalan tutarı onayıma sunar.{' '}
+                      {payment.data.approvalHours} saat içinde onaylamaz veya itiraz etmezsem kalan tutar kayıtlı kartımdan çekilir.
+                      Randevu reddedilir ya da iptal edilirse kapora iade edilir.
+                    </span>
+                  </label>
+                  {errors.paymentTermsAccepted && <p className="field__error">{errors.paymentTermsAccepted}</p>}
+                </div>
+              )}
 
               <div className="field--full">
                 <Button type="submit" size="lg" block disabled={submitting || !provider.available}>

@@ -1,6 +1,7 @@
 package com.ustamnerede.backend.entity;
 
 import com.ustamnerede.backend.entity.enums.BookingStatus;
+import com.ustamnerede.backend.entity.enums.PaymentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,16 +9,23 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /** Müşterinin doğrudan seçtiği ustayla oluşturduğu randevu. */
 @Getter
@@ -77,6 +85,42 @@ public class Booking extends BaseEntity {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
+    // --- Ödeme (iyzico) ---
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "payment_status", nullable = false, length = 30)
+    private PaymentStatus paymentStatus = PaymentStatus.NOT_REQUIRED;
+
+    @Column(name = "deposit_amount", precision = 10, scale = 2)
+    private BigDecimal depositAmount;
+
+    /** Usta tarafından girilen kalemlerin toplamı (kapora dahil). */
+    @Column(name = "total_amount", precision = 10, scale = 2)
+    private BigDecimal totalAmount;
+
+    /** Kaporanın ödendiği kartın iyzico jetonu; kart numarası değildir. */
+    @Column(name = "card_token", length = 100)
+    private String cardToken;
+
+    @Column(name = "price_submitted_at")
+    private LocalDateTime priceSubmittedAt;
+
+    @Column(name = "charge_due_at")
+    private LocalDateTime chargeDueAt;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
+
+    /** Müşterinin itiraz gerekçesi ya da son tahsilat hatası. */
+    @Column(name = "payment_note", length = 500)
+    private String paymentNote;
+
+    @BatchSize(size = 50)
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("position")
+    private List<BookingPriceItem> priceItems = new ArrayList<>();
+
     @Setter(AccessLevel.NONE)
     @Version
     @Column(nullable = false)
@@ -88,5 +132,14 @@ public class Booking extends BaseEntity {
         this.addressCity = source.getCity();
         this.addressDistrict = source.getDistrict();
         this.addressLine = source.getAddressLine();
+    }
+
+    /** Kapora düşüldükten sonra müşteriden alınacak tutar. */
+    public BigDecimal remainingAmount() {
+        if (totalAmount == null) {
+            return null;
+        }
+        BigDecimal deposit = depositAmount == null ? BigDecimal.ZERO : depositAmount;
+        return totalAmount.subtract(deposit).max(BigDecimal.ZERO);
     }
 }

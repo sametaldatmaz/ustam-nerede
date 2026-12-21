@@ -8,6 +8,24 @@ export const BOOKING_STATUS = {
   CANCELLED: { label: 'İptal edildi', fg: '#5b6b82', bg: '#eef2f7', icon: 'ban-outline' },
 }
 
+// Ödeme durumları backend PaymentStatus enum'u ile aynıdır.
+export const PAYMENT_STATUS = {
+  DEPOSIT_PENDING: { label: 'Kapora bekleniyor', color: '#b7791f', bg: '#fff6e0' },
+  DEPOSIT_PAID: { label: 'Kapora ödendi', color: '#17406f', bg: '#e3ebf6' },
+  AWAITING_APPROVAL: { label: 'Onayınız bekleniyor', color: '#b7791f', bg: '#fff6e0' },
+  DISPUTED: { label: 'İtiraz edildi', color: '#dc3545', bg: '#fdecee' },
+  PAID: { label: 'Ödendi', color: '#0f9d58', bg: '#e5f6ed' },
+  CHARGE_FAILED: { label: 'Ödeme alınamadı', color: '#dc3545', bg: '#fdecee' },
+  REFUNDED: { label: 'Kapora iade edildi', color: '#5b6b82', bg: '#eef2f7' },
+}
+
+/** 1250.5 -> "1.250,50 TL" (Hermes'te Intl para birimi desteği sınırlı olduğundan elle biçimlenir). */
+export function formatMoney(value) {
+  if (value == null) return ''
+  const [whole, cents] = Number(value).toFixed(2).split('.')
+  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${cents} TL`
+}
+
 export const ROLE_LABELS = { CUSTOMER: 'Müşteri', PROVIDER: 'Usta', ADMIN: 'Yönetici' }
 
 const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']

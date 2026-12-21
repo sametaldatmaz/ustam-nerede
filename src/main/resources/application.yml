@@ -45,3 +45,16 @@ app:
     # uygulama açılışında bir kez oluşturulur. Değerler config/application.yml'de tutulur.
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  payment:
+    # iyzico anahtarları: ortam değişkeni (IYZICO_API_KEY, IYZICO_SECRET_KEY) veya git'e eklenmeyen
+    # config/application.yml. Boşsa ödeme altyapısı kapalıdır, randevular ödemesiz çalışır.
+    api-key: ${IYZICO_API_KEY:}
+    secret-key: ${IYZICO_SECRET_KEY:}
+    # Test (sandbox) ortamı. Gerçek ödeme için: https://api.iyzipay.com
+    base-url: ${IYZICO_BASE_URL:https://sandbox-api.iyzipay.com}
+    # Randevu oluştururken alınan kapora (TL); iş bitince toplam ücretten düşülür.
+    deposit-amount: ${PAYMENT_DEPOSIT_AMOUNT:100.00}
+    # Usta ücreti girdikten sonra müşterinin onay / itiraz süresi; dolunca kayıtlı karttan çekilir.
+    approval-hours: ${PAYMENT_APPROVAL_HOURS:24}
+    # Sitenin dışarıdan erişilen adresi (iyzico ödeme sonrası buraya döner). Boşsa istekten bulunur.
+    public-url: ${APP_PUBLIC_URL:}

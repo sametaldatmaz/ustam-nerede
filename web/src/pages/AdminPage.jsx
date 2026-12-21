@@ -1,7 +1,8 @@
-import { CalendarDays, HardHat, LayoutGrid, LayoutDashboard, Plus, Star, UserCheck, Users } from 'lucide-react'
+import { CalendarDays, CreditCard, HardHat, LayoutGrid, LayoutDashboard, Plus, Star, UserCheck, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import BookingCard from '../components/booking/BookingCard'
+import PriceItemsEditor, { toPriceItems } from '../components/payment/PriceItemsEditor'
 import FormField from '../components/form/FormField'
 import Button from '../components/ui/Button'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/StatusState'
@@ -17,7 +18,8 @@ import {
   setUserEnabled,
 } from '../services/adminService'
 import { createCategory, deleteCategory, updateCategory } from '../services/categoryService'
-import { BOOKING_STATUS, ROLE_LABELS, formatDate } from '../utils/format'
+import { fetchPaymentIssues, resolvePayment } from '../services/paymentService'
+import { BOOKING_STATUS, ROLE_LABELS, formatDate, formatMoney } from '../utils/format'
 import { providerDetailPath } from '../utils/paths'
 import '../components/booking/booking.css'
 import '../components/form/form.css'
@@ -29,6 +31,7 @@ const TABS = [
   { key: 'users', label: 'Kullanıcılar', icon: Users },
   { key: 'providers', label: 'Ustalar', icon: HardHat },
   { key: 'bookings', label: 'Randevular', icon: CalendarDays },
+  { key: 'payments', label: 'Ödeme sorunları', icon: CreditCard },
   { key: 'categories', label: 'Kategoriler', icon: LayoutGrid },
 ]
 
@@ -59,6 +62,7 @@ export default function AdminPage() {
           {tab === 'users' && <UsersTab />}
           {tab === 'providers' && <ProvidersTab />}
           {tab === 'bookings' && <BookingsTab />}
+          {tab === 'payments' && <PaymentIssuesTab />}
           {tab === 'categories' && <CategoriesTab />}
         </div>
       </section>
@@ -274,6 +278,102 @@ function BookingsTab() {
             {data.content.map((booking) => (
               <BookingCard key={booking.id} booking={booking} perspective="admin" />
             ))}
+          </div>
+          <TotalNote page={data} />
+        </>
+      )}
+    </>
+  )
+}
+
+/**
+ * Müşterinin itiraz ettiği ücretler ve kayıtlı karttan çekilemeyen ödemeler.
+ * İtirazda yönetici ücreti aynen onaylayabilir ya da kalemleri düzelterek onaylar; kalan tutar kayıtlı karttan çekilir.
+ * Çekilemeyen ödemeleri müşteri kendisi öder (yeni randevu alması bu ödeme yapılana kadar engellidir).
+ */
+function PaymentIssuesTab() {
+  const toast = useToast()
+  const { data, loading, error, reload } = useAsync(() => fetchPaymentIssues({ size: 50 }), [])
+  const [editingId, setEditingId] = useState(null)
+  const [rows, setRows] = useState([])
+  const [busyId, setBusyId] = useState(null)
+
+  const resolve = async (booking, items) => {
+    const label = items ? 'düzeltilmiş ücretle' : 'ustanın girdiği ücretle'
+    if (!window.confirm(`İtiraz ${label} sonuçlandırılsın mı? Kalan tutar müşterinin kayıtlı kartından çekilecek.`)) return
+    setBusyId(booking.id)
+    try {
+      const updated = await resolvePayment(booking.id, items)
+      if (updated.payment.status === 'PAID') toast.success('Ödeme alındı, itiraz kapatıldı.')
+      else toast.error(updated.payment.note ?? 'Karttan çekilemedi; müşteri kalan tutarı kendisi ödeyecek.')
+      setEditingId(null)
+      reload()
+    } catch (apiError) {
+      toast.error(apiError.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const resolveWithEdits = (booking) => {
+    const { items, error: priceError } = toPriceItems(rows, Number(booking.payment.depositAmount ?? 0))
+    if (priceError) {
+      toast.error(priceError)
+      return
+    }
+    resolve(booking, items)
+  }
+
+  return (
+    <>
+      {loading && <LoadingState />}
+      {error && <ErrorState error={error} onRetry={reload} />}
+      {data && data.content.length === 0 && (
+        <EmptyState title="Bekleyen ödeme sorunu yok" description="Müşteri itirazları ve karttan çekilemeyen ödemeler burada görünür." />
+      )}
+      {data && data.content.length > 0 && (
+        <>
+          <div className="booking-list">
+            {data.content.map((booking) => {
+              const busy = busyId === booking.id
+              const disputed = booking.payment.status === 'DISPUTED'
+              return (
+                <BookingCard key={booking.id} booking={booking} perspective="admin">
+                  {!disputed && <span className="muted">Müşterinin kalan {formatMoney(booking.payment.remainingAmount)} tutarı ödemesi bekleniyor.</span>}
+                  {disputed && editingId !== booking.id && (
+                    <>
+                      <Button size="sm" disabled={busy} onClick={() => resolve(booking, null)}>
+                        Ücreti onayla ve tahsil et
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setEditingId(booking.id)
+                          setRows(booking.payment.items.map((item) => ({ description: item.description, amount: String(item.amount) })))
+                        }}
+                      >
+                        Ücreti düzelt
+                      </Button>
+                    </>
+                  )}
+                  {disputed && editingId === booking.id && (
+                    <div className="inline-panel">
+                      <h4>Düzeltilmiş ücret</h4>
+                      <PriceItemsEditor rows={rows} onChange={setRows} depositAmount={booking.payment.depositAmount} />
+                      <div className="inline-panel__actions">
+                        <Button size="sm" disabled={busy} onClick={() => resolveWithEdits(booking)}>
+                          Düzeltilmiş ücretle tahsil et
+                        </Button>
+                        <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>
+                          Vazgeç
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </BookingCard>
+              )
+            })}
           </div>
           <TotalNote page={data} />
         </>

@@ -14,6 +14,7 @@ import com.ustamnerede.backend.entity.Review;
 import com.ustamnerede.backend.entity.User;
 import com.ustamnerede.backend.entity.enums.BookingStatus;
 
+import java.util.List;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.Locale;
@@ -92,7 +93,17 @@ public final class DtoMapper {
 
         return new BookingResponse(booking.getId(), booking.getStatus(), booking.getScheduledAt(), booking.getDescription(),
                 booking.getCancelReason(), booking.getCreatedAt(), booking.getCancelledAt(), booking.getCompletedAt(),
-                toCategorySummary(booking.getCategory()), providerParty, customerParty, address, reviewed);
+                toCategorySummary(booking.getCategory()), providerParty, customerParty, address, reviewed,
+                toPaymentInfo(booking));
+    }
+
+    private static BookingResponse.PaymentInfo toPaymentInfo(Booking booking) {
+        List<BookingResponse.PriceItem> items = booking.getPriceItems().stream()
+                .map(item -> new BookingResponse.PriceItem(item.getDescription(), item.getAmount()))
+                .toList();
+        return new BookingResponse.PaymentInfo(booking.getPaymentStatus(), booking.getDepositAmount(),
+                booking.getTotalAmount(), booking.remainingAmount(), items, booking.getChargeDueAt(),
+                booking.getPaidAt(), booking.getPaymentNote(), booking.getCardToken() != null);
     }
 
     private static String fullName(User user) {

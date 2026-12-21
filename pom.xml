@@ -35,6 +35,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+		<!-- iyzico ödeme altyapısı (Checkout Form, kayıtlı kartla ödeme, iptal) -->
+		<dependency>
+			<groupId>com.iyzipay</groupId>
+			<artifactId>iyzipay-java</artifactId>
+			<version>2.0.134</version>
+		</dependency>
 		<!-- JWT: Spring Security'nin kendi resource-server desteği (Nimbus JOSE) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

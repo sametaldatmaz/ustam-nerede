@@ -11,6 +11,8 @@ import InfoPage from './pages/InfoPage'
 import LoginPage from './pages/LoginPage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import NotFoundPage from './pages/NotFoundPage'
+import PaymentPage from './pages/PaymentPage'
+import PaymentResultPage from './pages/PaymentResultPage'
 import ProviderDetailPage from './pages/ProviderDetailPage'
 import ProviderPanelPage from './pages/ProviderPanelPage'
 import ProvidersPage from './pages/ProvidersPage'
@@ -44,6 +46,16 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
+      {
+        path: '/odeme/:bookingId',
+        element: (
+          <ProtectedRoute roles={['CUSTOMER']}>
+            <PaymentPage />
+          </ProtectedRoute>
+        ),
+      },
+      // Herkese açık: mobil uygulamadan ödeyen müşteri tarayıcıda oturum açmamış olabilir.
+      { path: PATHS.paymentResult, element: <PaymentResultPage /> },
       {
         path: PATHS.providerPanel,
         element: (

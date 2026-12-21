@@ -34,3 +34,14 @@ export async function createReview({ bookingId, rating, comment }) {
   const { data } = await apiClient.post('/reviews', { bookingId, rating, comment: comment || null })
   return data
 }
+
+export async function fetchBooking(id) {
+  const { data } = await apiClient.get(`/bookings/${id}`)
+  return data
+}
+
+/** Usta işi tamamlarken ücret kalemlerini gönderir (ödeme açıksa zorunlu). */
+export async function completeBooking(id, items) {
+  const { data } = await apiClient.put(`/bookings/${id}/status`, { status: 'COMPLETED', items: items ?? null })
+  return data
+}

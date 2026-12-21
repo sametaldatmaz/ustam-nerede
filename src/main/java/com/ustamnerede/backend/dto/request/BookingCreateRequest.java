@@ -30,5 +30,8 @@ public record BookingCreateRequest(
         String addressLine,
 
         @NotBlank(message = "Yapılacak işi kısaca anlatın.") @Size(max = 1000, message = "Açıklama en fazla 1000 karakter olabilir.")
-        String description) {
+        String description,
+
+        /** Ödeme açıkken zorunlu: kapora ve "itiraz edilmezse kayıtlı karttan tahsil" koşulunun kabulü. */
+        Boolean paymentTermsAccepted) {
 }

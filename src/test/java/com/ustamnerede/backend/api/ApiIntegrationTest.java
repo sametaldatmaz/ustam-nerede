@@ -38,7 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Uçtan uca API testleri: gerçek MySQL test veritabanı, gerçek Security/JWT zinciri.
  * Her test kendi transaction'ında çalışır ve sonunda geri alınır.
  */
-@SpringBootTest
+// Ödeme kapalı: config/application.yml'de iyzico anahtarları olsa bile bu testler ödemesiz akışı dener.
+@SpringBootTest(properties = {"app.payment.api-key=", "app.payment.secret-key="})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional

@@ -1,5 +1,5 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import InlineAlert from '../components/Alert'
@@ -10,8 +10,9 @@ import TextField from '../components/TextField'
 import { getCategoryVisual } from '../data/categoryVisuals'
 import { DISTRICTS } from '../data/turkeyCities'
 import { createBooking } from '../services/bookingService'
+import { fetchPaymentConfig } from '../services/paymentService'
 import { colors, font, radius, shadow, weight } from '../theme'
-import { dayChip, longDay, toLocalDateTime } from '../utils/format'
+import { dayChip, formatMoney, longDay, toLocalDateTime } from '../utils/format'
 import { fullName } from '../utils/text'
 import useStatusBar from '../utils/useStatusBar'
 
@@ -48,6 +49,12 @@ export default function BookingCreateScreen({ navigation, route }) {
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [payment, setPayment] = useState({ enabled: false })
+  const [termsAccepted, setTermsAccepted] = useState(false)
+
+  useEffect(() => {
+    fetchPaymentConfig().then(setPayment)
+  }, [])
 
   const selectedDay = dayIndex != null ? days[dayIndex] : null
   const isPastHour = (h) => {
@@ -69,6 +76,7 @@ export default function BookingCreateScreen({ navigation, route }) {
     if (!district.trim()) e.district = 'İlçe girin.'
     if (!addressLine.trim()) e.addressLine = 'Açık adresi girin.'
     if (!description.trim()) e.description = 'Yapılacak işi kısaca anlatın.'
+    if (payment.enabled && !termsAccepted) e.paymentTermsAccepted = 'Devam etmek için ödeme koşullarını kabul edin.'
     return e
   }
 
@@ -90,6 +98,7 @@ export default function BookingCreateScreen({ navigation, route }) {
         district: district.trim(),
         addressLine: addressLine.trim(),
         description: description.trim(),
+        paymentTermsAccepted: payment.enabled ? termsAccepted : undefined,
       })
       navigation.replace('BookingSuccess', { booking })
     } catch (error) {
@@ -282,6 +291,28 @@ export default function BookingCreateScreen({ navigation, route }) {
           />
         </Step>
 
+        {payment.enabled ? (
+          <Step no={6} title="Ödeme koşulları" error={errors.paymentTermsAccepted}>
+            <Pressable
+              style={styles.terms}
+              onPress={() => {
+                setTermsAccepted((v) => !v)
+                clearError('paymentTermsAccepted')
+              }}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: termsAccepted }}
+            >
+              <Ionicons name={termsAccepted ? 'checkbox' : 'square-outline'} size={24} color={termsAccepted ? colors.teal500 : colors.subtle} />
+              <Text style={styles.termsText}>
+                <Text style={styles.termsStrong}>{formatMoney(payment.depositAmount)} kapora</Text> ödeyeceğimi ve kartımın iyzico'da
+                saklanacağını kabul ediyorum. Usta işi bitirince ücreti girer, kapora düşülerek kalan tutar onayıma sunulur.{' '}
+                {payment.approvalHours} saat içinde onaylamaz veya itiraz etmezsem kalan tutar kayıtlı kartımdan çekilir. Randevu
+                reddedilir veya iptal edilirse kapora iade edilir.
+              </Text>
+            </Pressable>
+          </Step>
+        ) : null}
+
         <Button title="Randevu talebini gönder" icon="paper-plane-outline" onPress={submit} loading={submitting} />
         <Text style={styles.footnote}>Talebiniz ustaya iletilir; usta onayladığında randevunuz kesinleşir.</Text>
       </ScrollView>
@@ -305,6 +336,9 @@ function Step({ no, title, error, children }) {
 }
 
 const styles = StyleSheet.create({
+  terms: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  termsText: { flex: 1, fontSize: font.sm, color: colors.text, lineHeight: 20 },
+  termsStrong: { fontWeight: weight.bold, color: colors.ink },
   flex: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16 },
   providerCard: {

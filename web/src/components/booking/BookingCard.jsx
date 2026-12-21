@@ -2,6 +2,7 @@ import { CalendarDays, Clock, LayoutGrid, MapPin, Phone, UserRound } from 'lucid
 import { Link } from 'react-router-dom'
 import { formatDate, formatTime } from '../../utils/format'
 import { providerDetailPath } from '../../utils/paths'
+import PaymentSummary from '../payment/PaymentSummary'
 import StatusBadge from './StatusBadge'
 import './booking.css'
 
@@ -81,6 +82,8 @@ export default function BookingCard({ booking, perspective = 'customer', childre
 
       <p className="booking-card__desc">{booking.description}</p>
       {booking.cancelReason && <p className="booking-card__reason">Not: {booking.cancelReason}</p>}
+
+      <PaymentSummary payment={booking.payment} perspective={perspective} />
 
       {children && <footer className="booking-card__actions">{children}</footer>}
     </article>

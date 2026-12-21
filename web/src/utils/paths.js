@@ -13,9 +13,14 @@ export const PATHS = {
   contact: '/iletisim',
   terms: '/kullanim-kosullari',
   privacy: '/gizlilik',
+  paymentResult: '/odeme-sonuc',
 }
 
 export const providerDetailPath = (id) => `/ustalar/${encodeURIComponent(id)}`
+
+/** Ödeme sayfası: type 'deposit' (kapora) veya 'remaining' (kalan tutar). */
+export const paymentPath = (bookingId, type = 'deposit') =>
+  `/odeme/${encodeURIComponent(bookingId)}?tur=${type === 'deposit' ? 'kapora' : 'kalan'}`
 
 export const bookingPath = (providerId) => `/randevu/${encodeURIComponent(providerId)}`
 

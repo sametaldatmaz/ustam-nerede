@@ -8,6 +8,25 @@ export const BOOKING_STATUS = {
   CANCELLED: { label: 'İptal edildi', tone: 'muted' },
 }
 
+// Ödeme durumları backend PaymentStatus enum'u ile aynıdır.
+export const PAYMENT_STATUS = {
+  NOT_REQUIRED: { label: 'Ödeme yok', tone: 'muted' },
+  DEPOSIT_PENDING: { label: 'Kapora bekleniyor', tone: 'warning' },
+  DEPOSIT_PAID: { label: 'Kapora ödendi', tone: 'info' },
+  AWAITING_APPROVAL: { label: 'Ücret onayı bekleniyor', tone: 'warning' },
+  DISPUTED: { label: 'İtiraz edildi', tone: 'danger' },
+  PAID: { label: 'Ödendi', tone: 'success' },
+  CHARGE_FAILED: { label: 'Ödeme alınamadı', tone: 'danger' },
+  REFUNDED: { label: 'Kapora iade edildi', tone: 'muted' },
+}
+
+const MONEY = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
+
+/** 1250.5 -> "₺1.250,50" */
+export function formatMoney(value) {
+  return value == null ? '' : MONEY.format(Number(value))
+}
+
 export const ROLE_LABELS = { CUSTOMER: 'Müşteri', PROVIDER: 'Usta', ADMIN: 'Yönetici' }
 
 export function formatDate(value) {

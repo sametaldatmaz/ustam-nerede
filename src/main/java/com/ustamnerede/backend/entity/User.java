@@ -42,4 +42,8 @@ public class User extends BaseEntity {
 
     @Column(nullable = false)
     private boolean enabled = true;
+
+    /** iyzico kart saklama anahtarı: müşterinin iyzico'da saklanan kartları bu anahtar altında durur. */
+    @Column(name = "iyzico_card_user_key", length = 100)
+    private String iyzicoCardUserKey;
 }

@@ -1,4 +1,4 @@
-import { CalendarDays, CheckCircle2, CircleCheck, Eye, UserRoundPen, XCircle } from 'lucide-react'
+import { CalendarDays, CheckCircle2, CircleCheck, Eye, Receipt, UserRoundPen, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import BookingCard from '../components/booking/BookingCard'
 import Alert from '../components/form/Alert'
@@ -10,10 +10,11 @@ import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { CITIES } from '../data/turkeyCities'
 import { useAsync } from '../hooks/useAsync'
-import { fetchProviderBookings, updateBookingStatus } from '../services/bookingService'
+import PriceItemsEditor, { EMPTY_ITEM, toPriceItems } from '../components/payment/PriceItemsEditor'
+import { completeBooking, fetchProviderBookings, updateBookingStatus } from '../services/bookingService'
 import { fetchCategories } from '../services/categoryService'
 import { fetchMyProviderProfile, updateMyProviderProfile } from '../services/providerService'
-import { BOOKING_STATUS, isFuture } from '../utils/format'
+import { BOOKING_STATUS, formatMoney, isFuture } from '../utils/format'
 import { providerDetailPath } from '../utils/paths'
 import '../components/booking/booking.css'
 import '../components/form/form.css'
@@ -66,6 +67,35 @@ function ProviderBookings() {
   const [status, setStatus] = useState('PENDING')
   const { data, loading, error, reload } = useAsync(() => fetchProviderBookings({ status, size: 50 }), [status])
   const [busyId, setBusyId] = useState(null)
+  const [pricingId, setPricingId] = useState(null)
+  const [priceRows, setPriceRows] = useState([{ ...EMPTY_ITEM }])
+
+  // Ödeme açıksa usta işi bitirirken ücreti kalem kalem girer; müşteri onaylayınca kayıtlı karttan çekilir.
+  const openPricing = (booking) => {
+    setPricingId(booking.id)
+    setPriceRows([{ description: 'İşçilik', amount: '' }])
+  }
+
+  const submitCompletion = async (booking) => {
+    const { items, total, error: priceError } = toPriceItems(priceRows, Number(booking.payment.depositAmount ?? 0))
+    if (priceError) {
+      toast.error(priceError)
+      return
+    }
+    const remaining = Math.max(total - Number(booking.payment.depositAmount ?? 0), 0)
+    if (!window.confirm(`Toplam ücret ${formatMoney(total)}. Müşteri onaylayınca kalan ${formatMoney(remaining)} kartından çekilecek. Gönderilsin mi?`)) return
+    setBusyId(booking.id)
+    try {
+      await completeBooking(booking.id, items)
+      toast.success('İş tamamlandı, ücret müşterinin onayına gönderildi.')
+      setPricingId(null)
+      reload()
+    } catch (apiError) {
+      toast.error(apiError.message)
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   const change = async (booking, target, confirmText) => {
     if (confirmText && !window.confirm(confirmText)) return
@@ -107,7 +137,12 @@ function ProviderBookings() {
               <BookingCard key={booking.id} booking={booking} perspective="provider">
                 {booking.status === 'PENDING' && (
                   <>
-                    <Button size="sm" disabled={busy || !isFuture(booking.scheduledAt)} onClick={() => change(booking, 'CONFIRMED')}>
+                    <Button
+                      size="sm"
+                      disabled={busy || !isFuture(booking.scheduledAt) || booking.payment?.status === 'DEPOSIT_PENDING'}
+                      title={booking.payment?.status === 'DEPOSIT_PENDING' ? 'Müşteri kaporayı ödeyince onaylayabilirsin' : undefined}
+                      onClick={() => change(booking, 'CONFIRMED')}
+                    >
                       <CircleCheck size={16} aria-hidden="true" /> Onayla
                     </Button>
                     <Button variant="secondary" size="sm" disabled={busy} onClick={() => change(booking, 'REJECTED', 'Bu randevu talebini reddetmek istediğine emin misin?')}>
@@ -118,6 +153,26 @@ function ProviderBookings() {
                 {booking.status === 'CONFIRMED' &&
                   (isFuture(booking.scheduledAt) ? (
                     <span className="muted">Randevu saati geldiğinde işi tamamlandı olarak işaretleyebilirsin.</span>
+                  ) : booking.payment?.status === 'DEPOSIT_PAID' ? (
+                    pricingId === booking.id ? (
+                      <div className="inline-panel">
+                        <h4>İş ücreti</h4>
+                        <p className="muted">İşçilik ve kullandığın malzemeleri ayrı kalemler halinde yaz. Ödenen kapora toplamdan düşülür.</p>
+                        <PriceItemsEditor rows={priceRows} onChange={setPriceRows} depositAmount={booking.payment.depositAmount} />
+                        <div className="inline-panel__actions">
+                          <Button size="sm" disabled={busy} onClick={() => submitCompletion(booking)}>
+                            <CheckCircle2 size={16} aria-hidden="true" /> İşi tamamla ve ücreti gönder
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setPricingId(null)}>
+                            Vazgeç
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <Button size="sm" disabled={busy} onClick={() => openPricing(booking)}>
+                        <Receipt size={16} aria-hidden="true" /> Ücreti gir ve işi tamamla
+                      </Button>
+                    )
                   ) : (
                     <Button size="sm" disabled={busy} onClick={() => change(booking, 'COMPLETED', 'İşi tamamlandı olarak işaretlemek istiyor musun?')}>
                       <CheckCircle2 size={16} aria-hidden="true" /> Tamamlandı olarak işaretle

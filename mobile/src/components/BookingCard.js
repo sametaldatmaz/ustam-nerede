@@ -2,19 +2,26 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { getCategoryVisual } from '../data/categoryVisuals'
 import { colors, font, radius, shadow, weight } from '../theme'
-import { formatDate, formatTime, isFuture } from '../utils/format'
+import { formatDate, formatMoney, formatTime, isFuture } from '../utils/format'
 import Avatar from './Avatar'
 import Button from './Button'
+import PaymentInfo from './PaymentInfo'
+import TextField from './TextField'
+import { useState } from 'react'
 import StatusBadge from './StatusBadge'
 
 /** Müşterinin randevu kartı: usta, kategori, tarih, saat, adres, açıklama, durum ve işlemler. */
-export default function BookingCard({ booking, onReview, onCancel, onOpenProvider, cancelling }) {
+export default function BookingCard({ booking, onReview, onCancel, onOpenProvider, cancelling, onPay, onApprove, onDispute, paymentBusy }) {
   const b = booking
   const v = getCategoryVisual(b.category?.name)
   const [firstName, ...rest] = (b.provider?.fullName ?? '').split(' ')
   const address = [b.address?.addressLine, b.address?.district, b.address?.city].filter(Boolean).join(', ')
   const canCancel = (b.status === 'PENDING' || b.status === 'CONFIRMED') && isFuture(b.scheduledAt)
   const canReview = b.status === 'COMPLETED' && !b.reviewed
+  const pay = b.payment?.status
+  const needsDeposit = pay === 'DEPOSIT_PENDING' && (b.status === 'PENDING' || b.status === 'CONFIRMED')
+  const [disputing, setDisputing] = useState(false)
+  const [reason, setReason] = useState('')
 
   return (
     <View style={styles.card}>
@@ -59,6 +66,63 @@ export default function BookingCard({ booking, onReview, onCancel, onOpenProvide
         <Info icon="chatbox-ellipses-outline" text={`${b.status === 'REJECTED' ? 'Ret' : 'İptal'} nedeni: ${b.cancelReason}`} />
       ) : null}
 
+      <PaymentInfo payment={b.payment} />
+      {needsDeposit && onPay ? (
+        <Button
+          title={`Kaporayı öde (${formatMoney(b.payment.depositAmount)})`}
+          icon="card-outline"
+          size="md"
+          onPress={() => onPay('deposit')}
+          loading={paymentBusy}
+          style={styles.payButton}
+        />
+      ) : null}
+      {pay === 'CHARGE_FAILED' && onPay ? (
+        <Button
+          title={`Kalan tutarı öde (${formatMoney(b.payment.remainingAmount)})`}
+          icon="card-outline"
+          size="md"
+          onPress={() => onPay('remaining')}
+          loading={paymentBusy}
+          style={styles.payButton}
+        />
+      ) : null}
+      {pay === 'AWAITING_APPROVAL' && onApprove ? (
+        disputing ? (
+          <View style={styles.dispute}>
+            <TextField
+              label="İtiraz sebebi"
+              value={reason}
+              onChangeText={setReason}
+              multiline
+              maxLength={500}
+              placeholder="Örn. Telefonda 500 TL denmişti."
+            />
+            <View style={styles.actions}>
+              <Button
+                title="İtirazı gönder"
+                size="md"
+                loading={paymentBusy}
+                onPress={() => onDispute(reason.trim(), () => setDisputing(false))}
+                style={{ flex: 1 }}
+              />
+              <Button title="Vazgeç" variant="ghost" size="md" onPress={() => setDisputing(false)} style={{ flex: 1 }} />
+            </View>
+          </View>
+        ) : (
+          <View style={styles.actions}>
+            <Button
+              title={`Onayla · ${formatMoney(b.payment.remainingAmount)}`}
+              icon="checkmark-circle-outline"
+              size="md"
+              onPress={onApprove}
+              loading={paymentBusy}
+              style={{ flex: 1 }}
+            />
+            <Button title="İtiraz et" icon="alert-circle-outline" variant="outline" size="md" onPress={() => setDisputing(true)} style={{ flex: 1 }} />
+          </View>
+        )
+      ) : null}
       {b.status === 'COMPLETED' && b.reviewed ? (
         <View style={styles.reviewed}>
           <Ionicons name="star" size={14} color={colors.star} />
@@ -96,6 +160,8 @@ function Info({ icon, text }) {
 }
 
 const styles = StyleSheet.create({
+  payButton: { marginTop: 12 },
+  dispute: { marginTop: 12 },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, marginBottom: 14, ...shadow.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   catIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },

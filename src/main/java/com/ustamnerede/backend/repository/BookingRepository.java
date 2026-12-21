@@ -2,6 +2,9 @@ package com.ustamnerede.backend.repository;
 
 import com.ustamnerede.backend.entity.Booking;
 import com.ustamnerede.backend.entity.enums.BookingStatus;
+import com.ustamnerede.backend.entity.enums.PaymentStatus;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -62,4 +65,21 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     /** Hesap silme: ustanın hâlâ aktif (bekleyen/onaylı) randevuları. */
     List<Booking> findAllByProviderIdAndStatusIn(Long providerId, Collection<BookingStatus> statuses);
+
+    /** Ödeme işlemleri için satır kilidiyle okuma: aynı randevudan iki kez tahsilat yapılmasını engeller. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
+    @Query("select b from Booking b where b.id = :id")
+    Optional<Booking> findDetailedByIdForUpdate(@Param("id") Long id);
+
+    /** Onay süresi dolmuş, kalan tutarı otomatik çekilecek randevular. */
+    @Query("select b.id from Booking b where b.paymentStatus = :status and b.chargeDueAt <= :now")
+    List<Long> findIdsDueForCharge(@Param("status") PaymentStatus status, @Param("now") LocalDateTime now);
+
+    /** Müşterinin ödenmemiş (karttan çekilememiş) borcu var mı? */
+    boolean existsByCustomerIdAndPaymentStatus(Long customerId, PaymentStatus status);
+
+    /** Yönetici: itiraz edilen ve tahsil edilemeyen ödemeler. */
+    @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
+    Page<Booking> findAllByPaymentStatusIn(Collection<PaymentStatus> statuses, Pageable pageable);
 }

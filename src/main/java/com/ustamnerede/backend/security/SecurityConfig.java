@@ -52,6 +52,10 @@ public class SecurityConfig {
                                 "/api/categories", "/api/categories/*",
                                 "/api/providers", "/api/providers/*", "/api/providers/*/reviews").permitAll()
                         .requestMatchers("/api/categories/**", "/api/admin/**").hasRole("ADMIN")
+                        // Ödeme: ayarlar herkese açık; iyzico dönüşü kimliksiz gelir (ödeme kaydı tahmin edilemeyen
+                        // bir numarayla bulunur, sonuç iyzico'dan sorgulanır).
+                        .requestMatchers(HttpMethod.GET, "/api/payments/config").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/payments/callback/*").permitAll()
                         // Herkese açık statik sayfalar (Google Play gizlilik ve hesap silme bağlantıları) ve sağlık kontrolü.
                         .requestMatchers(HttpMethod.GET, "/gizlilik.html", "/hesap-silme.html", "/sayfa.css",
                                 "/actuator/health").permitAll()

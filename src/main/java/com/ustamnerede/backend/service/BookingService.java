@@ -53,6 +53,7 @@ public class BookingService {
     private final ReviewRepository reviewRepository;
     private final CurrentUserService currentUserService;
     private final AppProperties properties;
+    private final PaymentService paymentService;
     private final Clock clock;
 
     @Transactional
@@ -94,6 +95,7 @@ public class BookingService {
         booking.setScheduledAt(scheduledAt);
         booking.setDescription(request.description().trim());
         booking.setStatus(BookingStatus.PENDING);
+        paymentService.prepareNewBooking(booking, customer, request.paymentTermsAccepted());
         bookingRepository.saveAndFlush(booking);
         return DtoMapper.toBooking(booking, Viewer.CUSTOMER, false);
     }
@@ -142,14 +144,19 @@ public class BookingService {
                 if (!booking.getScheduledAt().isAfter(now)) {
                     throw ApiException.conflict("Saati geçmiş bir randevu onaylanamaz.");
                 }
+                paymentService.ensureDepositPaid(booking);
                 providerRepository.findByIdForUpdate(me.getId());
                 ensureNoConflict(me, booking.getScheduledAt(), EnumSet.of(BookingStatus.CONFIRMED), booking.getId());
             }
-            case REJECTED -> booking.setCancelReason(InputNormalizer.text(request.reason()));
+            case REJECTED -> {
+                paymentService.refundDepositIfPaid(booking);
+                booking.setCancelReason(InputNormalizer.text(request.reason()));
+            }
             case COMPLETED -> {
                 if (booking.getScheduledAt().isAfter(now)) {
                     throw ApiException.conflict("Randevu saati gelmeden tamamlandı olarak işaretlenemez.");
                 }
+                paymentService.submitPrice(booking, request.items());
                 booking.setCompletedAt(now);
             }
             default -> throw new IllegalStateException("Beklenmeyen durum: " + target);
@@ -171,6 +178,7 @@ public class BookingService {
         if (!booking.getScheduledAt().isAfter(now)) {
             throw ApiException.conflict("Saati geçmiş bir randevu iptal edilemez.");
         }
+        paymentService.refundDepositIfPaid(booking);
         booking.setStatus(BookingStatus.CANCELLED);
         booking.setCancelReason(InputNormalizer.text(request == null ? null : request.reason()));
         booking.setCancelledAt(now);
