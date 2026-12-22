@@ -151,12 +151,13 @@ function ProviderBookings() {
                   </>
                 )}
                 {booking.status === 'CONFIRMED' &&
-                  (isFuture(booking.scheduledAt) ? (
-                    <span className="muted">Randevu saati geldiğinde işi tamamlandı olarak işaretleyebilirsin.</span>
-                  ) : booking.payment?.status === 'DEPOSIT_PAID' ? (
+                  (booking.payment?.status === 'DEPOSIT_PAID' ? (
                     pricingId === booking.id ? (
                       <div className="inline-panel">
                         <h4>İş ücreti</h4>
+                        {isFuture(booking.scheduledAt) && (
+                          <p className="muted">Randevu saati henüz gelmedi. Yalnızca işi gerçekten bitirdiysen ücreti gönder.</p>
+                        )}
                         <p className="muted">İşçilik ve kullandığın malzemeleri ayrı kalemler halinde yaz. Ödenen kapora toplamdan düşülür.</p>
                         <PriceItemsEditor rows={priceRows} onChange={setPriceRows} depositAmount={booking.payment.depositAmount} />
                         <div className="inline-panel__actions">

@@ -287,11 +287,7 @@ class ApiIntegrationTest {
         perform(put("/api/bookings/" + bookingId + "/status"), provider.token, "{\"status\":\"CONFIRMED\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.address.addressLine").value("Test Sok. No:1"));
-        perform(put("/api/bookings/" + bookingId + "/status"), provider.token, "{\"status\":\"COMPLETED\"}")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Randevu saati gelmeden tamamlandı olarak işaretlenemez."));
-
-        moveBookingToPast(bookingId);
+        // Usta işi randevu saatinden önce bitirebilir.
         perform(put("/api/bookings/" + bookingId + "/status"), provider.token, "{\"status\":\"COMPLETED\"}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
 
@@ -395,15 +391,6 @@ class ApiIntegrationTest {
         perform(put("/api/admin/providers/" + providerId + "/approval"), adminToken, "{\"value\":true}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.approved").value(true));
-    }
-
-    private void moveBookingToPast(long bookingId) {
-        entityManager.flush();
-        entityManager.createQuery("update Booking b set b.scheduledAt = :at where b.id = :id")
-                .setParameter("at", LocalDateTime.now().minusHours(3))
-                .setParameter("id", bookingId)
-                .executeUpdate();
-        entityManager.clear();
     }
 
     private String register(String email, String role, String city) throws Exception {

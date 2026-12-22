@@ -35,6 +35,7 @@ build/
 ### Yerel gizli ayarlar ###
 /config/application.yml
 /config/aws-gizli.env
+/config/*-hesaplar.txt
 /db/local-setup.sql
 
 ### AWS paketi (aws-paket.ps1 çıktısı) ###

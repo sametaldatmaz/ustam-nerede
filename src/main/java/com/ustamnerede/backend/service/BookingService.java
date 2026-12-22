@@ -153,9 +153,7 @@ public class BookingService {
                 booking.setCancelReason(InputNormalizer.text(request.reason()));
             }
             case COMPLETED -> {
-                if (booking.getScheduledAt().isAfter(now)) {
-                    throw ApiException.conflict("Randevu saati gelmeden tamamlandı olarak işaretlenemez.");
-                }
+                // Usta işi randevu saatinden önce de bitirebilir; müşterinin onay süresi submitPrice'ta korunur.
                 paymentService.submitPrice(booking, request.items());
                 booking.setCompletedAt(now);
             }

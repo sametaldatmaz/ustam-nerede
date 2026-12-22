@@ -189,6 +189,25 @@ class PaymentFlowTest {
         assertThat(gateway.charged).containsExactly(new BigDecimal("750.00"));
     }
 
+    // Usta işi erken bitirebilir; otomatik çekim süresi yine de randevu saatinden başlar.
+    @Test
+    void earlyCompletionIsAllowedButAutoChargeWaitsForAppointmentTime() throws Exception {
+        long id = paidAndConfirmed();
+        perform(put("/api/bookings/" + id + "/status"), provider.token,
+                "{\"status\":\"COMPLETED\",\"items\":[{\"description\":\"İşçilik\",\"amount\":300}]}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.payment.status").value("AWAITING_APPROVAL"))
+                .andExpect(jsonPath("$.payment.chargeDueAt").value(startsWith(
+                        futureSlot(3).plusHours(24).truncatedTo(ChronoUnit.MINUTES).toString())));
+
+        // Müşteri beklemeden onaylayıp ödeyebilir.
+        perform(post("/api/payments/bookings/" + id + "/approve"), customer, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.payment.status").value("PAID"));
+        assertThat(gateway.charged).containsExactly(new BigDecimal("200.00"));
+    }
+
     @Test
     void completingWithoutPriceOrBelowDepositIsRejected() throws Exception {
         long id = paidAndConfirmed();

@@ -142,7 +142,10 @@ public class PaymentService {
             return;
         }
         booking.setPaymentStatus(PaymentStatus.AWAITING_APPROVAL);
-        booking.setChargeDueAt(now.plusHours(properties.payment().approvalHours()));
+        // İş erken bitirildiyse süre randevu saatinden başlar: usta gelmeden ücret girse bile
+        // müşterinin kartından randevu saatinden önce otomatik çekim yapılamaz.
+        LocalDateTime approvalStart = booking.getScheduledAt().isAfter(now) ? booking.getScheduledAt() : now;
+        booking.setChargeDueAt(approvalStart.plusHours(properties.payment().approvalHours()));
         booking.setPaymentNote(null);
     }
 
