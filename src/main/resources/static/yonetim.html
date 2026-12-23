@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Yönetim - Ustam Nerede?</title>
+    <title>Admin Paneli - Ustam Nerede?</title>
     <link rel="icon" href="favicon.svg">
     <link rel="stylesheet" href="stil.css">
 </head>
@@ -15,11 +15,32 @@
 </div>
 
 <div class="icerik">
-    <h1>Yönetim Paneli</h1>
+    <h1>Admin Paneli</h1>
     <div class="kartlar" id="ozet"></div>
+
+    <h2>Yeni Usta Başvuruları</h2>
+    <div id="basvurular"></div>
 
     <h2>Ustalar</h2>
     <div class="tablo" id="ustalar"></div>
+    <div id="ustaDetayi"></div>
+
+    <h2>Kullanıcılar</h2>
+    <div class="tablo" id="kullanicilar"></div>
+
+    <h2>Hizmet Kategorileri</h2>
+    <form class="kutu satir" id="kategoriFormu">
+        <div>
+            <label for="kategoriAdi">Yeni kategori</label>
+            <input id="kategoriAdi" name="name" maxlength="60" required>
+        </div>
+        <div>
+            <label for="kategoriAciklama">Açıklama</label>
+            <input id="kategoriAciklama" name="description" maxlength="255">
+        </div>
+        <button>Ekle</button>
+    </form>
+    <div class="tablo" id="kategoriler"></div>
 
     <h2>Randevular</h2>
     <div class="tablo" id="randevular"></div>
@@ -31,50 +52,159 @@
 <script src="ortak.js"></script>
 <script>
 girisGerekli("ADMIN");
+const ROLLER = { CUSTOMER: "Müşteri", PROVIDER: "Usta", ADMIN: "Admin" };
+let kategoriListesi = [];
+
+function tablo(basliklar, satirlar) {
+    return "<table><tr>" + basliklar.map(b => `<th>${b}</th>`).join("") + "</tr>"
+        + satirlar.map(s => "<tr>" + s.map(h => `<td>${h}</td>`).join("") + "</tr>").join("") + "</table>";
+}
+
+function basvuruKutusu(kayit, dugmeler) {
+    const u = kayit.provider;
+    const b = kayit.application;
+    const belgeler = b.documents.map(d =>
+        `<button class="gri" onclick="belgeAc(${u.profile.id}, '${d.type}')">${BELGELER[d.type]}</button>`).join(" ");
+    return `
+        <div class="kutu">
+            <h3>${temizle(u.profile.firstName)} ${temizle(u.profile.lastName)} <span class="etiket">${BASVURULAR[b.status]}</span></h3>
+            <p><b>İletişim:</b> ${temizle(u.email)} · ${temizle(u.phone || "Telefon yok")}</p>
+            <p><b>İşletme:</b> ${temizle(b.businessName || "Bilgi yok")}</p>
+            <p><b>İşletme adresi:</b> ${temizle(b.businessAddress || "Bilgi yok")}</p>
+            <p><b>Vergi no:</b> ${temizle(b.taxNumber || "Bilgi yok")}</p>
+            <p><b>Hizmetler:</b> ${temizle(u.profile.categories.map(k => k.name).join(", ") || "Bilgi yok")} · ${temizle(u.profile.city)}</p>
+            <p><b>Deneyim:</b> ${u.profile.experienceYears == null ? "Belirtilmemiş" : u.profile.experienceYears + " yıl"}</p>
+            ${b.reviewNote ? `<p><b>Ret sebebi:</b> ${temizle(b.reviewNote)}</p>` : ""}
+            <p><b>Belgeler:</b> ${belgeler || "Belge yüklenmemiş"}</p>
+            ${dugmeler}
+        </div>`;
+}
+
+function onayDugmeleri(kayit) {
+    const id = kayit.provider.profile.id;
+    return `<button class="yesil" onclick="ustaOnay(${id}, true)">Onayla</button>
+        <details>
+            <summary>Reddet</summary>
+            <form onsubmit="basvuruReddet(event, ${id})">
+                <textarea name="sebep" rows="2" maxlength="500" placeholder="Ret sebebi (usta bunu görecek)" required></textarea>
+                <button class="kirmizi">Reddet</button>
+            </form>
+        </details>`;
+}
 
 async function listele() {
-    const o = await api("GET", "/admin/stats");
-    goster("ozet", [["Müşteri", o.customers], ["Usta", o.providers], ["Onay bekleyen usta", o.pendingProviders], ["Randevu", o.totalBookings]]
+    const [o, basvurular, ustalar, kullanicilar, kategoriler, randevular, sorunlar] = await Promise.all([
+        api("GET", "/admin/stats"),
+        api("GET", "/admin/applications?size=50"),
+        api("GET", "/admin/providers?size=50"),
+        api("GET", "/admin/users?size=50"),
+        api("GET", "/admin/categories"),
+        api("GET", "/admin/bookings?size=50"),
+        api("GET", "/admin/payments/issues?size=50")
+    ]);
+    kategoriListesi = kategoriler;
+
+    goster("ozet", [["Yeni başvuru", basvurular.totalElements], ["Müşteri", o.customers], ["Usta", o.providers], ["Randevu", o.totalBookings]]
         .map(([ad, sayi]) => `<div class="kart"><h3>${sayi}</h3><p class="soluk">${ad}</p></div>`).join(""));
 
-    const ustalar = await api("GET", "/admin/providers?size=50");
-    goster("ustalar", `<table>
-        <tr><th>Ad Soyad</th><th>E-posta</th><th>İl</th><th>Durum</th><th></th></tr>
-        ${ustalar.content.map(u => `<tr>
-            <td>${temizle(u.profile.firstName)} ${temizle(u.profile.lastName)}</td>
-            <td>${temizle(u.email)}</td>
-            <td>${temizle(u.profile.city)}</td>
-            <td>${u.approved ? "Onaylı" : "Onay bekliyor"}</td>
-            <td><button class="${u.approved ? "gri" : "yesil"}" onclick="ustaOnay(${u.profile.id}, ${!u.approved})">${u.approved ? "Onayı kaldır" : "Onayla"}</button></td>
-        </tr>`).join("")}
-    </table>`);
+    goster("basvurular", basvurular.content.map(b => basvuruKutusu(b, onayDugmeleri(b))).join("")
+        || '<p class="soluk">Bekleyen başvuru yok.</p>');
 
-    const randevular = await api("GET", "/admin/bookings?size=50");
-    goster("randevular", `<table>
-        <tr><th>No</th><th>Müşteri</th><th>Usta</th><th>Tarih</th><th>Durum</th><th>Ödeme</th></tr>
-        ${randevular.content.map(r => `<tr>
-            <td>${r.id}</td>
-            <td>${temizle(r.customer.fullName)}</td>
-            <td>${temizle(r.provider.fullName)}</td>
-            <td>${tarih(r.scheduledAt)}</td>
-            <td>${DURUMLAR[r.status]}</td>
-            <td>${r.payment ? ODEMELER[r.payment.status] : ""}</td>
-        </tr>`).join("")}
-    </table>`);
+    goster("ustalar", tablo(["Ad Soyad", "E-posta", "İl", "Durum", ""], ustalar.content.map(u => [
+        temizle(u.profile.firstName + " " + u.profile.lastName),
+        temizle(u.email),
+        temizle(u.profile.city),
+        u.approved ? "Onaylı" : "Onaylı değil",
+        `<button onclick="ustaAc(${u.profile.id})">Bilgi ve belgeler</button>`
+            + (u.approved ? ` <button class="gri" onclick="ustaOnay(${u.profile.id}, false)">Onayı kaldır</button>` : "")
+    ])));
 
-    const sorunlar = await api("GET", "/admin/payments/issues?size=50");
+    goster("kullanicilar", tablo(["Ad Soyad", "E-posta", "Rol", "Durum", ""], kullanicilar.content.map(k => [
+        temizle(k.firstName + " " + k.lastName),
+        temizle(k.email),
+        ROLLER[k.role],
+        k.enabled ? "Açık" : "Kapalı",
+        k.role === "ADMIN" ? "" : `<button class="${k.enabled ? "kirmizi" : "yesil"}" onclick="hesapDurumu(${k.id}, ${!k.enabled})">${k.enabled ? "Hesabı kapat" : "Hesabı aç"}</button>`
+    ])));
+
+    goster("kategoriler", tablo(["Kategori", "Açıklama", "Durum", ""], kategoriler.map(k => [
+        temizle(k.name),
+        temizle(k.description),
+        k.active ? "Yayında" : "Gizli",
+        `<button class="${k.active ? "gri" : "yesil"}" onclick="kategoriDurumu(${k.id}, ${!k.active})">${k.active ? "Gizle" : "Yayınla"}</button>`
+    ])));
+
+    goster("randevular", tablo(["No", "Müşteri", "Usta", "Tarih", "Durum", "Ödeme"], randevular.content.map(r => [
+        r.id,
+        temizle(r.customer.fullName),
+        temizle(r.provider.fullName),
+        tarih(r.scheduledAt),
+        DURUMLAR[r.status],
+        r.payment ? ODEMELER[r.payment.status] : ""
+    ])));
+
     goster("sorunlar", sorunlar.content.map(r => randevuKutusu(r, r.customer,
         r.payment.status === "DISPUTED"
             ? `<button onclick="itirazKapat(${r.id})">Ücreti onayla ve tahsil et</button>` : "")).join("")
         || '<p class="soluk">Ödeme sorunu yok.</p>');
 }
 
-function ustaOnay(id, onay) {
+function islemYap(yontem, yol, veri, yazi) {
     calistir(async () => {
-        await api("PUT", "/admin/providers/" + id + "/approval", { value: onay });
+        await api(yontem, yol, veri);
+        goster("ustaDetayi", "");
         await listele();
-        mesaj(onay ? "Usta onaylandı." : "Ustanın onayı kaldırıldı.");
+        mesaj(yazi);
     });
+}
+
+function belgeAc(id, tur) {
+    const pencere = window.open("", "_blank");
+    calistir(async () => {
+        try {
+            const yanit = await fetch(`/api/admin/providers/${id}/documents/${tur}`, {
+                headers: { Authorization: "Bearer " + oturum().token }
+            });
+            if (!yanit.ok) throw new Error("Belge açılamadı.");
+            pencere.location.href = URL.createObjectURL(await yanit.blob());
+        } catch (hata) {
+            if (pencere) pencere.close();
+            throw hata;
+        }
+    });
+}
+
+function ustaAc(id) {
+    calistir(async () => {
+        const kayit = await api("GET", "/admin/providers/" + id + "/application");
+        const dugmeler = kayit.provider.approved ? ""
+            : kayit.application.status === "NOT_SUBMITTED"
+                ? `<button class="yesil" onclick="ustaOnay(${id}, true)">Belgesiz onayla</button>`
+                : onayDugmeleri(kayit);
+        goster("ustaDetayi", "<br>" + basvuruKutusu(kayit, dugmeler));
+        document.getElementById("ustaDetayi").scrollIntoView();
+    });
+}
+
+function ustaOnay(id, onay) {
+    if (!confirm(onay ? "Usta onaylansın mı?" : "Ustanın onayı kaldırılsın mı? Usta listesinden çıkar.")) return;
+    islemYap("PUT", "/admin/providers/" + id + "/approval", { value: onay }, onay ? "Usta onaylandı." : "Ustanın onayı kaldırıldı.");
+}
+
+function basvuruReddet(olay, id) {
+    olay.preventDefault();
+    islemYap("PUT", "/admin/providers/" + id + "/rejection", { reason: olay.target.sebep.value }, "Başvuru reddedildi.");
+}
+
+function hesapDurumu(id, acik) {
+    if (!acik && !confirm("Bu hesap kapatılsın mı? Kişi giriş yapamaz.")) return;
+    islemYap("PUT", "/admin/users/" + id + "/enabled", { value: acik }, acik ? "Hesap açıldı." : "Hesap kapatıldı.");
+}
+
+function kategoriDurumu(id, yayinda) {
+    const k = kategoriListesi.find(kategori => kategori.id === id);
+    islemYap("PUT", "/categories/" + id, { name: k.name, description: k.description, iconUrl: k.iconUrl, active: yayinda },
+        yayinda ? "Kategori yayınlandı." : "Kategori gizlendi.");
 }
 
 function itirazKapat(id) {
@@ -85,6 +215,13 @@ function itirazKapat(id) {
         mesaj("İtiraz sonuçlandı. Ödeme durumu: " + ODEMELER[r.payment.status]);
     });
 }
+
+formGonderilince("kategoriFormu", async veri => {
+    await api("POST", "/categories", { name: veri.name, description: veri.description || null, iconUrl: null, active: true });
+    document.getElementById("kategoriFormu").reset();
+    await listele();
+    mesaj("Kategori eklendi.");
+});
 
 calistir(listele);
 </script>

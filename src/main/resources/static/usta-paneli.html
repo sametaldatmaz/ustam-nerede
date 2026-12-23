@@ -18,6 +18,8 @@
     <h1>Usta Paneli</h1>
     <p class="orta"><a class="btn" href="profil.html">Profilimi düzenle</a></p>
 
+    <div id="basvuru"></div>
+
     <label for="durum">Randevular</label>
     <select id="durum" onchange="calistir(listele)">
         <option value="">Tümü</option>
@@ -86,6 +88,18 @@ function ucretGir(olay, id) {
     });
 }
 
+async function basvuruDurumu() {
+    const b = await api("GET", "/providers/me/application");
+    if (b.status === "APPROVED") return;
+    const yazilar = {
+        NOT_SUBMITTED: "Müşterilerin seni görebilmesi için işletme bilgilerini ve belgelerini gönder.",
+        PENDING: "Başvurun inceleniyor. Onaylanınca usta listesinde görüneceksin.",
+        REJECTED: "Başvurun reddedildi: " + (b.reviewNote || "")
+    };
+    goster("basvuru", `<p class="bilgi">${temizle(yazilar[b.status])} <a href="usta-kayit.html">Başvurumu aç</a></p>`);
+}
+
+calistir(basvuruDurumu);
 calistir(listele);
 </script>
 </body>

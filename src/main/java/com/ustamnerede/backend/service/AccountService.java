@@ -9,6 +9,9 @@ import com.ustamnerede.backend.entity.enums.Role;
 import com.ustamnerede.backend.exception.ApiException;
 import com.ustamnerede.backend.repository.AddressRepository;
 import com.ustamnerede.backend.repository.BookingRepository;
+import com.ustamnerede.backend.repository.ProviderApplicationRepository;
+import com.ustamnerede.backend.repository.ProviderDocumentRepository;
+import com.ustamnerede.backend.repository.ProviderPhotoRepository;
 import com.ustamnerede.backend.repository.ProviderProfileRepository;
 import com.ustamnerede.backend.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +36,9 @@ public class AccountService {
     private final BookingRepository bookingRepository;
     private final AddressRepository addressRepository;
     private final ProviderProfileRepository providerRepository;
+    private final ProviderPhotoRepository photoRepository;
+    private final ProviderDocumentRepository documentRepository;
+    private final ProviderApplicationRepository applicationRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
@@ -72,6 +78,9 @@ public class AccountService {
             profile.setAvailable(false);
             profile.setHeadline(null);
             profile.setPhotoUrl(null);
+            photoRepository.deleteById(profile.getId());
+            documentRepository.deleteAllByProviderId(profile.getId());
+            applicationRepository.deleteById(profile.getId());
             profile.setBio(null);
             profile.setDistrict(null);
         });

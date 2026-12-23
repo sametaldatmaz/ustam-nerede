@@ -28,6 +28,7 @@ async function ustayiGetir() {
     const id = Number(adres.get("id"));
     const u = await api("GET", "/providers/" + id);
     goster("usta", `
+        ${ustaFotografi(u)}
         <h1>${temizle(u.firstName)} ${temizle(u.lastName)}</h1>
         <p><span class="etiket">${temizle(u.headline || "Usta")}</span> ${puan(u)}</p>
         <p><b>Konum:</b> ${temizle(u.city)} / ${temizle(u.district)}</p>

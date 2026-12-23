@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usta Kayıt - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Usta Kayıt</h1>
+    <p class="orta">Bilgilerini ve belgelerini gönder. Admin inceleyip onayladığında usta listesinde görünürsün.</p>
+    <div id="durum"></div>
+
+    <form class="kutu dar" id="basvuruFormu">
+        <fieldset id="hesap">
+            <h2>Hesap Bilgileri</h2>
+            <label for="ad">Ad</label>
+            <input id="ad" name="firstName" minlength="2" maxlength="50" required>
+            <label for="soyad">Soyad</label>
+            <input id="soyad" name="lastName" minlength="2" maxlength="50" required>
+            <label for="eposta">E-posta</label>
+            <input id="eposta" name="email" type="email" autocomplete="username" required>
+            <label for="telefon">Telefon</label>
+            <input id="telefon" name="phone" type="tel" required>
+            <label for="il">Hizmet verdiğin il</label>
+            <input id="il" name="city" maxlength="60" required>
+            <label for="ilce">İlçe</label>
+            <input id="ilce" name="district" maxlength="60" required>
+            <label for="sifre">Şifre (en az 8 karakter, harf ve rakam)</label>
+            <input id="sifre" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        </fieldset>
+
+        <h2>İşletme Bilgileri</h2>
+        <label for="isletme">Dükkan / işletme adı</label>
+        <input id="isletme" name="businessName" maxlength="120" required>
+        <label for="adres">İşletme adresi</label>
+        <input id="adres" name="businessAddress" maxlength="255" required>
+        <label for="vergi">Vergi numarası (10 rakam, isteğe bağlı)</label>
+        <input id="vergi" name="taxNumber" inputmode="numeric" pattern="[0-9]{10}" maxlength="10">
+        <label for="deneyim">Deneyim (yıl)</label>
+        <input id="deneyim" name="experienceYears" type="number" min="0" max="80">
+        <p><b>Verdiğin hizmetler</b></p>
+        <div id="hizmetler"></div>
+
+        <h2>Belgeler</h2>
+        <p class="soluk">JPG, PNG veya PDF. PDF en fazla 900 KB olabilir; daha büyükse belgenin fotoğrafını yükle.
+            Belgelerini yalnızca admin görür. T.C. kimlik numaranı kapatabilirsin. <a href="gizlilik.html">Gizlilik</a></p>
+        <label for="ustalik">Ustalık belgesi <span id="ustalikDurumu" class="soluk"></span></label>
+        <input id="ustalik" type="file" accept="image/jpeg,image/png,application/pdf" required>
+        <label for="isletmeBelgesi">İşletme belgesi, örn. vergi levhası (isteğe bağlı) <span id="isletmeBelgesiDurumu" class="soluk"></span></label>
+        <input id="isletmeBelgesi" type="file" accept="image/jpeg,image/png,application/pdf">
+        <button>Başvuruyu Gönder</button>
+    </form>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+const form = document.getElementById("basvuruFormu");
+
+async function belgeHazirla(id) {
+    const dosya = document.getElementById(id).files[0];
+    if (!dosya) return null;
+    if (dosya.type === "application/pdf") {
+        if (dosya.size > 900 * 1024) throw new Error("PDF en fazla 900 KB olabilir. Belgenin fotoğrafını yükleyebilirsin.");
+        return dosya;
+    }
+    const resim = await resimAc(dosya);
+    const oran = Math.min(1, 1600 / Math.max(resim.width, resim.height));
+    return jpegYap(resim, 0, 0, resim.width, resim.height, Math.round(resim.width * oran), Math.round(resim.height * oran));
+}
+
+function hesabiKapat() {
+    const hesap = document.getElementById("hesap");
+    hesap.disabled = true;
+    hesap.hidden = true;
+    menuYaz();
+}
+
+function basvuruyuGoster(b) {
+    const not = b.status === "REJECTED" ? " Sebep: “" + b.reviewNote + "”. Düzeltip yeniden gönderebilirsin." : "";
+    goster("durum", `<p class="bilgi"><b>${BASVURULAR[b.status]}.</b>${temizle(not)}</p>`);
+    form.hidden = b.status === "APPROVED";
+
+    const yuklenen = b.documents.map(d => d.type);
+    document.getElementById("ustalik").required = !yuklenen.includes("MASTERY_CERTIFICATE");
+    document.getElementById("ustalikDurumu").textContent = yuklenen.includes("MASTERY_CERTIFICATE") ? "(yüklendi)" : "";
+    document.getElementById("isletmeBelgesiDurumu").textContent = yuklenen.includes("BUSINESS_DOCUMENT") ? "(yüklendi)" : "";
+}
+
+async function sayfayiHazirla() {
+    const kategoriler = await api("GET", "/categories");
+    goster("hizmetler", kategoriler.map(k => `
+        <label class="onay"><input type="checkbox" value="${k.id}"> ${temizle(k.name)}</label>`).join(""));
+
+    const kayit = oturum();
+    if (!kayit) return;
+    if (kayit.user.role !== "PROVIDER") {
+        form.hidden = true;
+        goster("durum", '<p class="bilgi">Usta kaydı için önce bu hesaptan çıkış yap.</p>');
+        return;
+    }
+    hesabiKapat();
+    const basvuru = await api("GET", "/providers/me/application");
+    const profil = (await api("GET", "/providers/me")).profile;
+    form.businessName.value = basvuru.businessName || "";
+    form.businessAddress.value = basvuru.businessAddress || "";
+    form.taxNumber.value = basvuru.taxNumber || "";
+    form.experienceYears.value = profil.experienceYears ?? "";
+    document.querySelectorAll("#hizmetler input").forEach(kutu => {
+        kutu.checked = profil.categories.some(k => k.id === Number(kutu.value));
+    });
+    basvuruyuGoster(basvuru);
+}
+
+formGonderilince("basvuruFormu", async veri => {
+    const secilenler = [...document.querySelectorAll("#hizmetler input:checked")].map(k => Number(k.value));
+    if (!secilenler.length) throw new Error("En az bir hizmet seç.");
+    const ustalik = await belgeHazirla("ustalik");
+    const isletmeBelgesi = await belgeHazirla("isletmeBelgesi");
+
+    if (!oturum()) {
+        const sonuc = await api("POST", "/auth/register", {
+            role: "PROVIDER",
+            firstName: veri.firstName,
+            lastName: veri.lastName,
+            email: veri.email,
+            phone: veri.phone,
+            password: veri.password,
+            city: veri.city,
+            district: veri.district
+        });
+        localStorage.setItem(OTURUM, JSON.stringify(sonuc));
+        hesabiKapat();
+    }
+
+    if (ustalik) await api("PUT", "/providers/me/documents/MASTERY_CERTIFICATE", ustalik);
+    if (isletmeBelgesi) await api("PUT", "/providers/me/documents/BUSINESS_DOCUMENT", isletmeBelgesi);
+    const basvuru = await api("PUT", "/providers/me/application", {
+        businessName: veri.businessName,
+        businessAddress: veri.businessAddress,
+        taxNumber: veri.taxNumber || null,
+        experienceYears: veri.experienceYears === "" ? null : Number(veri.experienceYears),
+        categoryIds: secilenler
+    });
+    document.getElementById("ustalik").value = "";
+    document.getElementById("isletmeBelgesi").value = "";
+    basvuruyuGoster(basvuru);
+    mesaj("Başvurun gönderildi. Admin inceleyince sonucu bu sayfada göreceksin.");
+});
+
+calistir(sayfayiHazirla);
+</script>
+</body>
+</html>

@@ -13,6 +13,7 @@ import com.ustamnerede.backend.exception.ApiException;
 import com.ustamnerede.backend.mapper.DtoMapper;
 import com.ustamnerede.backend.repository.BookingRepository;
 import com.ustamnerede.backend.repository.CategoryRepository;
+import com.ustamnerede.backend.repository.ProviderApplicationRepository;
 import com.ustamnerede.backend.repository.ProviderProfileRepository;
 import com.ustamnerede.backend.repository.ReviewRepository;
 import com.ustamnerede.backend.repository.StatusCount;
@@ -36,6 +37,7 @@ public class AdminService {
 
     private final UserRepository userRepository;
     private final ProviderProfileRepository providerRepository;
+    private final ProviderApplicationRepository applicationRepository;
     private final BookingRepository bookingRepository;
     private final CategoryRepository categoryRepository;
     private final ReviewRepository reviewRepository;
@@ -92,6 +94,9 @@ public class AdminService {
         ProviderProfile provider = providerRepository.findById(providerId)
                 .orElseThrow(() -> ApiException.notFound("Usta bulunamadı."));
         provider.setApproved(approved);
+        if (approved) {
+            applicationRepository.findById(providerId).ifPresent(application -> application.setReviewNote(null));
+        }
         return DtoMapper.toAdminProvider(provider);
     }
 

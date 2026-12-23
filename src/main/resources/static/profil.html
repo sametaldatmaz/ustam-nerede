@@ -18,6 +18,14 @@
     <p><a href="usta-paneli.html">← Usta paneline dön</a></p>
     <h1>Profilim</h1>
 
+    <div class="kutu dar orta">
+        <div id="fotograf"></div>
+        <label for="dosya">Fotoğraf seç</label>
+        <input id="dosya" type="file" accept="image/*" onchange="fotografYukle()">
+        <button class="gri" id="kaldir" onclick="fotografSil()" hidden>Fotoğrafı kaldır</button>
+    </div>
+    <br>
+
     <form class="kutu dar" id="profilFormu">
         <label for="baslik">Uzmanlık başlığı</label>
         <input id="baslik" name="headline" maxlength="80" placeholder="Örn. Elektrik Ustası">
@@ -54,13 +62,48 @@ async function profiliGetir() {
     form.city.value = profil.city || "";
     form.district.value = profil.district || "";
     document.getElementById("musait").checked = profil.available;
-    fotograf = profil.photoUrl;
+    fotografiGoster(profil);
 
     goster("hizmetler", kategoriler.map(k => `
         <label class="onay">
             <input type="checkbox" value="${k.id}" ${secili.includes(k.id) ? "checked" : ""}> ${temizle(k.name)}
         </label>`).join(""));
     form.querySelector("button").disabled = false;
+}
+
+function fotografiGoster(profil) {
+    fotograf = profil.photoUrl;
+    goster("fotograf", ustaFotografi(profil));
+    document.getElementById("kaldir").hidden = !fotograf;
+}
+
+async function kucult(dosya) {
+    const resim = await resimAc(dosya);
+    const kenar = Math.min(resim.width, resim.height);
+    return jpegYap(resim, (resim.width - kenar) / 2, (resim.height - kenar) / 2, kenar, kenar, 400, 400);
+}
+
+function fotografYukle() {
+    const secim = document.getElementById("dosya");
+    if (!secim.files.length) return;
+    calistir(async () => {
+        try {
+            const sonuc = await api("PUT", "/providers/me/photo", await kucult(secim.files[0]));
+            fotografiGoster(sonuc.profile);
+            mesaj("Fotoğrafın kaydedildi.");
+        } finally {
+            secim.value = "";
+        }
+    });
+}
+
+function fotografSil() {
+    if (!confirm("Fotoğraf kaldırılsın mı?")) return;
+    calistir(async () => {
+        const sonuc = await api("DELETE", "/providers/me/photo");
+        fotografiGoster(sonuc.profile);
+        mesaj("Fotoğrafın kaldırıldı.");
+    });
 }
 
 formGonderilince("profilFormu", async veri => {

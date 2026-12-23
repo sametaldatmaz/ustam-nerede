@@ -18,11 +18,6 @@
     <h1>Üye Ol</h1>
 
     <form class="kutu dar" id="kayitFormu">
-        <label for="rol">Hesap türü</label>
-        <select id="rol" name="role">
-            <option value="CUSTOMER">Müşteri</option>
-            <option value="PROVIDER">Usta</option>
-        </select>
         <label for="ad">Ad</label>
         <input id="ad" name="firstName" minlength="2" maxlength="50" required>
         <label for="soyad">Soyad</label>
@@ -31,13 +26,10 @@
         <input id="eposta" name="email" type="email" autocomplete="username" required>
         <label for="telefon">Telefon (isteğe bağlı)</label>
         <input id="telefon" name="phone" type="tel">
-        <label for="il">İl (ustalar için)</label>
-        <input id="il" name="city" maxlength="60">
-        <label for="ilce">İlçe (ustalar için)</label>
-        <input id="ilce" name="district" maxlength="60">
         <label for="sifre">Şifre (en az 8 karakter, harf ve rakam)</label>
         <input id="sifre" name="password" type="password" minlength="8" autocomplete="new-password" required>
         <button>Üye Ol</button>
+        <p>Usta mısın? <a href="usta-kayit.html">Usta kaydı yap</a></p>
         <p>Hesabın var mı? <a href="giris.html">Giriş yap</a></p>
     </form>
 </div>
@@ -46,8 +38,7 @@
 <script>
 formGonderilince("kayitFormu", async veri => {
     veri.phone = veri.phone || null;
-    veri.city = veri.city || null;
-    veri.district = veri.district || null;
+    veri.role = "CUSTOMER";
     const sonuc = await api("POST", "/auth/register", veri);
     oturumAc(sonuc);
 });

@@ -23,5 +23,7 @@ function resolveBaseUrl() {
 export const BACKEND_URL = resolveBaseUrl()
 export const API_BASE_URL = `${BACKEND_URL}/api`
 
+export const photoUri = (url) => (url?.startsWith('/') ? `${BACKEND_URL}${url}` : url)
+
 export const PRIVACY_URL = `${BACKEND_URL}/gizlilik.html`
 export const ACCOUNT_DELETION_URL = `${BACKEND_URL}/hesap-silme.html`

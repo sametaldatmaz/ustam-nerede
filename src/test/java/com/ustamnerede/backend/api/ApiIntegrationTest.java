@@ -210,6 +210,111 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void providerUploadsShowsAndDeletesPhoto() throws Exception {
+        Provider provider = createProvider(true);
+        String customer = register(uniqueEmail("musteri"), "CUSTOMER", null);
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1, 2, 3};
+        String photoPath = "/api/providers/" + provider.id + "/photo";
+
+        uploadPhoto(null, jpeg).andExpect(status().isUnauthorized());
+        uploadPhoto(customer, jpeg).andExpect(status().isForbidden());
+        uploadPhoto(provider.token, "<script>".getBytes()).andExpect(status().isBadRequest());
+        byte[] tooLarge = java.util.Arrays.copyOf(jpeg, 500 * 1024 + 1);
+        uploadPhoto(provider.token, tooLarge).andExpect(status().isBadRequest());
+        perform(get(photoPath), null, null).andExpect(status().isNotFound());
+
+        String body = uploadPhoto(provider.token, jpeg).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String photoUrl = JsonPath.read(body, "$.profile.photoUrl");
+        assertThat(photoUrl).startsWith(photoPath + "?v=");
+        entityManager.flush();
+        entityManager.clear();
+        byte[] shown = perform(get(photoPath), null, null).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(shown).isEqualTo(jpeg);
+
+        perform(put("/api/providers/me"), provider.token, profileJson(photoUrl))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profile.photoUrl").value(photoUrl));
+        perform(get(photoPath), null, null).andExpect(status().isOk());
+
+        perform(delete("/api/providers/me/photo"), provider.token, null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profile.photoUrl").doesNotExist());
+        perform(get(photoPath), null, null).andExpect(status().isNotFound());
+
+        uploadPhoto(provider.token, jpeg).andExpect(status().isOk());
+        perform(delete("/api/users/me"), provider.token, "{\"password\":\"" + PASSWORD + "\"}")
+                .andExpect(status().isNoContent());
+        perform(get(photoPath), null, null).andExpect(status().isNotFound());
+    }
+
+    private ResultActions uploadPhoto(String token, byte[] data) throws Exception {
+        return perform(put("/api/providers/me/photo").contentType(MediaType.IMAGE_JPEG).content(data), token, null);
+    }
+
+    @Test
+    void providerApplicationIsReviewedByAdmin() throws Exception {
+        String email = uniqueEmail("basvuru");
+        String token = register(email, "PROVIDER", "İstanbul");
+        long id = providerRepository.findByUserId(userRepository.findByEmail(email).orElseThrow().getId())
+                .orElseThrow().getId();
+        String customer = register(uniqueEmail("musteri"), "CUSTOMER", null);
+        String mine = "/api/providers/me/application";
+        String certificate = "/api/providers/me/documents/MASTERY_CERTIFICATE";
+        String adminDocument = "/api/admin/providers/" + id + "/documents/MASTERY_CERTIFICATE";
+        String application = """
+                {"businessName":"Yıldız Elektrik","businessAddress":"Moda Cad. 1","taxNumber":"1234567890",
+                 "experienceYears":8,"categoryIds":[%d]}""".formatted(electricId);
+        byte[] pdf = "%PDF-1.4 test".getBytes();
+
+        perform(get(mine), token, null).andExpect(jsonPath("$.status").value("NOT_SUBMITTED"));
+        perform(put(mine), token, application).andExpect(status().isBadRequest());
+        perform(put(certificate).content(pdf), customer, null).andExpect(status().isForbidden());
+        perform(put(certificate).content("<html>"), token, null).andExpect(status().isBadRequest());
+        perform(put(certificate).content(java.util.Arrays.copyOf(pdf, 900 * 1024 + 1)), token, null)
+                .andExpect(status().isBadRequest());
+        perform(put(certificate).content(pdf), token, null).andExpect(status().isOk());
+        perform(put(mine), token, application.replace("1234567890", "12345678901")).andExpect(status().isBadRequest());
+        perform(put(mine), token, application).andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.documents[0].type").value("MASTERY_CERTIFICATE"));
+
+        perform(get(adminDocument), null, null).andExpect(status().isUnauthorized());
+        perform(get(adminDocument), customer, null).andExpect(status().isForbidden());
+        perform(get(adminDocument), token, null).andExpect(status().isForbidden());
+        byte[] shown = perform(get(adminDocument), adminToken, null).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray();
+        assertThat(shown).isEqualTo(pdf);
+        perform(get("/api/admin/applications").param("size", "100"), adminToken, null)
+                .andExpect(jsonPath("$.content[*].provider.profile.id", hasItem((int) id)));
+
+        perform(put("/api/admin/providers/" + id + "/rejection"), token, "{\"reason\":\"x\"}").andExpect(status().isForbidden());
+        perform(put("/api/admin/providers/" + id + "/rejection"), adminToken, "{\"reason\":\"Belge okunmuyor\"}")
+                .andExpect(status().isOk());
+        perform(get(mine), token, null)
+                .andExpect(jsonPath("$.status").value("REJECTED"))
+                .andExpect(jsonPath("$.reviewNote").value("Belge okunmuyor"));
+        perform(get("/api/admin/applications").param("size", "100"), adminToken, null)
+                .andExpect(jsonPath("$.content[*].provider.profile.id", not(hasItem((int) id))));
+
+        perform(put(mine), token, application).andExpect(jsonPath("$.status").value("PENDING"));
+        mvc.perform(get("/api/providers/" + id)).andExpect(status().isNotFound());
+        approve(id);
+        perform(get(mine), token, null).andExpect(jsonPath("$.status").value("APPROVED"));
+        mvc.perform(get("/api/providers/" + id)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.businessAddress").doesNotExist());
+        perform(put(certificate).content(pdf), token, null).andExpect(status().isConflict());
+
+        perform(delete("/api/users/me"), token, "{\"password\":\"" + PASSWORD + "\"}").andExpect(status().isNoContent());
+        entityManager.flush();
+        entityManager.clear();
+        perform(get(adminDocument), adminToken, null).andExpect(status().isNotFound());
+        perform(get("/api/admin/providers/" + id + "/application"), adminToken, null)
+                .andExpect(jsonPath("$.application.businessName").doesNotExist());
+    }
+
+    @Test
     void bookingLifecycleWithOwnershipAndCancellation() throws Exception {
         Provider provider = createProvider(true);
         String customer = register(uniqueEmail("randevu"), "CUSTOMER", null);

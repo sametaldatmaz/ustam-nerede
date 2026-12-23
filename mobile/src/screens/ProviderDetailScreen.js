@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Avatar from '../components/Avatar'
+import { photoUri } from '../config/env'
 import Button from '../components/Button'
 import RatingStars from '../components/RatingStars'
 import { ErrorState, LoadingState } from '../components/StateView'
@@ -51,7 +52,7 @@ export default function ProviderDetailScreen({ navigation, route }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
         <View style={styles.cover}>
           {p.photoUrl && !photoFailed ? (
-            <Image source={{ uri: p.photoUrl }} style={StyleSheet.absoluteFill} onError={() => setPhotoFailed(true)} />
+            <Image source={{ uri: photoUri(p.photoUrl) }} style={StyleSheet.absoluteFill} onError={() => setPhotoFailed(true)} />
           ) : (
             <LinearGradient colors={[colors.navy900, colors.navy700]} style={[StyleSheet.absoluteFill, styles.coverFallback]}>
               <Avatar firstName={p.firstName} lastName={p.lastName} size={120} />

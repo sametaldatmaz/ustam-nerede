@@ -20,10 +20,22 @@ const ODEMELER = {
     REFUNDED: "Kapora iade edildi"
 };
 
+const BASVURULAR = {
+    NOT_SUBMITTED: "Başvuru gönderilmedi",
+    PENDING: "Başvuru inceleniyor",
+    REJECTED: "Başvuru reddedildi",
+    APPROVED: "Onaylandı"
+};
+
+const BELGELER = {
+    MASTERY_CERTIFICATE: "Ustalık belgesi",
+    BUSINESS_DOCUMENT: "İşletme belgesi"
+};
+
 const PANELLER = {
     CUSTOMER: ["randevularim.html", "Randevularım"],
     PROVIDER: ["usta-paneli.html", "Usta Paneli"],
-    ADMIN: ["yonetim.html", "Yönetim"]
+    ADMIN: ["yonetim.html", "Admin Paneli"]
 };
 
 function oturum() {
@@ -55,14 +67,15 @@ function girisGerekli(rol) {
 }
 
 async function api(yontem, yol, veri) {
-    const basliklar = { "Content-Type": "application/json" };
+    const dosyaMi = veri instanceof Blob;
+    const basliklar = { "Content-Type": dosyaMi ? veri.type : "application/json" };
     const kayit = oturum();
     if (kayit) basliklar.Authorization = "Bearer " + kayit.token;
 
     const yanit = await fetch("/api" + yol, {
         method: yontem,
         headers: basliklar,
-        body: veri ? JSON.stringify(veri) : undefined
+        body: dosyaMi ? veri : veri ? JSON.stringify(veri) : undefined
     });
     const sonuc = await yanit.json().catch(() => null);
 
@@ -110,7 +123,7 @@ function formGonderilince(id, islem) {
 function temizle(yazi) {
     const kutu = document.createElement("div");
     kutu.textContent = yazi == null ? "" : yazi;
-    return kutu.innerHTML;
+    return kutu.innerHTML.replace(/"/g, "&quot;");
 }
 
 function goster(id, html) {
@@ -134,9 +147,17 @@ function kategoriSecenekleri(kategoriler) {
         + kategoriler.map(k => `<option value="${k.id}">${temizle(k.name)}</option>`).join(""));
 }
 
+function ustaFotografi(u) {
+    if (u.photoUrl) {
+        return `<img class="fotograf" src="${temizle(u.photoUrl)}" alt="${temizle(u.firstName)} ${temizle(u.lastName)}">`;
+    }
+    return `<div class="fotograf">${temizle(u.firstName.charAt(0) + u.lastName.charAt(0))}</div>`;
+}
+
 function ustaKarti(u) {
     return `
         <div class="kart">
+            ${ustaFotografi(u)}
             <h3><a href="usta.html?id=${u.id}">${temizle(u.firstName)} ${temizle(u.lastName)}</a></h3>
             <span class="etiket">${temizle(u.headline || "Usta")}</span>
             <p class="soluk">${temizle(u.city)} / ${temizle(u.district)}</p>
@@ -167,6 +188,25 @@ function randevuKutusu(r, kisi, dugmeler) {
         </div>`;
 }
 
+async function resimAc(dosya) {
+    try {
+        return await createImageBitmap(dosya);
+    } catch {
+        throw new Error("Bu dosya açılamadı. JPG veya PNG bir resim seç.");
+    }
+}
+
+function jpegYap(resim, x, y, en, boy, yeniEn, yeniBoy) {
+    const tuval = document.createElement("canvas");
+    tuval.width = yeniEn;
+    tuval.height = yeniBoy;
+    const cizim = tuval.getContext("2d");
+    cizim.fillStyle = "white";
+    cizim.fillRect(0, 0, yeniEn, yeniBoy);
+    cizim.drawImage(resim, x, y, en, boy, 0, 0, yeniEn, yeniBoy);
+    return new Promise(bitti => tuval.toBlob(bitti, "image/jpeg", 0.8));
+}
+
 function menuYaz() {
     const kayit = oturum();
     let html = '<a href="ustalar.html">Ustalar</a>';
@@ -174,7 +214,7 @@ function menuYaz() {
         const [sayfa, ad] = PANELLER[kayit.user.role];
         html += `<a href="${sayfa}">${ad}</a><a href="#" onclick="cikis(); return false">Çıkış</a>`;
     } else {
-        html += '<a href="giris.html">Giriş Yap</a><a href="kayit.html">Üye Ol</a>';
+        html += '<a href="giris.html">Giriş Yap</a><a href="kayit.html">Üye Ol</a><a href="usta-kayit.html">Usta Kayıt</a>';
     }
     goster("menu", html);
 }

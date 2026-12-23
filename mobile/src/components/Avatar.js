@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import { colors, weight } from '../theme'
+import { photoUri } from '../config/env'
 import { initials } from '../utils/text'
 
 export default function Avatar({ uri, firstName, lastName, size = 56, rounded = true, style }) {
@@ -9,7 +10,7 @@ export default function Avatar({ uri, firstName, lastName, size = 56, rounded = 
   if (uri && !failed) {
     return (
       <Image
-        source={{ uri }}
+        source={{ uri: photoUri(uri) }}
         onError={() => setFailed(true)}
         style={[{ width: size, height: size, borderRadius: r, backgroundColor: colors.navy100 }, style]}
       />

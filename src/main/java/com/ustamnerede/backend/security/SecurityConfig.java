@@ -41,10 +41,11 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
-                        .requestMatchers("/api/providers/me").hasRole("PROVIDER")
+                        .requestMatchers("/api/providers/me/**").hasRole("PROVIDER")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/categories", "/api/categories/*",
-                                "/api/providers", "/api/providers/*", "/api/providers/*/reviews").permitAll()
+                                "/api/providers", "/api/providers/*", "/api/providers/*/reviews",
+                                "/api/providers/*/photo").permitAll()
                         .requestMatchers("/api/categories/**", "/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/payments/config").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/payments/callback/*").permitAll()
