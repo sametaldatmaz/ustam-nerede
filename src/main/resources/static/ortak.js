@@ -159,15 +159,22 @@ function ustaFotografi(u) {
     return `<div class="fotograf">${temizle(u.firstName.charAt(0) + u.lastName.charAt(0))}</div>`;
 }
 
-const SIMGELER = {
-    "Boyacı": "🎨", "Çilingir": "🔑", "Elektrikçi": "💡", "Klima Servisi": "❄️",
-    "Kombi Servisi": "🔥", "Marangoz": "🪚", "Temizlik": "🧹", "Tesisatçı": "🚰"
+const KATEGORI_FOTOGRAFLARI = {
+    "Elektrikçi": "1758101755915-462eddc23f57",
+    "Tesisatçı": "1676210134188-4c05dd172f89",
+    "Boyacı": "1574359411659-15573a27fd0c",
+    "Marangoz": "1659930087003-2d64e33181f7",
+    "Kombi Servisi": "1669725341213-7379ff6c90d5",
+    "Klima Servisi": "1762341123870-d706f257a12e",
+    "Temizlik": "1758273238415-01ec03d9ef27",
+    "Çilingir": "1759452003649-552896c8ed63"
 };
 
 function kategoriKarti(k) {
+    const foto = KATEGORI_FOTOGRAFLARI[k.name] || "1621905251189-08b45d6a269e";
     return `
         <a class="kart" href="ustalar.html?kategori=${k.id}">
-            <div class="simge">${SIMGELER[k.name] || "🛠️"}</div>
+            <img class="kapak" src="https://images.unsplash.com/photo-${foto}?auto=format&fit=crop&w=480&h=300&q=70" alt="">
             <h3>${temizle(k.name)}</h3>
             <p class="soluk">${temizle(k.description)}</p>
         </a>`;
