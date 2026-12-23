@@ -44,21 +44,6 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-
-      - name: Web sitesini derle (web/dist)
-        working-directory: web
-        env:
-          VITE_API_BASE_URL: /api
-        run: |
-          npm ci
-          npm run build
-
       - name: Backend'i derle, testleri çalıştır, JAR üret
         env:
           TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/ustam_nerede_test?serverTimezone=UTC&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true

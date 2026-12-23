@@ -1,7 +1,6 @@
 package com.ustamnerede.backend.config;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -28,8 +27,8 @@ public class WebSiteConfig implements WebMvcConfigurer {
                                 || resourcePath.contains(".")) {
                             return null;
                         }
-                        Resource index = new ClassPathResource("static/index.html");
-                        return index.exists() ? index : null;
+                        Resource page = location.createRelative(resourcePath + ".html");
+                        return page.exists() && page.isReadable() ? page : null;
                     }
                 });
     }

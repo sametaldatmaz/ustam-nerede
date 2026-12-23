@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Randevu Al - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Randevu Al</h1>
+    <p class="orta" id="ustaAdi"></p>
+
+    <form class="kutu dar" id="randevuFormu">
+        <label for="kategori">Hizmet</label>
+        <select id="kategori" name="categoryId" required></select>
+        <label for="gun">Tarih</label>
+        <input id="gun" name="gun" type="date" required>
+        <label for="saat">Saat</label>
+        <select id="saat" name="saat" required></select>
+        <label for="il">İl</label>
+        <input id="il" name="city" maxlength="60" required>
+        <label for="ilce">İlçe</label>
+        <input id="ilce" name="district" maxlength="60" required>
+        <label for="adres">Açık adres</label>
+        <input id="adres" name="addressLine" maxlength="255" required>
+        <label for="aciklama">Yapılacak iş</label>
+        <textarea id="aciklama" name="description" rows="3" maxlength="1000" required></textarea>
+        <label class="onay" id="kosul" hidden><input type="checkbox" id="kabul"> <span id="kosulYazisi"></span></label>
+        <button>Randevu Al</button>
+    </form>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli("CUSTOMER");
+const ustaId = Number(adres.get("usta"));
+let odemeAcik = false;
+
+async function formuHazirla() {
+    const usta = await api("GET", "/providers/" + ustaId);
+    document.getElementById("ustaAdi").textContent = usta.firstName + " " + usta.lastName;
+    goster("kategori", usta.categories.map(k => `<option value="${k.id}">${temizle(k.name)}</option>`).join(""));
+
+    let saatler = "";
+    for (let s = 8; s < 20; s++) {
+        const saat = String(s).padStart(2, "0") + ":00";
+        saatler += `<option>${saat}</option>`;
+    }
+    goster("saat", saatler);
+
+    const odeme = await api("GET", "/payments/config");
+    odemeAcik = odeme.enabled;
+    if (odemeAcik) {
+        document.getElementById("kosul").hidden = false;
+        document.getElementById("kabul").required = true;
+        document.getElementById("kosulYazisi").textContent =
+            para(odeme.depositAmount) + " kapora ödeyeceğimi ve kartımın iyzico'da saklanabileceğini kabul ediyorum. "
+            + "İş bitince usta ücreti girer, kapora düşülür. " + odeme.approvalHours
+            + " saat içinde onaylamaz veya itiraz etmezsem kalan tutar kayıtlı kartımdan çekilir. "
+            + "Randevu reddedilir ya da iptal edilirse kapora iade edilir.";
+    }
+}
+
+formGonderilince("randevuFormu", async veri => {
+    const randevu = await api("POST", "/bookings", {
+        providerId: ustaId,
+        categoryId: Number(veri.categoryId),
+        scheduledAt: veri.gun + "T" + veri.saat + ":00",
+        city: veri.city,
+        district: veri.district,
+        addressLine: veri.addressLine,
+        description: veri.description,
+        paymentTermsAccepted: document.getElementById("kabul").checked
+    });
+    location.href = odemeAcik ? "odeme.html?tur=kapora&randevu=" + randevu.id : "randevularim.html";
+});
+
+calistir(formuHazirla);
+</script>
+</body>
+</html>

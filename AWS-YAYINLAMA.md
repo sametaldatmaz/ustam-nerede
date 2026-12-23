@@ -18,7 +18,7 @@ Tarayıcı (web sitesi) ────┴─► CloudFront  (HTTPS, dağıtım E23
                                    │
                                    ▼
                      Elastic Beanstalk  ustam-nerede-env  (Java 21 / Corretto, t3.micro, tek sunucu)
-                       ustam-nerede.jar = Spring Boot API + React web sitesi
+                       ustam-nerede.jar = Spring Boot API + HTML/CSS web sitesi
                                    │  yalnızca ustam-app-sg grubundan 3306
                                    ▼
                      RDS MySQL 8.4  ustam-db  (db.t4g.micro, 20 GB, dışarıya kapalı)
@@ -50,7 +50,7 @@ Repo: https://github.com/sametaldatmaz/ustam-nerede — iş akışı `.github/wo
 
 ```
 git push (main) ─► GitHub Actions
-                     1. Derle ve test et: web/dist + Maven, testler MySQL servisiyle
+                     1. Derle ve test et: Maven, testler MySQL servisiyle
                      2. AWS'ye dağıt: JAR → S3 → Beanstalk yeni sürüm → canlı site kontrolü
 ```
 
@@ -68,7 +68,7 @@ Kodu değiştirdikten sonra proje klasöründe:
 powershell -ExecutionPolicy Bypass -File .\aws-guncelle.ps1
 ```
 
-Web sitesini ve backend'i derler, S3'e yükler ve ortamı yeni sürüme geçirir (birkaç dakika).
+Siteyi ve backend'i derler, S3'e yükler ve ortamı yeni sürüme geçirir (birkaç dakika).
 Yalnızca jar üretmek için: `aws-paket.ps1` (çıktı `aws\ustam-nerede.jar`).
 
 ## Yönetici hesabı

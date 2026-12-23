@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ustalar - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Ustalar</h1>
+
+    <form class="kutu satir">
+        <div>
+            <label for="kategori">Hizmet</label>
+            <select id="kategori" name="kategori"><option value="">Tümü</option></select>
+        </div>
+        <div>
+            <label for="il">İl</label>
+            <input id="il" name="il" placeholder="Örn. İstanbul">
+        </div>
+        <button>Usta Ara</button>
+    </form>
+
+    <div class="kartlar" id="ustalar"></div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+async function ustalariGetir() {
+    const kategori = adres.get("kategori") || "";
+    const il = adres.get("il") || "";
+
+    kategoriSecenekleri(await api("GET", "/categories"));
+    document.getElementById("kategori").value = kategori;
+    document.getElementById("il").value = il;
+
+    const arama = new URLSearchParams({ size: 50 });
+    if (kategori) arama.set("categoryId", kategori);
+    if (il) arama.set("city", il);
+
+    const ustalar = await api("GET", "/providers?" + arama);
+    goster("ustalar", ustalar.content.map(ustaKarti).join("") || "<p>Aramanıza uygun usta bulunamadı.</p>");
+}
+
+calistir(ustalariGetir);
+</script>
+</body>
+</html>

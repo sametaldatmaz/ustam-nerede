@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Randevularım - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Randevularım</h1>
+    <div id="randevular"></div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli("CUSTOMER");
+
+function dugmeler(r) {
+    const odeme = r.payment ? r.payment.status : "";
+    const aktif = r.status === "PENDING" || r.status === "CONFIRMED";
+    let html = "";
+
+    if (odeme === "DEPOSIT_PENDING" && aktif) {
+        html += `<a class="btn yesil" href="odeme.html?tur=kapora&randevu=${r.id}">Kaporayı öde</a> `;
+    }
+    if (odeme === "AWAITING_APPROVAL") {
+        html += `<button class="yesil" onclick="onayla(${r.id})">Onayla ve öde (${para(r.payment.remainingAmount)})</button>
+            <details>
+                <summary>İtiraz et</summary>
+                <form onsubmit="itirazEt(event, ${r.id})">
+                    <textarea name="sebep" rows="2" maxlength="500" placeholder="İtiraz sebebi" required></textarea>
+                    <button class="kirmizi">İtirazı gönder</button>
+                </form>
+            </details>`;
+    }
+    if (odeme === "CHARGE_FAILED") {
+        html += `<a class="btn yesil" href="odeme.html?tur=kalan&randevu=${r.id}">Kalan tutarı öde (${para(r.payment.remainingAmount)})</a> `;
+    }
+    if (aktif && new Date(r.scheduledAt) > new Date()) {
+        html += `<button class="gri" onclick="iptalEt(${r.id})">Randevuyu iptal et</button>`;
+    }
+    if (r.status === "COMPLETED" && !r.reviewed) {
+        html += `<details>
+                <summary>Ustayı değerlendir</summary>
+                <form onsubmit="yorumYap(event, ${r.id})">
+                    <select name="puan">
+                        <option value="5">5 - Mükemmel</option>
+                        <option value="4">4 - İyi</option>
+                        <option value="3">3 - Orta</option>
+                        <option value="2">2 - Kötü</option>
+                        <option value="1">1 - Çok kötü</option>
+                    </select>
+                    <textarea name="yorum" rows="2" maxlength="1000" placeholder="Yorumun"></textarea>
+                    <button>Yorumu gönder</button>
+                </form>
+            </details>`;
+    }
+    return html;
+}
+
+async function listele() {
+    const sonuc = await api("GET", "/bookings/my?size=50");
+    goster("randevular", sonuc.content.map(r => randevuKutusu(r, r.provider, dugmeler(r))).join("")
+        || '<p>Henüz randevun yok. <a href="ustalar.html">Usta bul</a></p>');
+}
+
+function onayla(id) {
+    calistir(async () => {
+        const r = await api("POST", "/payments/bookings/" + id + "/approve");
+        await listele();
+        if (r.payment.status === "PAID") mesaj("Ödeme tamamlandı.");
+        else mesaj(r.payment.note || "Karttan çekilemedi. Kalan tutarı formla ödeyebilirsin.", true);
+    });
+}
+
+function itirazEt(olay, id) {
+    olay.preventDefault();
+    const sebep = olay.target.sebep.value;
+    calistir(async () => {
+        await api("POST", "/payments/bookings/" + id + "/dispute", { reason: sebep });
+        await listele();
+        mesaj("İtirazın yöneticiye iletildi.");
+    });
+}
+
+function iptalEt(id) {
+    if (!confirm("Randevu iptal edilsin mi?")) return;
+    calistir(async () => {
+        await api("PUT", "/bookings/" + id + "/cancel", { reason: null });
+        await listele();
+        mesaj("Randevu iptal edildi.");
+    });
+}
+
+function yorumYap(olay, id) {
+    olay.preventDefault();
+    const form = olay.target;
+    calistir(async () => {
+        await api("POST", "/reviews", { bookingId: id, rating: Number(form.puan.value), comment: form.yorum.value || null });
+        await listele();
+        mesaj("Yorumun için teşekkürler.");
+    });
+}
+
+calistir(listele);
+</script>
+</body>
+</html>

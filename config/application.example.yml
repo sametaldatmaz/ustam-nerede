@@ -1,7 +1,7 @@
 # Bu dosyayı config/application.yml olarak kopyalayın ve şifreyi doldurun.
 # config/application.yml git'e eklenmez.
 
-# 8080'i web sitesi (npm --prefix web run serve) kullanıyor; backend yerelde 8081'de çalışır.
+# Site ve backend yerelde aynı adreste çalışır: http://localhost:8081
 server:
   port: 8081
 

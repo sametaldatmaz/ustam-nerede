@@ -1,0 +1,182 @@
+const OTURUM = "ustam-nerede.session";
+const adres = new URLSearchParams(location.search);
+
+const DURUMLAR = {
+    PENDING: "Onay bekliyor",
+    CONFIRMED: "Onaylandı",
+    COMPLETED: "Tamamlandı",
+    REJECTED: "Reddedildi",
+    CANCELLED: "İptal edildi"
+};
+
+const ODEMELER = {
+    NOT_REQUIRED: "Ödeme yok",
+    DEPOSIT_PENDING: "Kapora bekleniyor",
+    DEPOSIT_PAID: "Kapora ödendi",
+    AWAITING_APPROVAL: "Ücret onayı bekleniyor",
+    DISPUTED: "İtiraz edildi",
+    PAID: "Ödendi",
+    CHARGE_FAILED: "Ödeme alınamadı",
+    REFUNDED: "Kapora iade edildi"
+};
+
+const PANELLER = {
+    CUSTOMER: ["randevularim.html", "Randevularım"],
+    PROVIDER: ["usta-paneli.html", "Usta Paneli"],
+    ADMIN: ["yonetim.html", "Yönetim"]
+};
+
+function oturum() {
+    const kayit = JSON.parse(localStorage.getItem(OTURUM) || "null");
+    if (!kayit || new Date(kayit.expiresAt) < new Date()) return null;
+    return kayit;
+}
+
+function oturumAc(sonuc) {
+    localStorage.setItem(OTURUM, JSON.stringify(sonuc));
+    const donus = adres.get("donus") || "";
+    const guvenli = /^[a-z-]+\.html(\?[a-z]+=\d+)?$/.test(donus);
+    location.href = guvenli ? donus : PANELLER[sonuc.user.role][0];
+}
+
+function cikis() {
+    localStorage.removeItem(OTURUM);
+    location.href = "index.html";
+}
+
+function girisGerekli(rol) {
+    const kayit = oturum();
+    if (!kayit) {
+        const sayfa = location.pathname.split("/").pop() + location.search;
+        location.href = "giris.html?donus=" + encodeURIComponent(sayfa);
+    } else if (kayit.user.role !== rol) {
+        location.href = PANELLER[kayit.user.role][0];
+    }
+}
+
+async function api(yontem, yol, veri) {
+    const basliklar = { "Content-Type": "application/json" };
+    const kayit = oturum();
+    if (kayit) basliklar.Authorization = "Bearer " + kayit.token;
+
+    const yanit = await fetch("/api" + yol, {
+        method: yontem,
+        headers: basliklar,
+        body: veri ? JSON.stringify(veri) : undefined
+    });
+    const sonuc = await yanit.json().catch(() => null);
+
+    if (yanit.status === 401 && kayit) {
+        localStorage.removeItem(OTURUM);
+        location.href = "giris.html";
+    }
+    if (!yanit.ok) {
+        const alanlar = Object.values((sonuc && sonuc.fieldErrors) || {});
+        throw new Error(alanlar.join(" ") || (sonuc && sonuc.message) || "Bir hata oluştu.");
+    }
+    return sonuc;
+}
+
+function mesaj(yazi, hataMi) {
+    const eski = document.getElementById("mesaj");
+    if (eski) eski.remove();
+    const kutu = document.createElement("p");
+    kutu.id = "mesaj";
+    kutu.className = hataMi ? "hata" : "mesaj";
+    kutu.textContent = yazi;
+    document.querySelector(".icerik").prepend(kutu);
+    window.scrollTo(0, 0);
+}
+
+async function calistir(islem) {
+    try {
+        await islem();
+    } catch (hata) {
+        mesaj(hata.message, true);
+    }
+}
+
+function formGonderilince(id, islem) {
+    const form = document.getElementById(id);
+    form.addEventListener("submit", async olay => {
+        olay.preventDefault();
+        const dugme = form.querySelector("button");
+        dugme.disabled = true;
+        await calistir(() => islem(Object.fromEntries(new FormData(form))));
+        dugme.disabled = false;
+    });
+}
+
+function temizle(yazi) {
+    const kutu = document.createElement("div");
+    kutu.textContent = yazi == null ? "" : yazi;
+    return kutu.innerHTML;
+}
+
+function goster(id, html) {
+    document.getElementById(id).innerHTML = html;
+}
+
+function para(tutar) {
+    return Number(tutar).toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
+}
+
+function tarih(deger) {
+    return new Date(deger).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function puan(usta) {
+    return usta.reviewCount ? `★ ${usta.averageRating} (${usta.reviewCount} yorum)` : '<span class="soluk">Henüz yorum yok</span>';
+}
+
+function kategoriSecenekleri(kategoriler) {
+    goster("kategori", '<option value="">Tümü</option>'
+        + kategoriler.map(k => `<option value="${k.id}">${temizle(k.name)}</option>`).join(""));
+}
+
+function ustaKarti(u) {
+    return `
+        <div class="kart">
+            <h3><a href="usta.html?id=${u.id}">${temizle(u.firstName)} ${temizle(u.lastName)}</a></h3>
+            <span class="etiket">${temizle(u.headline || "Usta")}</span>
+            <p class="soluk">${temizle(u.city)} / ${temizle(u.district)}</p>
+            <p>${puan(u)}</p>
+        </div>`;
+}
+
+function randevuKutusu(r, kisi, dugmeler) {
+    const o = r.payment;
+    let odeme = "";
+    if (o && o.status !== "NOT_REQUIRED") {
+        odeme = `<p><b>Ödeme:</b> ${ODEMELER[o.status]} · Kapora ${para(o.depositAmount)}`;
+        if (o.totalAmount) odeme += ` · Toplam ${para(o.totalAmount)}`;
+        odeme += "</p>";
+        if (o.items && o.items.length) {
+            odeme += "<ul>" + o.items.map(k => `<li>${temizle(k.description)}: ${para(k.amount)}</li>`).join("") + "</ul>";
+        }
+        if (o.note && oturum().user.role !== "PROVIDER") odeme += `<p class="soluk">${temizle(o.note)}</p>`;
+    }
+    return `
+        <div class="kutu">
+            <h3>#${r.id} ${temizle(kisi.fullName)} <span class="etiket">${DURUMLAR[r.status]}</span></h3>
+            <p>${temizle(r.category.name)} · ${tarih(r.scheduledAt)}</p>
+            <p>${temizle(r.description)}</p>
+            <p class="soluk">${temizle(r.address.addressLine)} ${temizle(r.address.district)} / ${temizle(r.address.city)}${kisi.phone ? " · Tel: " + temizle(kisi.phone) : ""}</p>
+            ${odeme}
+            ${dugmeler}
+        </div>`;
+}
+
+function menuYaz() {
+    const kayit = oturum();
+    let html = '<a href="ustalar.html">Ustalar</a>';
+    if (kayit) {
+        const [sayfa, ad] = PANELLER[kayit.user.role];
+        html += `<a href="${sayfa}">${ad}</a><a href="#" onclick="cikis(); return false">Çıkış</a>`;
+    } else {
+        html += '<a href="giris.html">Giriş Yap</a><a href="kayit.html">Üye Ol</a>';
+    }
+    goster("menu", html);
+}
+
+menuYaz();

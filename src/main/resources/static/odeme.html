@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ödeme - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <p><a href="randevularim.html">← Randevularım</a></p>
+    <h1 id="baslik">Ödeme</h1>
+    <p class="orta" id="tutar">Ödeme formu hazırlanıyor...</p>
+    <p class="bilgi">Test ortamı: gerçek para çekilmez. Test kartı: 5528 7900 0000 0008, 12/30, CVC 123</p>
+    <div id="iyzipay-checkout-form" class="responsive"></div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli("CUSTOMER");
+
+async function formuAc() {
+    const id = Number(adres.get("randevu"));
+    const kalan = adres.get("tur") === "kalan";
+    document.getElementById("baslik").textContent = kalan ? "Kalan Tutar Ödemesi" : "Kapora Ödemesi";
+
+    let odeme;
+    try {
+        odeme = await api("POST", "/payments/bookings/" + id + (kalan ? "/remaining" : "/deposit"));
+    } catch (hata) {
+        document.getElementById("tutar").textContent = "";
+        throw hata;
+    }
+    document.getElementById("tutar").textContent = "Ödenecek tutar: " + para(odeme.amount);
+
+    const kutu = document.createElement("template");
+    kutu.innerHTML = odeme.checkoutFormContent;
+    kutu.content.querySelectorAll("script").forEach(eski => {
+        const yeni = document.createElement("script");
+        if (eski.src) yeni.src = eski.src;
+        yeni.text = eski.textContent;
+        document.body.appendChild(yeni);
+    });
+}
+
+calistir(formuAc);
+</script>
+</body>
+</html>

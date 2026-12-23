@@ -72,6 +72,14 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void sitePagesAreServedWithoutLogin() throws Exception {
+        for (String path : new String[]{"/index.html", "/stil.css", "/ortak.js", "/giris", "/odeme-sonuc"}) {
+            perform(get(path), null, null).andExpect(status().isOk());
+        }
+        perform(get("/olmayan-sayfa"), null, null).andExpect(status().isNotFound());
+    }
+
+    @Test
     void registerCreatesUserWithHashedPasswordAndHidesHash() throws Exception {
         String email = uniqueEmail("musteri");
         perform(post("/api/auth/register"), null, registerJson(email, "CUSTOMER", null))

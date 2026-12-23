@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usta - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <p><a href="ustalar.html">← Ustalara dön</a></p>
+    <div class="kutu" id="usta"></div>
+
+    <h2>Yorumlar</h2>
+    <div id="yorumlar"></div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+async function ustayiGetir() {
+    const id = Number(adres.get("id"));
+    const u = await api("GET", "/providers/" + id);
+    goster("usta", `
+        <h1>${temizle(u.firstName)} ${temizle(u.lastName)}</h1>
+        <p><span class="etiket">${temizle(u.headline || "Usta")}</span> ${puan(u)}</p>
+        <p><b>Konum:</b> ${temizle(u.city)} / ${temizle(u.district)}</p>
+        <p><b>Deneyim:</b> ${u.experienceYears == null ? "Belirtilmemiş" : u.experienceYears + " yıl"}</p>
+        <p><b>Hizmetler:</b> ${temizle(u.categories.map(k => k.name).join(", "))}</p>
+        <p>${temizle(u.bio)}</p>
+        ${u.available
+            ? `<a class="btn" href="randevu.html?usta=${u.id}">Randevu Al</a>`
+            : '<p class="hata">Bu usta şu an müsait değil.</p>'}`);
+
+    const yorumlar = await api("GET", "/providers/" + id + "/reviews?size=50");
+    goster("yorumlar", yorumlar.content.map(y => `
+        <div class="kutu">
+            <b>★ ${y.rating}</b> <span class="soluk">${temizle(y.customerName)} · ${tarih(y.createdAt)}</span>
+            <p>${temizle(y.comment)}</p>
+        </div>`).join("") || '<p class="soluk">Henüz yorum yok.</p>');
+}
+
+calistir(ustayiGetir);
+</script>
+</body>
+</html>

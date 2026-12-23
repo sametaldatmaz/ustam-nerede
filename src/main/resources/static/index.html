@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Ustam Nerede?</h1>
+
+    <form class="kutu satir" action="ustalar.html">
+        <div>
+            <label for="kategori">Hizmet</label>
+            <select id="kategori" name="kategori"><option value="">Tümü</option></select>
+        </div>
+        <div>
+            <label for="il">İl</label>
+            <input id="il" name="il" placeholder="Örn. İstanbul">
+        </div>
+        <button>Usta Ara</button>
+    </form>
+
+    <h2>Hizmetler</h2>
+    <div class="kartlar" id="hizmetler"></div>
+
+    <h2>Ustalar</h2>
+    <div class="kartlar" id="ustalar"></div>
+
+    <h2>Nasıl Çalışır?</h2>
+    <ol>
+        <li>Hizmeti ve ili seçip usta ara.</li>
+        <li>Ustaların profillerini ve yorumlarını incele.</li>
+        <li>Randevu al, kaporayı öde.</li>
+    </ol>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+async function sayfayiDoldur() {
+    const kategoriler = await api("GET", "/categories");
+    kategoriSecenekleri(kategoriler);
+    goster("hizmetler", kategoriler.map(k => `
+        <a class="kart" href="ustalar.html?kategori=${k.id}">
+            <h3>${temizle(k.name)}</h3>
+            <p class="soluk">${temizle(k.description)}</p>
+        </a>`).join(""));
+
+    const ustalar = await api("GET", "/providers?size=6");
+    goster("ustalar", ustalar.content.map(ustaKarti).join("") || "<p>Henüz usta yok.</p>");
+}
+
+calistir(sayfayiDoldur);
+</script>
+</body>
+</html>

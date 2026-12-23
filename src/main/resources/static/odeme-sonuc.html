@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ödeme Sonucu - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <div class="kutu dar orta">
+        <h1 id="baslik"></h1>
+        <p id="aciklama"></p>
+        <a class="btn" href="randevularim.html">Randevularıma git</a>
+    </div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+const basarili = adres.get("durum") === "basarili";
+document.getElementById("baslik").textContent = basarili ? "Ödeme alındı" : "Ödeme alınamadı";
+document.getElementById("aciklama").textContent = basarili
+    ? "Teşekkürler, ödemen tamamlandı."
+    : adres.get("mesaj") || "Tekrar deneyebilirsin.";
+</script>
+</body>
+</html>

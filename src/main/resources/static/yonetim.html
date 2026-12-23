@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Yönetim - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Yönetim Paneli</h1>
+    <div class="kartlar" id="ozet"></div>
+
+    <h2>Ustalar</h2>
+    <div class="tablo" id="ustalar"></div>
+
+    <h2>Randevular</h2>
+    <div class="tablo" id="randevular"></div>
+
+    <h2>Ödeme Sorunları</h2>
+    <div id="sorunlar"></div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli("ADMIN");
+
+async function listele() {
+    const o = await api("GET", "/admin/stats");
+    goster("ozet", [["Müşteri", o.customers], ["Usta", o.providers], ["Onay bekleyen usta", o.pendingProviders], ["Randevu", o.totalBookings]]
+        .map(([ad, sayi]) => `<div class="kart"><h3>${sayi}</h3><p class="soluk">${ad}</p></div>`).join(""));
+
+    const ustalar = await api("GET", "/admin/providers?size=50");
+    goster("ustalar", `<table>
+        <tr><th>Ad Soyad</th><th>E-posta</th><th>İl</th><th>Durum</th><th></th></tr>
+        ${ustalar.content.map(u => `<tr>
+            <td>${temizle(u.profile.firstName)} ${temizle(u.profile.lastName)}</td>
+            <td>${temizle(u.email)}</td>
+            <td>${temizle(u.profile.city)}</td>
+            <td>${u.approved ? "Onaylı" : "Onay bekliyor"}</td>
+            <td><button class="${u.approved ? "gri" : "yesil"}" onclick="ustaOnay(${u.profile.id}, ${!u.approved})">${u.approved ? "Onayı kaldır" : "Onayla"}</button></td>
+        </tr>`).join("")}
+    </table>`);
+
+    const randevular = await api("GET", "/admin/bookings?size=50");
+    goster("randevular", `<table>
+        <tr><th>No</th><th>Müşteri</th><th>Usta</th><th>Tarih</th><th>Durum</th><th>Ödeme</th></tr>
+        ${randevular.content.map(r => `<tr>
+            <td>${r.id}</td>
+            <td>${temizle(r.customer.fullName)}</td>
+            <td>${temizle(r.provider.fullName)}</td>
+            <td>${tarih(r.scheduledAt)}</td>
+            <td>${DURUMLAR[r.status]}</td>
+            <td>${r.payment ? ODEMELER[r.payment.status] : ""}</td>
+        </tr>`).join("")}
+    </table>`);
+
+    const sorunlar = await api("GET", "/admin/payments/issues?size=50");
+    goster("sorunlar", sorunlar.content.map(r => randevuKutusu(r, r.customer,
+        r.payment.status === "DISPUTED"
+            ? `<button onclick="itirazKapat(${r.id})">Ücreti onayla ve tahsil et</button>` : "")).join("")
+        || '<p class="soluk">Ödeme sorunu yok.</p>');
+}
+
+function ustaOnay(id, onay) {
+    calistir(async () => {
+        await api("PUT", "/admin/providers/" + id + "/approval", { value: onay });
+        await listele();
+        mesaj(onay ? "Usta onaylandı." : "Ustanın onayı kaldırıldı.");
+    });
+}
+
+function itirazKapat(id) {
+    if (!confirm("Ustanın girdiği ücret onaylanıp kalan tutar tahsil edilsin mi?")) return;
+    calistir(async () => {
+        const r = await api("POST", "/admin/payments/bookings/" + id + "/resolve", { items: null });
+        await listele();
+        mesaj("İtiraz sonuçlandı. Ödeme durumu: " + ODEMELER[r.payment.status]);
+    });
+}
+
+calistir(listele);
+</script>
+</body>
+</html>

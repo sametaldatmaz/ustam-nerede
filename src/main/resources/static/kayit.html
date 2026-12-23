@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Üye Ol - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Üye Ol</h1>
+
+    <form class="kutu dar" id="kayitFormu">
+        <label for="rol">Hesap türü</label>
+        <select id="rol" name="role">
+            <option value="CUSTOMER">Müşteri</option>
+            <option value="PROVIDER">Usta</option>
+        </select>
+        <label for="ad">Ad</label>
+        <input id="ad" name="firstName" minlength="2" maxlength="50" required>
+        <label for="soyad">Soyad</label>
+        <input id="soyad" name="lastName" minlength="2" maxlength="50" required>
+        <label for="eposta">E-posta</label>
+        <input id="eposta" name="email" type="email" autocomplete="username" required>
+        <label for="telefon">Telefon (isteğe bağlı)</label>
+        <input id="telefon" name="phone" type="tel">
+        <label for="il">İl (ustalar için)</label>
+        <input id="il" name="city" maxlength="60">
+        <label for="ilce">İlçe (ustalar için)</label>
+        <input id="ilce" name="district" maxlength="60">
+        <label for="sifre">Şifre (en az 8 karakter, harf ve rakam)</label>
+        <input id="sifre" name="password" type="password" minlength="8" autocomplete="new-password" required>
+        <button>Üye Ol</button>
+        <p>Hesabın var mı? <a href="giris.html">Giriş yap</a></p>
+    </form>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+formGonderilince("kayitFormu", async veri => {
+    veri.phone = veri.phone || null;
+    veri.city = veri.city || null;
+    veri.district = veri.district || null;
+    const sonuc = await api("POST", "/auth/register", veri);
+    oturumAc(sonuc);
+});
+</script>
+</body>
+</html>

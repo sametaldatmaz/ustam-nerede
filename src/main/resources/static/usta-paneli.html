@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Usta Paneli - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Usta Paneli</h1>
+
+    <label for="durum">Randevular</label>
+    <select id="durum" onchange="calistir(listele)">
+        <option value="">Tümü</option>
+        <option value="PENDING">Onay bekleyen</option>
+        <option value="CONFIRMED">Onaylanan</option>
+        <option value="COMPLETED">Tamamlanan</option>
+    </select>
+
+    <div id="randevular"></div>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli("PROVIDER");
+
+function dugmeler(r) {
+    const odeme = r.payment ? r.payment.status : "";
+    if (r.status === "PENDING") {
+        const bekliyor = odeme === "DEPOSIT_PENDING";
+        return `<button class="yesil" onclick="durumDegistir(${r.id}, 'CONFIRMED')" ${bekliyor ? "disabled" : ""}>Onayla</button>
+            <button class="kirmizi" onclick="durumDegistir(${r.id}, 'REJECTED')">Reddet</button>
+            ${bekliyor ? '<p class="soluk">Müşterinin kaporayı ödemesi bekleniyor.</p>' : ""}`;
+    }
+    if (r.status === "CONFIRMED" && odeme === "DEPOSIT_PAID") {
+        return `<details>
+                <summary>Ücreti gir ve işi tamamla</summary>
+                <form onsubmit="ucretGir(event, ${r.id})">
+                    <label>İşçilik (TL) <input name="iscilik" type="number" min="1" step="0.01" required></label>
+                    <label>Malzeme (TL, varsa) <input name="malzeme" type="number" min="1" step="0.01"></label>
+                    <p class="soluk">Kapora (${para(r.payment.depositAmount)}) toplamdan düşülür.</p>
+                    <button>Ücreti gönder</button>
+                </form>
+            </details>`;
+    }
+    if (r.status === "CONFIRMED") {
+        return `<button onclick="durumDegistir(${r.id}, 'COMPLETED')">Tamamlandı</button>`;
+    }
+    return "";
+}
+
+async function listele() {
+    const durum = document.getElementById("durum").value;
+    const sonuc = await api("GET", "/bookings/provider?size=50" + (durum ? "&status=" + durum : ""));
+    goster("randevular", sonuc.content.map(r => randevuKutusu(r, r.customer, dugmeler(r))).join("")
+        || "<p>Bu listede randevu yok.</p>");
+}
+
+function durumDegistir(id, durum) {
+    if (durum === "REJECTED" && !confirm("Randevu reddedilsin mi?")) return;
+    calistir(async () => {
+        await api("PUT", "/bookings/" + id + "/status", { status: durum });
+        await listele();
+        mesaj("Randevu güncellendi.");
+    });
+}
+
+function ucretGir(olay, id) {
+    olay.preventDefault();
+    const form = olay.target;
+    const kalemler = [{ description: "İşçilik", amount: Number(form.iscilik.value) }];
+    if (form.malzeme.value) kalemler.push({ description: "Malzeme", amount: Number(form.malzeme.value) });
+    calistir(async () => {
+        await api("PUT", "/bookings/" + id + "/status", { status: "COMPLETED", items: kalemler });
+        await listele();
+        mesaj("Ücret müşteriye gönderildi.");
+    });
+}
+
+calistir(listele);
+</script>
+</body>
+</html>
