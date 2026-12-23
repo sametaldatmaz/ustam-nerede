@@ -27,7 +27,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Müşterinin doğrudan seçtiği ustayla oluşturduğu randevu. */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -52,7 +51,6 @@ public class Booking extends BaseEntity {
     @JoinColumn(name = "address_id", nullable = false)
     private Address address;
 
-    // Adres anlık görüntüsü; yalnızca applyAddressSnapshot ile yazılır.
     @Setter(AccessLevel.NONE)
     @Column(name = "address_city", nullable = false, length = 60)
     private String addressCity;
@@ -85,8 +83,6 @@ public class Booking extends BaseEntity {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
-    // --- Ödeme (iyzico) ---
-
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "payment_status", nullable = false, length = 30)
@@ -95,11 +91,9 @@ public class Booking extends BaseEntity {
     @Column(name = "deposit_amount", precision = 10, scale = 2)
     private BigDecimal depositAmount;
 
-    /** Usta tarafından girilen kalemlerin toplamı (kapora dahil). */
     @Column(name = "total_amount", precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
-    /** Kaporanın ödendiği kartın iyzico jetonu; kart numarası değildir. */
     @Column(name = "card_token", length = 100)
     private String cardToken;
 
@@ -112,7 +106,6 @@ public class Booking extends BaseEntity {
     @Column(name = "paid_at")
     private LocalDateTime paidAt;
 
-    /** Müşterinin itiraz gerekçesi ya da son tahsilat hatası. */
     @Column(name = "payment_note", length = 500)
     private String paymentNote;
 
@@ -126,7 +119,6 @@ public class Booking extends BaseEntity {
     @Column(nullable = false)
     private long version;
 
-    /** Adresi bağlar ve o anki içeriğini randevuya kopyalar. */
     public void applyAddressSnapshot(Address source) {
         this.address = source;
         this.addressCity = source.getCity();
@@ -134,7 +126,6 @@ public class Booking extends BaseEntity {
         this.addressLine = source.getAddressLine();
     }
 
-    /** Kapora düşüldükten sonra müşteriden alınacak tutar. */
     public BigDecimal remainingAmount() {
         if (totalAmount == null) {
             return null;

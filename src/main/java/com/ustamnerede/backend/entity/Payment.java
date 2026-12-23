@@ -20,7 +20,6 @@ import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** iyzico'ya yapılan tek bir ödeme denemesi. Kart bilgisi tutulmaz. */
 @Getter
 @Setter
 @NoArgsConstructor

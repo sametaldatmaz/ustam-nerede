@@ -49,7 +49,6 @@ public class CategoryController {
         return categoryService.update(id, request);
     }
 
-    /** Kategori pasifleştirilir (soft delete). */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)

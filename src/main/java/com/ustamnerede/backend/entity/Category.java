@@ -23,7 +23,6 @@ public class Category extends BaseEntity {
     @Column(name = "icon_url", length = 255)
     private String iconUrl;
 
-    /** false = silinmiş (soft delete). */
     @Column(nullable = false)
     private boolean active = true;
 }

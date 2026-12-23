@@ -1,5 +1,3 @@
-// Tarih ve randevu durumu biçimlendirme. Durumlar backend BookingStatus enum'u ile birebir aynıdır.
-
 export const BOOKING_STATUS = {
   PENDING: { label: 'Onay bekliyor', tone: 'warning' },
   CONFIRMED: { label: 'Onaylandı', tone: 'info' },
@@ -8,7 +6,6 @@ export const BOOKING_STATUS = {
   CANCELLED: { label: 'İptal edildi', tone: 'muted' },
 }
 
-// Ödeme durumları backend PaymentStatus enum'u ile aynıdır.
 export const PAYMENT_STATUS = {
   NOT_REQUIRED: { label: 'Ödeme yok', tone: 'muted' },
   DEPOSIT_PENDING: { label: 'Kapora bekleniyor', tone: 'warning' },
@@ -22,7 +19,6 @@ export const PAYMENT_STATUS = {
 
 const MONEY = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' })
 
-/** 1250.5 -> "₺1.250,50" */
 export function formatMoney(value) {
   return value == null ? '' : MONEY.format(Number(value))
 }
@@ -41,7 +37,6 @@ export function formatDateTime(value) {
   return value ? `${formatDate(value)} ${formatTime(value)}` : ''
 }
 
-/** Randevu saati geçmediyse true (iptal butonunu göstermek için). */
 export function isFuture(value) {
   return new Date(value).getTime() > Date.now()
 }

@@ -29,7 +29,6 @@ const router = createBrowserRouter([
       { path: `${PATHS.providers}/:id`, element: <ProviderDetailPage /> },
       { path: PATHS.login, element: <LoginPage /> },
       { path: PATHS.register, element: <RegisterPage /> },
-      // Korumalı sayfalar: rol denetimi backend'de de yapılır.
       {
         path: '/randevu/:providerId',
         element: (
@@ -54,7 +53,6 @@ const router = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      // Herkese açık: mobil uygulamadan ödeyen müşteri tarayıcıda oturum açmamış olabilir.
       { path: PATHS.paymentResult, element: <PaymentResultPage /> },
       {
         path: PATHS.providerPanel,

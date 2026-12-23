@@ -7,10 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-/**
- * Kayıt isteği. role yalnızca CUSTOMER veya PROVIDER olabilir (ADMIN servis katmanında reddedilir).
- * PROVIDER için city zorunludur; usta profili bu bilgiyle, onaysız olarak oluşturulur.
- */
 public record RegisterRequest(
         @NotBlank(message = "Ad gerekli.") @Size(min = 2, max = 50, message = "Ad 2-50 karakter olmalı.")
         String firstName,
@@ -41,7 +37,6 @@ public record RegisterRequest(
 
     @Override
     public String toString() {
-        // Şifre loglara düşmesin.
         return "RegisterRequest[email=%s, role=%s]".formatted(email, role);
     }
 }

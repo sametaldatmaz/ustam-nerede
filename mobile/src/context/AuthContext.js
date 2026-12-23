@@ -5,12 +5,6 @@ import { clearSession, isExpired, loadSession, saveSession, updateStoredUser } f
 
 const AuthContext = createContext(null)
 
-/**
- * Oturum yönetimi.
- * status: 'restoring' (açılışta saklı oturum okunuyor) | 'authenticated' | 'anonymous'
- * Açılışta token süresi dolmamışsa kullanıcı doğrudan içeri alınır ve /api/users/me ile
- * arka planda doğrulanır. Sunucu 401 dönerse oturum kapanır; ağ hatasında oturum korunur.
- */
 export function AuthProvider({ children }) {
   const [state, setState] = useState({ status: 'restoring', user: null })
 
@@ -52,7 +46,6 @@ export function AuthProvider({ children }) {
     }
   }, [logout, refreshUser])
 
-  // Herhangi bir istekte 401 gelirse (süre doldu vb.) oturumu kapat.
   useEffect(() => onUnauthorized(() => logout()), [logout])
 
   const value = useMemo(

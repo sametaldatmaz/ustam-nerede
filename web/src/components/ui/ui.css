@@ -1,4 +1,3 @@
-/* ---------- Logo ---------- */
 .logo {
   display: inline-flex;
   align-items: center;
@@ -17,7 +16,6 @@
   color: var(--teal-500);
 }
 
-/* ---------- Button ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -105,7 +103,6 @@
   box-shadow: var(--shadow-md);
 }
 
-/* ---------- SmartImage ---------- */
 .smart-image {
   position: relative;
   overflow: hidden;
@@ -147,7 +144,6 @@
   }
 }
 
-/* ---------- Rating ---------- */
 .rating {
   display: inline-flex;
   align-items: center;
@@ -174,7 +170,6 @@
   color: var(--muted);
 }
 
-/* ---------- Status states ---------- */
 .status-state {
   display: grid;
   justify-items: center;
@@ -208,7 +203,6 @@
   }
 }
 
-/* ---------- Section heading ---------- */
 .section-heading {
   display: flex;
   gap: 24px;

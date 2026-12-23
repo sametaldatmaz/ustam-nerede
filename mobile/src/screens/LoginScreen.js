@@ -30,7 +30,6 @@ export default function LoginScreen({ navigation }) {
     setSubmitting(true)
     try {
       await login(form)
-      // Başarılı girişte RootNavigator ana sekmelere geçer.
     } catch (error) {
       setServerError(error.message)
       setErrors(error.fieldErrors ?? {})

@@ -5,7 +5,6 @@ import './toast.css'
 const ToastContext = createContext(null)
 let nextId = 1
 
-/** Ekranın köşesinde kısa süreli başarı/hata bildirimleri. */
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
 

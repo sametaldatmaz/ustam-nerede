@@ -1,8 +1,6 @@
 import { Flame, Hammer, KeyRound, PaintRoller, Snowflake, Sparkles, Wrench, Zap, Droplets } from 'lucide-react'
 import { normalizeText } from '../utils/text'
 
-// Kategori adına göre ikon ve dekoratif görsel eşlemesi (backend kategorileri için).
-// Eşleşmeyen yeni kategoriler genel ikon ve görselle gösterilir.
 const VISUALS = [
   { key: 'elektrik', keywords: ['elektrik'], icon: Zap, photoId: '1758101755915-462eddc23f57', tint: '#f5a524' },
   { key: 'tesisat', keywords: ['tesisat', 'su '], icon: Droplets, photoId: '1676210134188-4c05dd172f89', tint: '#3b82f6' },

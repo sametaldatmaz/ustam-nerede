@@ -1,6 +1,4 @@
 @echo off
-rem Ustam Nerede - backend (8081) ve web sitesini (8080) baslatir.
-rem Cift tiklamak yeterli. Durdurmak icin acilan iki pencereyi kapatin.
 cd /d "%~dp0"
 
 echo Backend baslatiliyor (port 8081)...

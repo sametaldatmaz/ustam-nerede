@@ -42,17 +42,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * iyzico ödeme akışı:
- * <ol>
- *   <li>Randevu oluşturulurken müşteri kaporayı iyzico ödeme formuyla öder; kart iyzico'da saklanır.</li>
- *   <li>Usta işi bitirince ücreti kalem kalem girer ({@link #submitPrice}).</li>
- *   <li>Müşteri onaylar ({@link #approve}) ya da itiraz eder ({@link #dispute}).
- *       Süre içinde yanıt vermezse kalan tutar kayıtlı karttan otomatik çekilir ({@link #autoChargeIfDue}).</li>
- *   <li>Çekim başarısız olursa müşteri kalan tutarı yine ödeme formuyla öder.</li>
- * </ol>
- * Kart numarası bu uygulamaya hiç gelmez; yalnızca iyzico'nun verdiği kart anahtarları saklanır.
- */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -67,7 +56,6 @@ public class PaymentService {
     private final AppProperties properties;
     private final Clock clock;
 
-    /** İstek bilgisi: iyzico istemci IP'sini ister; ödeme sonrası dönüş adresi sitenin dış adresine göre kurulur. */
     public record ClientContext(String ip, String baseUrl) {
     }
 
@@ -80,9 +68,6 @@ public class PaymentService {
         return properties.payment().enabled();
     }
 
-    // ------------------------------------------------------------------ BookingService'ten çağrılanlar
-
-    /** Yeni randevu: kapora beklenir. Ödenmemiş borcu olan müşteri yeni randevu alamaz. */
     public void prepareNewBooking(Booking booking, User customer, Boolean termsAccepted) {
         if (!enabled()) {
             return;
@@ -98,14 +83,12 @@ public class PaymentService {
         booking.setDepositAmount(money(properties.payment().depositAmount()));
     }
 
-    /** Usta randevuyu onaylamadan önce kapora ödenmiş olmalı. */
     public void ensureDepositPaid(Booking booking) {
         if (booking.getPaymentStatus() == PaymentStatus.DEPOSIT_PENDING) {
             throw ApiException.conflict("Müşterinin kaporayı ödemesi bekleniyor. Kapora ödenince randevuyu onaylayabilirsiniz.");
         }
     }
 
-    /** Randevu reddedilir veya iptal edilirse ödenmiş kapora iade edilir. İade başarısızsa durum değişmez. */
     public void refundDepositIfPaid(Booking booking) {
         if (booking.getPaymentStatus() != PaymentStatus.DEPOSIT_PAID) {
             return;
@@ -122,10 +105,6 @@ public class PaymentService {
         booking.setPaymentNote("Kapora iade edildi.");
     }
 
-    /**
-     * Usta işi tamamlarken ücreti girer. Toplam kaporadan az olamaz.
-     * Kalan tutar yoksa ödeme tamamlanır; varsa müşterinin onayı beklenir.
-     */
     public void submitPrice(Booking booking, List<PriceItemRequest> items) {
         if (booking.getPaymentStatus() == PaymentStatus.NOT_REQUIRED) {
             return;
@@ -142,16 +121,11 @@ public class PaymentService {
             return;
         }
         booking.setPaymentStatus(PaymentStatus.AWAITING_APPROVAL);
-        // İş erken bitirildiyse süre randevu saatinden başlar: usta gelmeden ücret girse bile
-        // müşterinin kartından randevu saatinden önce otomatik çekim yapılamaz.
         LocalDateTime approvalStart = booking.getScheduledAt().isAfter(now) ? booking.getScheduledAt() : now;
         booking.setChargeDueAt(approvalStart.plusHours(properties.payment().approvalHours()));
         booking.setPaymentNote(null);
     }
 
-    // ------------------------------------------------------------------ Müşteri
-
-    /** Kapora için iyzico ödeme formunu başlatır. */
     @Transactional
     public CheckoutStartResponse startDeposit(Long bookingId, ClientContext client) {
         Booking booking = lockOwnBooking(bookingId);
@@ -164,7 +138,6 @@ public class PaymentService {
         return startCheckout(booking, PaymentType.DEPOSIT, booking.getDepositAmount(), client);
     }
 
-    /** Kalan tutarı (kayıtlı kart yerine) ödeme formuyla öder: çekim başarısız olduysa ya da müşteri başka kart isterse. */
     @Transactional
     public CheckoutStartResponse startRemaining(Long bookingId, ClientContext client) {
         Booking booking = lockOwnBooking(bookingId);
@@ -174,7 +147,6 @@ public class PaymentService {
         return startCheckout(booking, PaymentType.REMAINING, booking.remainingAmount(), client);
     }
 
-    /** Müşteri ücreti onaylar: kalan tutar kayıtlı karttan hemen çekilir. */
     @Transactional
     public BookingResponse approve(Long bookingId) {
         Booking booking = lockOwnBooking(bookingId);
@@ -185,7 +157,6 @@ public class PaymentService {
         return DtoMapper.toBooking(booking, Viewer.CUSTOMER, false);
     }
 
-    /** Müşteri ücrete itiraz eder: otomatik çekim durur, karar yöneticiye kalır. */
     @Transactional
     public BookingResponse dispute(Long bookingId, String reason) {
         Booking booking = lockOwnBooking(bookingId);
@@ -199,14 +170,6 @@ public class PaymentService {
         return DtoMapper.toBooking(booking, Viewer.CUSTOMER, false);
     }
 
-    // ------------------------------------------------------------------ iyzico dönüşü
-
-    /**
-     * iyzico ödeme formu tamamlanınca tarayıcı buraya POST eder (callbackUrl).
-     * Sonuç token ile iyzico'dan sorgulanır; istemcinin gönderdiği hiçbir bilgiye güvenilmez.
-     *
-     * @return tarayıcının yönlendirileceği site içi adres
-     */
     @Transactional
     public String handleCallback(String conversationId, String token) {
         Payment payment = paymentRepository.findByConversationId(conversationId)
@@ -214,7 +177,7 @@ public class PaymentService {
         Booking booking = bookingRepository.findDetailedByIdForUpdate(payment.getBooking().getId()).orElseThrow();
 
         if (payment.getStatus() != PaymentRecordStatus.INITIATED) {
-            return resultPath(booking, payment); // Aynı dönüş ikinci kez geldi: sonuç zaten işlendi.
+            return resultPath(booking, payment);
         }
         if (token == null || !token.equals(payment.getCheckoutToken())) {
             throw ApiException.badRequest("Geçersiz ödeme dönüşü.");
@@ -249,9 +212,6 @@ public class PaymentService {
         return resultPath(booking, payment);
     }
 
-    // ------------------------------------------------------------------ Otomatik tahsilat ve yönetici
-
-    /** Zamanlayıcı her randevu için ayrı işlemde çağırır; satır kilidi altında durum yeniden kontrol edilir. */
     @Transactional
     public void autoChargeIfDue(Long bookingId) {
         Booking booking = bookingRepository.findDetailedByIdForUpdate(bookingId).orElse(null);
@@ -269,7 +229,6 @@ public class PaymentService {
         return bookingRepository.findIdsDueForCharge(PaymentStatus.AWAITING_APPROVAL, LocalDateTime.now(clock));
     }
 
-    /** Yönetici: itiraz edilen ve tahsil edilemeyen ödemeler. */
     @Transactional(readOnly = true)
     public PageResponse<BookingResponse> listIssues(int page, int size) {
         var bookings = bookingRepository.findAllByPaymentStatusIn(
@@ -277,7 +236,6 @@ public class PaymentService {
         return PageResponse.of(bookings, booking -> DtoMapper.toBooking(booking, Viewer.ADMIN, false));
     }
 
-    /** Yönetici itirazı karara bağlar: gerekirse ücreti düzeltir, kalan tutar kayıtlı karttan çekilir. */
     @Transactional
     public BookingResponse resolveDispute(Long bookingId, List<PriceItemRequest> items) {
         Booking booking = bookingRepository.findDetailedByIdForUpdate(bookingId)
@@ -291,8 +249,6 @@ public class PaymentService {
         chargeRemaining(booking);
         return DtoMapper.toBooking(booking, Viewer.ADMIN, false);
     }
-
-    // ------------------------------------------------------------------ Yardımcılar
 
     private CheckoutStartResponse startCheckout(Booking booking, PaymentType type, BigDecimal amount, ClientContext client) {
         User customer = booking.getCustomer();
@@ -311,7 +267,6 @@ public class PaymentService {
         return new CheckoutStartResponse(booking.getId(), type, amount, session.checkoutFormContent(), session.paymentPageUrl());
     }
 
-    /** Kalan tutarı kayıtlı karttan çeker. Kart yoksa veya çekim reddedilirse müşteri formla ödemeye yönlendirilir. */
     private void chargeRemaining(Booking booking) {
         LocalDateTime now = LocalDateTime.now(clock);
         BigDecimal remaining = booking.remainingAmount();
@@ -353,7 +308,6 @@ public class PaymentService {
             booking.setCardToken(result.cardToken());
         }
         if (!BookingStatus.ACTIVE.contains(booking.getStatus())) {
-            // Müşteri ödeme formundayken randevu iptal edildi / reddedildi: kapora hemen iade edilir.
             booking.setPaymentStatus(PaymentStatus.DEPOSIT_PAID);
             paymentRepository.flush();
             try {

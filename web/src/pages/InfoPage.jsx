@@ -3,7 +3,6 @@ import Button from '../components/ui/Button'
 import { PATHS } from '../utils/paths'
 import './pages.css'
 
-// Kurumsal bilgi sayfaları. Yasal metinler taslaktır; yayına almadan önce hukuki onaydan geçmelidir.
 const PAGES = {
   about: {
     title: 'Hakkımızda',

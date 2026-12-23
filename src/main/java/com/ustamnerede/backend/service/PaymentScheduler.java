@@ -5,10 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/**
- * Müşteri onay süresi içinde ücreti onaylamaz veya itiraz etmezse kalan tutarı kayıtlı karttan çeker.
- * Her randevu ayrı işlemde çekilir; biri başarısız olursa diğerleri etkilenmez.
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor

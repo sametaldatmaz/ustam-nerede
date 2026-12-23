@@ -4,10 +4,6 @@ import AuthLayout from '../components/AuthLayout'
 import Button from '../components/Button'
 import { colors, font } from '../theme'
 
-/**
- * Şifremi unuttum görünümü. Backend'de şifre sıfırlama endpoint'i olmadığı için
- * sahte bir "e-posta gönderildi" akışı yapılmaz; kullanıcı bilgilendirilir.
- */
 export default function ForgotPasswordScreen({ navigation }) {
   return (
     <AuthLayout title="Şifremi unuttum" subtitle="Hesabınıza yeniden erişmek için aşağıdaki adımları izleyin.">

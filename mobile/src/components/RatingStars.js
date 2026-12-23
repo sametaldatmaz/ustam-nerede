@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { colors } from '../theme'
 
-/** Puan yıldızları. onChange verilirse seçilebilir (1-5). */
 export default function RatingStars({ value = 0, size = 14, onChange, gap = 2 }) {
   return (
     <View style={[styles.row, { gap }]}>

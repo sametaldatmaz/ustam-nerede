@@ -1,4 +1,3 @@
-// İstemci tarafı kontroller backend RegisterRequest/LoginRequest kurallarıyla aynıdır.
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const HAS_LETTER = /[A-Za-zÇĞİÖŞÜçğıöşü]/
 const HAS_DIGIT = /\d/

@@ -27,16 +27,10 @@ import java.math.RoundingMode;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * iyzico Java kütüphanesi (iyzipay-java) ile gerçek bağlantı.
- * Ders sunumundaki sınıflar: Options, Buyer, Address, BasketItem, CreateCheckoutFormInitializeRequest,
- * CheckoutFormInitialize, RetrieveCheckoutFormRequest, CheckoutForm.
- */
 @Slf4j
 @Component
 public class IyzicoPaymentGateway implements PaymentGateway {
 
-    /** iyzico Türkiye'deki kimlik numarasını zorunlu tutar; test ortamında bu örnek değer kabul edilir. */
     private static final String PLACEHOLDER_IDENTITY_NUMBER = "11111111111";
 
     private final AppProperties.Payment settings;
@@ -61,7 +55,6 @@ public class IyzicoPaymentGateway implements PaymentGateway {
         request.setBillingAddress(address(order.buyer()));
         request.setBasketItems(List.of(basketItem(order)));
         if (order.cardUserKey() != null) {
-            // Müşterinin daha önce sakladığı kartlar formda listelenir.
             request.setCardUserKey(order.cardUserKey());
         }
 
@@ -76,7 +69,6 @@ public class IyzicoPaymentGateway implements PaymentGateway {
 
     @Override
     public CheckoutResult retrieveCheckout(String token, String conversationId) {
-        // Not: iyzico yanıttaki conversationId'yi bu istekten yansıtır; ödemenin kendisi basketId ile eşleştirilir.
         RetrieveCheckoutFormRequest request = new RetrieveCheckoutFormRequest();
         request.setLocale(Locale.TR.getValue());
         request.setConversationId(conversationId);
@@ -170,7 +162,6 @@ public class IyzicoPaymentGateway implements PaymentGateway {
         return address;
     }
 
-    /** Hizmet bedeli fiziksel ürün değildir: VIRTUAL kalem kargo adresi gerektirmez. */
     private static BasketItem basketItem(PaymentOrder order) {
         BasketItem item = new BasketItem();
         item.setId(order.basketId());
@@ -181,7 +172,6 @@ public class IyzicoPaymentGateway implements PaymentGateway {
         return item;
     }
 
-    /** "0532..." -> "+90532..."; telefonu olmayan müşteride iyzico'nun istediği alan örnek değerle doldurulur. */
     private static String gsm(String phone) {
         if (phone == null || phone.isBlank()) {
             return "+905000000000";

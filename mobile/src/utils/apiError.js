@@ -1,7 +1,5 @@
 import { BACKEND_URL } from '../config/env'
 
-// Axios hatalarını kullanıcıya gösterilebilir tek bir biçime dönüştürür.
-// Backend hata gövdesi: { status, error, message, path, timestamp, fieldErrors: { alan: mesaj } }
 const STATUS_MESSAGES = {
   400: 'Gönderilen bilgiler geçersiz. Lütfen formu kontrol edin.',
   401: 'Bu işlem için giriş yapmanız gerekiyor.',

@@ -6,7 +6,6 @@ import RatingStars from '../ui/RatingStars'
 import ProviderAvatar from './ProviderAvatar'
 import './provider.css'
 
-/** Usta kartı: backend ProviderResponse ile çalışır. */
 export default function ProviderCard({ provider }) {
   const detailPath = providerDetailPath(provider.id)
   const location = [provider.district, provider.city].filter(Boolean).join(', ')

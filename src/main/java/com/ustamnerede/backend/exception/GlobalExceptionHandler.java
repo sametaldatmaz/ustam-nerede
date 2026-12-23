@@ -22,7 +22,6 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Merkezi hata yönetimi: her hata aynı JSON biçiminde ve anlaşılır Türkçe mesajla döner. */
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {

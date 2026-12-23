@@ -3,7 +3,6 @@ import { Image, StyleSheet, Text, View } from 'react-native'
 import { colors, weight } from '../theme'
 import { initials } from '../utils/text'
 
-/** Profil fotoğrafı; fotoğraf yoksa veya yüklenemezse baş harfler gösterilir. */
 export default function Avatar({ uri, firstName, lastName, size = 56, rounded = true, style }) {
   const [failed, setFailed] = useState(false)
   const r = rounded ? size / 2 : size * 0.28

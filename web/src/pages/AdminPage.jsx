@@ -35,7 +35,6 @@ const TABS = [
   { key: 'categories', label: 'Kategoriler', icon: LayoutGrid },
 ]
 
-/** Yönetici paneli. Tüm uçlar backend'de ROLE_ADMIN ile korunur. */
 export default function AdminPage() {
   const [tab, setTab] = useState('overview')
 
@@ -286,11 +285,6 @@ function BookingsTab() {
   )
 }
 
-/**
- * Müşterinin itiraz ettiği ücretler ve kayıtlı karttan çekilemeyen ödemeler.
- * İtirazda yönetici ücreti aynen onaylayabilir ya da kalemleri düzelterek onaylar; kalan tutar kayıtlı karttan çekilir.
- * Çekilemeyen ödemeleri müşteri kendisi öder (yeni randevu alması bu ödeme yapılana kadar engellidir).
- */
 function PaymentIssuesTab() {
   const toast = useToast()
   const { data, loading, error, reload } = useAsync(() => fetchPaymentIssues({ size: 50 }), [])

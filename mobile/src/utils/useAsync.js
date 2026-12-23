@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-/**
- * Bir API çağrısının yükleniyor / veri / hata durumunu yönetir.
- * reload() ile tekrar çağrılır; refreshing pull-to-refresh içindir.
- */
 export default function useAsync(fn, deps = []) {
   const [state, setState] = useState({ loading: true, refreshing: false, data: null, error: null })
   const mounted = useRef(true)

@@ -22,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/** Değerlendirme: yalnızca randevunun müşterisi, randevu tamamlandıysa ve bir kez yapabilir. */
 @Service
 @RequiredArgsConstructor
 public class ReviewService {
@@ -50,7 +49,6 @@ public class ReviewService {
         String comment = InputNormalizer.text(request.comment());
         contentModerator.check(comment);
 
-        // Puan ortalaması aynı anda gelen iki değerlendirmede bozulmasın diye usta satırı kilitlenir.
         ProviderProfile provider = providerRepository.findByIdForUpdate(booking.getProvider().getId())
                 .orElseThrow(() -> ApiException.notFound("Usta bulunamadı."));
 

@@ -20,16 +20,10 @@ import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Entity -> DTO dönüşümleri. Entity'ler hiçbir zaman doğrudan API yanıtı olmaz.
- * Tüm metotlar açık bir transaction içinde çağrılmalıdır (lazy ilişkiler okunur).
- */
 public final class DtoMapper {
 
-    /** Telefon ve açık adresin karşı tarafa gösterildiği durumlar. */
     private static final Set<BookingStatus> CONTACT_VISIBLE = EnumSet.of(BookingStatus.CONFIRMED, BookingStatus.COMPLETED);
 
-    /** Randevuyu kimin görüntülediği; gizlilik kuralları buna göre uygulanır. */
     public enum Viewer { CUSTOMER, PROVIDER, ADMIN }
 
     private DtoMapper() {
@@ -110,7 +104,6 @@ public final class DtoMapper {
         return user.getFirstName() + " " + user.getLastName();
     }
 
-    /** "Ahmet Yılmaz" -> "Ahmet Y." */
     public static String shortName(User user) {
         String last = user.getLastName();
         String initial = last == null || last.isBlank() ? "" : " " + last.substring(0, 1).toUpperCase(Locale.forLanguageTag("tr")) + ".";

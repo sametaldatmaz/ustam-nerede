@@ -1,5 +1,3 @@
-// Basit sosyal medya simgeleri (lucide marka ikonlarını kaldırdığı için elle çizildi).
-// Ustam Nerede'nin henüz resmi hesapları olmadığından bağlantı verilmez.
 const ICONS = {
   Instagram: (
     <>

@@ -105,7 +105,6 @@
   }
 }
 
-/* ---------- Hesap türü seçimi ---------- */
 .role-picker {
   display: grid;
   grid-template-columns: 1fr 1fr;

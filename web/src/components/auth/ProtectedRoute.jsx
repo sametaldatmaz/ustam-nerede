@@ -5,10 +5,6 @@ import { PATHS, homePathFor } from '../../utils/paths'
 import Button from '../ui/Button'
 import { LoadingState } from '../ui/StatusState'
 
-/**
- * Korumalı sayfa: giriş yoksa giriş sayfasına (geri dönüş adresiyle) yönlendirir,
- * rol uymuyorsa yetki uyarısı gösterir. Asıl yetki denetimi backend'dedir; bu yalnızca arayüz koruması.
- */
 export default function ProtectedRoute({ roles, children }) {
   const { status, user, hasRole } = useAuth()
   const location = useLocation()

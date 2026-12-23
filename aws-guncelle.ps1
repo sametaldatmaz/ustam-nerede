@@ -1,9 +1,4 @@
-﻿# Ustam Nerede - AWS'ye yeni sürüm yükler
-# Paketi derler (aws-paket.ps1), S3'e gönderir ve Elastic Beanstalk ortamını yeni sürüme geçirir.
-# Gerekli: AWS CLI ve 'aws configure' ile girilmiş erişim anahtarı.
-# Çalıştırma:  powershell -ExecutionPolicy Bypass -File .\aws-guncelle.ps1
-
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $aws = 'C:\Program Files\Amazon\AWSCLIV2\aws.exe'
 $bolge = 'eu-north-1'
 $kova = 'elasticbeanstalk-eu-north-1-423714263646'

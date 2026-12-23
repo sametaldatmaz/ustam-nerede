@@ -6,10 +6,6 @@ import PaymentSummary from '../payment/PaymentSummary'
 import StatusBadge from './StatusBadge'
 import './booking.css'
 
-/**
- * Randevu kartı. perspective: 'customer' karşı tarafı usta olarak, 'provider' ve 'admin'
- * müşteri olarak gösterir. Telefon ve açık adres backend tarafından gerektiğinde gizlenir (null).
- */
 export default function BookingCard({ booking, perspective = 'customer', children }) {
   const counterpart = perspective === 'customer' ? booking.provider : booking.customer
   const { address } = booking

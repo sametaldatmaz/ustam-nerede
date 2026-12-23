@@ -2,7 +2,6 @@ import { CalendarCheck, ListChecks, UserRoundSearch } from 'lucide-react'
 import SectionHeading from '../ui/SectionHeading'
 import './home.css'
 
-// Platformun akışı: kategori seç -> ustanı seç -> doğrudan randevu. Teklif toplama yok.
 const STEPS = [
   {
     icon: ListChecks,

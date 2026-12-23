@@ -3,10 +3,6 @@ import { PAYMENT_STATUS, formatDateTime, formatMoney } from '../../utils/format'
 import '../booking/booking.css'
 import './payment.css'
 
-/**
- * Randevunun ödeme özeti: kapora, ustanın girdiği ücret kalemleri, kalan tutar ve durum.
- * Ödeme altyapısı kapalıyken oluşturulan randevularda (NOT_REQUIRED) hiçbir şey göstermez.
- */
 export default function PaymentSummary({ payment, perspective = 'customer' }) {
   if (!payment || payment.status === 'NOT_REQUIRED') return null
   const { label, tone } = PAYMENT_STATUS[payment.status] ?? { label: payment.status, tone: 'muted' }
@@ -65,7 +61,6 @@ export default function PaymentSummary({ payment, perspective = 'customer' }) {
         </p>
       )}
       {payment.paidAt && <p className="payment-summary__line">Ödeme tarihi: {formatDateTime(payment.paidAt)}</p>}
-      {/* Kart ve ödeme notları müşteriye yazılmıştır; usta yalnızca itiraz sebebini ve iade bilgisini görür. */}
       {payment.note && (perspective !== 'provider' || ['DISPUTED', 'REFUNDED'].includes(payment.status)) && (
         <p className="payment-summary__note">{payment.note}</p>
       )}

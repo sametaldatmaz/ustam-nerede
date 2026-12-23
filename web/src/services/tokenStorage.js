@@ -1,5 +1,3 @@
-// Oturum token'ı tarayıcıda saklanır; sayfa yenilendiğinde oturum korunur.
-// Erişim engellenmiş depolamada (gizli pencere vb.) sessizce bellekte çalışır.
 const KEY = 'ustam-nerede.session'
 let memory = null
 
@@ -17,7 +15,6 @@ export function writeSession(session) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(session))
   } catch {
-    // Depolama yoksa yalnızca bellekte tutulur.
   }
 }
 
@@ -26,7 +23,6 @@ export function clearSession() {
   try {
     window.localStorage.removeItem(KEY)
   } catch {
-    // yoksay
   }
 }
 

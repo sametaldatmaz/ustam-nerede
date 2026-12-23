@@ -17,7 +17,6 @@ const ICONS = {
   ProfileTab: 'person',
 }
 
-/** Alt menü: Ana Sayfa · Kategoriler · Randevularım · Profil. Aktif sekme turkuaz hap ile vurgulanır. */
 export default function MainTabs() {
   const insets = useSafeAreaInsets()
   return (

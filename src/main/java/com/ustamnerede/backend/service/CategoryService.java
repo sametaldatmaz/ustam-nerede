@@ -30,7 +30,6 @@ public class CategoryService {
                 .orElseThrow(() -> ApiException.notFound("Kategori bulunamadı."));
     }
 
-    /** Yönetici: pasif (silinmiş) kategoriler dahil. */
     @Transactional(readOnly = true)
     public List<CategoryResponse> listAll() {
         return categoryRepository.findAll(Sort.by("name")).stream().map(DtoMapper::toCategory).toList();
@@ -59,7 +58,6 @@ public class CategoryService {
         return DtoMapper.toCategory(category);
     }
 
-    /** Soft delete: geçmiş randevular ve usta ilişkileri bozulmasın diye kayıt pasifleştirilir. */
     @Transactional
     public void delete(Long id) {
         Category category = categoryRepository.findById(id)

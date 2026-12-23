@@ -5,7 +5,6 @@ import { colors, font, radius, weight } from '../theme'
 import Logo from './Logo'
 import useStatusBar from '../utils/useStatusBar'
 
-/** Giriş / kayıt ekranlarının ortak düzeni: lacivert üst bant + beyaz form kartı. */
 export default function AuthLayout({ title, subtitle, children, footer }) {
   useStatusBar('light')
   const insets = useSafeAreaInsets()

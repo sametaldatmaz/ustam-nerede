@@ -8,11 +8,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/**
- * Değerlendirme yorumları için basit içerik denetimi: bağlantı/reklam, anlamsız tekrar
- * ve küfür içeren yorumları reddeder. Kelimeler bütün kelime olarak eşleşir
- * ("klasik" kelimesi engellenmez).
- */
 @Component
 public class ContentModerator {
 

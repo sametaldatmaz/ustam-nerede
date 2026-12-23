@@ -68,7 +68,6 @@ class ProviderProfileRepositoryTest extends RepositoryTestSupport {
         second.setUser(existing.getUser());
         second.setCity("Test Şehri");
 
-        // IDENTITY anahtarda INSERT persist anında çalışır; bu yüzden ikisi birlikte sarılır.
         assertThatThrownBy(() -> {
             em.persist(second);
             em.flush();

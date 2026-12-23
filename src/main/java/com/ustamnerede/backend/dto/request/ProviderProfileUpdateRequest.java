@@ -8,7 +8,6 @@ import jakarta.validation.constraints.Size;
 
 import java.util.Set;
 
-/** Ustanın kendi profilini güncellemesi. Fiyat alanı yoktur (teklif sistemi yok). */
 public record ProviderProfileUpdateRequest(
         @Size(max = 80, message = "Uzmanlık başlığı en fazla 80 karakter olabilir.")
         String headline,

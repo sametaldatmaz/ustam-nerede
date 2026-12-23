@@ -1,8 +1,5 @@
 import apiClient from './apiClient'
 
-// GET /api/categories, GET /api/categories/{id} (herkese açık)
-// POST/PUT/DELETE /api/categories (yalnızca ADMIN)
-
 export async function fetchCategories() {
   const { data } = await apiClient.get('/categories')
   return data
@@ -23,7 +20,6 @@ export async function updateCategory(id, category) {
   return data
 }
 
-/** Backend kategoriyi silmez, pasifleştirir (geçmiş randevular korunur). */
 export async function deleteCategory(id) {
   await apiClient.delete(`/categories/${id}`)
 }

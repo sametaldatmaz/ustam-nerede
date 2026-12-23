@@ -34,11 +34,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Uçtan uca API testleri: gerçek MySQL test veritabanı, gerçek Security/JWT zinciri.
- * Her test kendi transaction'ında çalışır ve sonunda geri alınır.
- */
-// Ödeme kapalı: config/application.yml'de iyzico anahtarları olsa bile bu testler ödemesiz akışı dener.
 @SpringBootTest(properties = {"app.payment.api-key=", "app.payment.secret-key="})
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -76,7 +71,6 @@ class ApiIntegrationTest {
         electricId = categoryIdByName("Elektrikçi");
     }
 
-    // 1. Yeni kullanıcı kaydı
     @Test
     void registerCreatesUserWithHashedPasswordAndHidesHash() throws Exception {
         String email = uniqueEmail("musteri");
@@ -91,7 +85,6 @@ class ApiIntegrationTest {
         assertThat(saved.getPasswordHash()).startsWith("$2").isNotEqualTo(PASSWORD);
     }
 
-    // 2. Aynı e-posta ile tekrar kayıt
     @Test
     void duplicateEmailIsRejectedIgnoringCase() throws Exception {
         String email = uniqueEmail("tekrar");
@@ -115,7 +108,6 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("Yönetici hesabı kayıt yoluyla oluşturulamaz."));
     }
 
-    // 3-4. Giriş ve hatalı şifre
     @Test
     void loginSucceedsAndWrongPasswordFails() throws Exception {
         String email = uniqueEmail("giris");
@@ -131,7 +123,6 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.message").value("E-posta veya şifre hatalı."));
     }
 
-    // 5. Oturum koruma
     @Test
     void protectedEndpointsRequireValidToken() throws Exception {
         mvc.perform(get("/api/users/me")).andExpect(status().isUnauthorized())
@@ -155,7 +146,6 @@ class ApiIntegrationTest {
         perform(post("/api/auth/login"), null, loginJson(email, PASSWORD)).andExpect(status().isForbidden());
     }
 
-    // 6. Kategoriler
     @Test
     void seededCategoriesAreListedPublicly() throws Exception {
         mvc.perform(get("/api/categories"))
@@ -182,7 +172,6 @@ class ApiIntegrationTest {
         mvc.perform(get("/api/categories/" + id)).andExpect(status().isNotFound());
     }
 
-    // 7-9. Usta profili, listeleme ve detay
     @Test
     void providerProfileIsListedOnlyAfterApproval() throws Exception {
         Provider provider = createProvider(false);
@@ -212,7 +201,6 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors.photoUrl").exists());
     }
 
-    // 10-13. Randevu oluşturma, kayıt, randevularım ve iptal
     @Test
     void bookingLifecycleWithOwnershipAndCancellation() throws Exception {
         Provider provider = createProvider(true);
@@ -233,7 +221,6 @@ class ApiIntegrationTest {
             assertThat(b.getCustomer().getEmail()).startsWith("randevu");
         });
 
-        // Usta bekleyen talepte açık adresi ve telefonu görmez
         perform(get("/api/bookings/provider"), provider.token, null)
                 .andExpect(jsonPath("$.content[0].id").value(bookingId))
                 .andExpect(jsonPath("$.content[0].address.addressLine").doesNotExist());
@@ -271,7 +258,6 @@ class ApiIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
-    // 14. Değerlendirme
     @Test
     void reviewOnlyForOwnCompletedBookingAndOnlyOnce() throws Exception {
         Provider provider = createProvider(true);
@@ -287,7 +273,6 @@ class ApiIntegrationTest {
         perform(put("/api/bookings/" + bookingId + "/status"), provider.token, "{\"status\":\"CONFIRMED\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.address.addressLine").value("Test Sok. No:1"));
-        // Usta işi randevu saatinden önce bitirebilir.
         perform(put("/api/bookings/" + bookingId + "/status"), provider.token, "{\"status\":\"COMPLETED\"}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
 
@@ -308,7 +293,6 @@ class ApiIntegrationTest {
         perform(get("/api/bookings/my"), customer, null).andExpect(jsonPath("$.content[0].reviewed").value(true));
     }
 
-    // 15. Yetkisiz erişim
     @Test
     void nonAdminsCannotReachAdminEndpoints() throws Exception {
         String customer = register(uniqueEmail("yetkisiz"), "CUSTOMER", null);
@@ -329,7 +313,6 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.content[*].profile.id", hasItem((int) provider.id)));
     }
 
-    // 16. Hesap silme (Google Play zorunluluğu)
     @Test
     void customerCanDeleteOwnAccountAndPersonalDataIsAnonymized() throws Exception {
         Provider provider = createProvider(true);
@@ -362,13 +345,10 @@ class ApiIntegrationTest {
             assertThat(b.getAddressLine()).isEqualTo("Hesap silindi");
         });
 
-        // Eski token ve eski şifre artık çalışmaz; e-posta yeniden kayıt için serbesttir.
         perform(get("/api/users/me"), customer, null).andExpect(status().isForbidden());
         perform(post("/api/auth/login"), null, loginJson(email, PASSWORD)).andExpect(status().isUnauthorized());
         register(email, "CUSTOMER", null);
     }
-
-    // ---------- yardımcılar ----------
 
     private record Provider(long id, String token) {
     }

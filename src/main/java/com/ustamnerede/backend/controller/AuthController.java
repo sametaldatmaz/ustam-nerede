@@ -35,13 +35,11 @@ public class AuthController {
         return authService.login(request);
     }
 
-    /** Oturumdaki kullanıcı; web uygulaması sayfa yenilendiğinde oturumu bununla doğrular. */
     @GetMapping("/api/users/me")
     public UserResponse me() {
         return authService.me();
     }
 
-    /** Kullanıcı kendi hesabını siler (kişisel veriler anonimleştirilir). Şifre onayı istenir. */
     @DeleteMapping("/api/users/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteMe(@Valid @RequestBody AccountDeleteRequest request) {

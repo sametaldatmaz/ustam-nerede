@@ -5,10 +5,6 @@ import apiClient from '../api/apiClient'
 import { BACKEND_URL } from '../config/env'
 import { colors, font, radius, weight } from '../theme'
 
-/**
- * Yalnızca geliştirme sırasında görünür: uygulamanın hangi backend adresine bağlandığını
- * gösterir ve herkese açık GET /api/categories ile bağlantıyı test eder.
- */
 export default function ConnectionCheck() {
   const [state, setState] = useState({ status: 'idle', message: '' })
   if (!__DEV__) return null

@@ -1,4 +1,3 @@
-/* Ödeme özeti, ücret kalemleri ve ödeme sayfası */
 .payment-summary {
   display: grid;
   gap: 10px;
@@ -187,7 +186,6 @@
   gap: 8px;
 }
 
-/* Ödeme sayfası */
 .checkout {
   display: grid;
   gap: 24px;

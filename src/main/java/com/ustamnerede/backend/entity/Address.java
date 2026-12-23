@@ -36,7 +36,6 @@ public class Address extends BaseEntity {
     @Column(name = "is_default", nullable = false)
     private boolean defaultAddress = false;
 
-    /** false = kullanıcı tarafından silinmiş; randevu geçmişi için kayıt korunur. */
     @Column(nullable = false)
     private boolean active = true;
 }

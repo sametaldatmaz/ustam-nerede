@@ -6,10 +6,6 @@ import { PATHS, paymentPath } from '../utils/paths'
 import '../components/payment/payment.css'
 import './pages.css'
 
-/**
- * iyzico ödemesinden sonra açılan sayfa. Sonuç backend'de iyzico'dan doğrulandıktan sonra buraya gelinir;
- * adresteki bilgi yalnızca mesajı seçmek içindir. Mobil uygulamadan ödeyenler buradan uygulamaya döner.
- */
 export default function PaymentResultPage() {
   const [params] = useSearchParams()
   const { user } = useAuth()

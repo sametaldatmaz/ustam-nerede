@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Instant;
 
-/** Giriş/kayıt sonrası imzalı JWT üretir. Token'da şifre veya hassas bilgi bulunmaz. */
 @Service
 @RequiredArgsConstructor
 public class JwtService {

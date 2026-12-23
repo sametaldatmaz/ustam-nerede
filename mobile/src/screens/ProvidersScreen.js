@@ -8,13 +8,12 @@ import useStatusBar from '../utils/useStatusBar'
 
 const PAGE_SIZE = 12
 
-/** Kategoriye göre usta listesi (sayfalı, sonsuz kaydırma). categoryId yoksa tüm onaylı ustalar. */
 export default function ProvidersScreen({ navigation, route }) {
   useStatusBar('dark')
   const { categoryId, categoryName } = route.params ?? {}
   const [items, setItems] = useState([])
   const [page, setPage] = useState({ number: 0, totalPages: 0, totalElements: 0 })
-  const [status, setStatus] = useState('loading') // loading | ready | error | refreshing | more
+  const [status, setStatus] = useState('loading')
   const [error, setError] = useState(null)
 
   useEffect(() => {

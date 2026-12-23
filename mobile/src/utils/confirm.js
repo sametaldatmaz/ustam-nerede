@@ -1,6 +1,5 @@
 import { Alert, Platform } from 'react-native'
 
-/** Onay penceresi: telefonda native Alert, web önizlemede window.confirm. */
 export default function confirmAction({ title, message, confirmText = 'Tamam', cancelText = 'Vazgeç', destructive = false, onConfirm }) {
   if (Platform.OS === 'web') {
     // eslint-disable-next-line no-alert

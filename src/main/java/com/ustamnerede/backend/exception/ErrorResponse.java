@@ -3,7 +3,6 @@ package com.ustamnerede.backend.exception;
 import java.time.Instant;
 import java.util.Map;
 
-/** Tüm hata yanıtlarının ortak JSON biçimi. */
 public record ErrorResponse(
         int status,
         String error,

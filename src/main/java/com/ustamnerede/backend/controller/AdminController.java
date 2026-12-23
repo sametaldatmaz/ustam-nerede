@@ -73,20 +73,17 @@ public class AdminController {
         return adminService.bookings(status, page, size);
     }
 
-    /** İtiraz edilen ve kayıtlı karttan tahsil edilemeyen ödemeler. */
     @GetMapping("/payments/issues")
     public PageResponse<BookingResponse> paymentIssues(@RequestParam(defaultValue = "0") int page,
                                                        @RequestParam(defaultValue = "20") int size) {
         return paymentService.listIssues(page, size);
     }
 
-    /** İtirazı karara bağla: ücret (gerekirse düzeltilerek) onaylanır ve kalan tutar kayıtlı karttan çekilir. */
     @PostMapping("/payments/bookings/{id}/resolve")
     public BookingResponse resolvePayment(@PathVariable Long id, @Valid @RequestBody AdminPaymentResolveRequest request) {
         return paymentService.resolveDispute(id, request.items());
     }
 
-    /** Pasif (silinmiş) kategoriler dahil tüm kategoriler. */
     @GetMapping("/categories")
     public List<CategoryResponse> categories() {
         return categoryService.listAll();

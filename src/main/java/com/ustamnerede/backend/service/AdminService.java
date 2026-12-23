@@ -28,7 +28,6 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
-/** Yönetici paneli işlemleri. Erişim SecurityConfig'te /api/admin/** için ROLE_ADMIN ile sınırlıdır. */
 @Service
 @RequiredArgsConstructor
 public class AdminService {

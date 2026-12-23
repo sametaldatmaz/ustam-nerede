@@ -8,7 +8,6 @@ import './booking.css'
 
 const LABELS = ['', 'Çok kötü', 'Kötü', 'İdare eder', 'İyi', 'Mükemmel']
 
-/** Tamamlanan randevu için 1-5 yıldız + yorum. Kurallar (sahiplik, tek değerlendirme) backend'de denetlenir. */
 export default function ReviewForm({ bookingId, onDone, onCancel }) {
   const toast = useToast()
   const [rating, setRating] = useState(0)

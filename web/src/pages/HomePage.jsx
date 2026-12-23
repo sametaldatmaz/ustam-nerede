@@ -8,7 +8,6 @@ import { useAsync } from '../hooks/useAsync'
 import { fetchCategories } from '../services/categoryService'
 
 export default function HomePage() {
-  // Kategoriler hem arama formunda hem kategori bölümünde kullanılır; bir kez yüklenir.
   const categoriesState = useAsync(() => fetchCategories(), [])
 
   return (

@@ -1,6 +1,5 @@
 const TURKISH_MAP = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' }
 
-/** Türkçe karakterleri sadeleştirip karşılaştırma için normalize eder ("Çilingir" -> "cilingir"). */
 export function normalizeText(value = '') {
   return value
     .toLocaleLowerCase('tr-TR')

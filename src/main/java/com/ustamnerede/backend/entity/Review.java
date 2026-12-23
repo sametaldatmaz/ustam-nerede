@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** Tamamlanmış bir randevu için müşterinin değerlendirmesi (randevu başına en fazla bir). */
 @Getter
 @Setter
 @NoArgsConstructor
@@ -31,7 +30,6 @@ public class Review extends BaseEntity {
     @JoinColumn(name = "provider_id", nullable = false)
     private ProviderProfile provider;
 
-    /** 1-5 arası; veritabanında CHECK kısıtı da var. */
     @Column(nullable = false)
     private int rating;
 

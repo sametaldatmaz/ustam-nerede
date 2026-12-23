@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { getCategoryVisual } from '../data/categoryVisuals'
 import { colors, font, radius, shadow, weight } from '../theme'
 
-/** Ana sayfadaki kare kategori kutusu. */
 export function CategoryTile({ category, onPress }) {
   const v = getCategoryVisual(category.name)
   return (
@@ -18,7 +17,6 @@ export function CategoryTile({ category, onPress }) {
   )
 }
 
-/** Kategoriler sekmesindeki geniş satır. */
 export function CategoryRow({ category, onPress }) {
   const v = getCategoryVisual(category.name)
   return (

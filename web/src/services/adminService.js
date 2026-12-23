@@ -1,7 +1,5 @@
 import apiClient from './apiClient'
 
-// /api/admin/** uçları yalnızca ADMIN rolüyle çalışır (backend'de denetlenir).
-
 export async function fetchStats() {
   const { data } = await apiClient.get('/admin/stats')
   return data

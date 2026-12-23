@@ -39,7 +39,6 @@ export default function RegisterScreen({ navigation }) {
     setSubmitting(true)
     try {
       await register(form)
-      // Kayıt başarılı: backend token döner, kullanıcı doğrudan içeri alınır.
     } catch (error) {
       setServerError(error.message)
       setErrors(error.fieldErrors ?? {})

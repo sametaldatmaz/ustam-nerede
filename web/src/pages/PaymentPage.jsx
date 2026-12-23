@@ -12,11 +12,6 @@ import { PATHS } from '../utils/paths'
 import '../components/payment/payment.css'
 import './pages.css'
 
-/**
- * Ödeme sayfası (ders sunumundaki odeme.html). Backend iyzico'dan ödeme formunu alır,
- * form bu sayfaya gömülür. Kart bilgisi doğrudan iyzico'ya gider; bu siteye hiç uğramaz.
- * Ödeme bitince iyzico tarayıcıyı /api/payments/callback/... adresine, oradan /odeme-sonuc sayfasına gönderir.
- */
 export default function PaymentPage() {
   const { bookingId } = useParams()
   const [params] = useSearchParams()
@@ -27,17 +22,15 @@ export default function PaymentPage() {
   const started = useRef(false)
   const formRef = useRef(null)
 
-  // Ödeme formu bir kez başlatılır (React geliştirme modunda efektler iki kez çalışabilir).
   useEffect(() => {
     if (started.current) return
     started.current = true
     startCheckout(bookingId, type).then(setCheckout).catch(setError)
   }, [bookingId, type])
 
-  // iyzico'nun döndürdüğü <script> bu sayfaya eklenir; script formu #iyzipay-checkout-form içine çizer.
   useEffect(() => {
     if (!checkout?.checkoutFormContent || !formRef.current) return
-    window.iyziInit = undefined // Aynı oturumda ikinci ödeme için iyzico'nun eski durumunu temizle.
+    window.iyziInit = undefined
     const template = document.createElement('template')
     template.innerHTML = checkout.checkoutFormContent
     const added = []

@@ -27,10 +27,6 @@ const stackHeader = {
   contentStyle: { backgroundColor: colors.background },
 }
 
-/**
- * Oturum yoksa: Giriş · Kayıt · Şifremi unuttum
- * Oturum varsa: Alt menülü ana ekranlar + usta listesi, usta detay, randevu ve değerlendirme ekranları
- */
 export default function RootNavigator() {
   const { status } = useAuth()
   const [minTimePassed, setMinTimePassed] = useState(false)

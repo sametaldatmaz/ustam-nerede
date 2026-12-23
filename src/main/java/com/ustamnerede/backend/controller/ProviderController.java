@@ -24,7 +24,6 @@ public class ProviderController {
 
     private final ProviderService providerService;
 
-    /** Herkese açık usta listesi; yalnızca onaylı ve aktif ustalar. */
     @GetMapping
     public PageResponse<ProviderResponse> search(@RequestParam(required = false) Long categoryId,
                                                  @RequestParam(required = false) String city,

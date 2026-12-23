@@ -25,11 +25,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Durumsuz (stateless) JWT güvenliği. Token'ı JwtService üretir; gelen istekteki
- * "Authorization: Bearer ..." başlığını Spring Security'nin resource-server desteği doğrular.
- * CSRF kapalıdır: kimlik çerezle değil başlıktaki token ile taşınır.
- */
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
@@ -46,22 +41,16 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
-                        // Ustanın kendi profili, herkese açık /api/providers/* kuralından önce gelmeli.
                         .requestMatchers("/api/providers/me").hasRole("PROVIDER")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/categories", "/api/categories/*",
                                 "/api/providers", "/api/providers/*", "/api/providers/*/reviews").permitAll()
                         .requestMatchers("/api/categories/**", "/api/admin/**").hasRole("ADMIN")
-                        // Ödeme: ayarlar herkese açık; iyzico dönüşü kimliksiz gelir (ödeme kaydı tahmin edilemeyen
-                        // bir numarayla bulunur, sonuç iyzico'dan sorgulanır).
                         .requestMatchers(HttpMethod.GET, "/api/payments/config").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/payments/callback/*").permitAll()
-                        // Herkese açık statik sayfalar (Google Play gizlilik ve hesap silme bağlantıları) ve sağlık kontrolü.
                         .requestMatchers(HttpMethod.GET, "/gizlilik.html", "/hesap-silme.html", "/sayfa.css",
                                 "/actuator/health").permitAll()
                         .requestMatchers("/error").permitAll()
-                        // Web sitesinin kendisi (index.html, JS/CSS, React sayfa yolları) herkese açık;
-                        // /api ve /actuator altı yukarıdaki kurallara tabidir.
                         .requestMatchers(request -> HttpMethod.GET.matches(request.getMethod())
                                 && !request.getRequestURI().startsWith("/api/")
                                 && !request.getRequestURI().startsWith("/actuator")).permitAll()
@@ -105,7 +94,6 @@ public class SecurityConfig {
         return decoder;
     }
 
-    /** Token'daki "role" claim'i Spring yetkisine çevrilir: PROVIDER -> ROLE_PROVIDER. */
     private JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
         authorities.setAuthoritiesClaimName("role");

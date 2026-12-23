@@ -1,10 +1,6 @@
 import { useState } from 'react'
 import './ui.css'
 
-/**
- * Tembel yüklenen, yüklenince yumuşakça beliren görsel.
- * Görsel yüklenemezse (internet yok, adres hatalı) "fallback" içeriği gösterilir.
- */
 export default function SmartImage({ src, alt, className = '', fallback = null, eager = false }) {
   const [status, setStatus] = useState(src ? 'loading' : 'error')
 

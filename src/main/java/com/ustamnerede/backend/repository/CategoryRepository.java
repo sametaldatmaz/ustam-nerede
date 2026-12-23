@@ -12,8 +12,6 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     Optional<Category> findByIdAndActiveTrue(Long id);
 
-    // IgnoreCase kullanılmaz: SQL'de upper() Türkçe İ/I'yı bozar. name sütunu
-    // utf8mb4_turkish_ci olduğundan '=' karşılaştırması zaten büyük/küçük harf duyarsızdır.
     boolean existsByName(String name);
 
     boolean existsByNameAndIdNot(String name, Long id);

@@ -10,7 +10,6 @@ import TextField from './TextField'
 import { useState } from 'react'
 import StatusBadge from './StatusBadge'
 
-/** Müşterinin randevu kartı: usta, kategori, tarih, saat, adres, açıklama, durum ve işlemler. */
 export default function BookingCard({ booking, onReview, onCancel, onOpenProvider, cancelling, onPay, onApprove, onDispute, paymentBusy }) {
   const b = booking
   const v = getCategoryVisual(b.category?.name)

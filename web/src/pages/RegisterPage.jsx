@@ -26,7 +26,6 @@ const EMPTY_FORM = {
   passwordConfirm: '',
 }
 
-// Kayıtta seçilebilen hesap türleri. ADMIN burada yoktur; backend de reddeder.
 const ROLES = [
   { value: 'CUSTOMER', icon: UserRound, title: 'Hizmet almak istiyorum', text: 'Usta bul, randevu oluştur.' },
   { value: 'PROVIDER', icon: HardHat, title: 'Usta olarak katılmak istiyorum', text: 'Profilini oluştur, randevu al.' },

@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { PATHS } from '../../utils/paths'
 import './ui.css'
 
-/** Marka işareti: konum iğnesi içinde anahtar (usta + nerede). */
 export function LogoMark({ size = 36 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">

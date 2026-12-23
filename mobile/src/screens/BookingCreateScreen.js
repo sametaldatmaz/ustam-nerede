@@ -16,8 +16,6 @@ import { dayChip, formatMoney, longDay, toLocalDateTime } from '../utils/format'
 import { fullName } from '../utils/text'
 import useStatusBar from '../utils/useStatusBar'
 
-// Seçilebilir günler ve saatler. Backend en fazla 180 gün sonrasını kabul eder;
-// mobilde ilk 30 gün gösterilir. Çakışma ve geçmiş saat kontrolü backend'de yapılır.
 const DAY_COUNT = 30
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 
@@ -119,7 +117,6 @@ export default function BookingCreateScreen({ navigation, route }) {
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Usta */}
         <View style={styles.providerCard}>
           <Avatar uri={provider.photoUrl} firstName={provider.firstName} lastName={provider.lastName} size={54} rounded={false} />
           <View style={{ flex: 1 }}>
@@ -133,7 +130,6 @@ export default function BookingCreateScreen({ navigation, route }) {
 
         <InlineAlert tone="error" message={serverError} />
 
-        {/* Hizmet */}
         <Step no={1} title="Hizmet" error={errors.categoryId}>
           <View style={styles.chips}>
             {provider.categories?.map((c) => {
@@ -156,7 +152,6 @@ export default function BookingCreateScreen({ navigation, route }) {
           </View>
         </Step>
 
-        {/* Tarih */}
         <Step no={2} title="Tarih" error={errors.scheduledAt}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayRow}>
             {days.map((d, i) => {
@@ -185,7 +180,6 @@ export default function BookingCreateScreen({ navigation, route }) {
           </ScrollView>
         </Step>
 
-        {/* Saat */}
         <Step no={3} title="Saat">
           {!selectedDay ? (
             <Text style={styles.helper}>Önce bir gün seçin.</Text>
@@ -220,7 +214,6 @@ export default function BookingCreateScreen({ navigation, route }) {
           ) : null}
         </Step>
 
-        {/* Adres */}
         <Step no={4} title="Adres">
           <CityPicker
             value={city}
@@ -274,7 +267,6 @@ export default function BookingCreateScreen({ navigation, route }) {
           />
         </Step>
 
-        {/* Açıklama */}
         <Step no={5} title="Açıklama">
           <TextField
             icon="create-outline"

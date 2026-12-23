@@ -13,7 +13,6 @@ import useStatusBar from '../utils/useStatusBar'
 
 const LABELS = ['', 'Çok kötü', 'Kötü', 'Orta', 'İyi', 'Mükemmel']
 
-/** Tamamlanan randevu için 1-5 yıldız + yorum. Backend aynı randevunun tekrar değerlendirilmesini reddeder. */
 export default function ReviewScreen({ navigation, route }) {
   useStatusBar('dark')
   const { booking } = route.params

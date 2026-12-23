@@ -2,7 +2,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as ExpoSecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
 
-// SecureStore yalnızca Android/iOS'ta vardır; web önizlemede AsyncStorage'a düşülür.
 const SecureStore =
   Platform.OS === 'web'
     ? {
@@ -12,13 +11,9 @@ const SecureStore =
       }
     : ExpoSecureStore
 
-// Oturum cihazda saklanır; uygulama kapatılıp açıldığında tekrar giriş gerekmez.
-// - JWT token: expo-secure-store (Android Keystore / iOS Keychain ile şifreli)
-// - Kullanıcı bilgisi ve token bitiş zamanı: AsyncStorage (gizli olmayan veri)
 const TOKEN_KEY = 'ustamnerede.token'
 const SESSION_KEY = 'ustamnerede.session'
 
-// İstek başına diskten okumamak için bellekte de tutulur.
 let cachedToken = null
 
 export function getToken() {
@@ -51,7 +46,6 @@ export async function updateStoredUser(user) {
     const meta = raw ? JSON.parse(raw) : {}
     await AsyncStorage.setItem(SESSION_KEY, JSON.stringify({ ...meta, user }))
   } catch {
-    // yoksay
   }
 }
 

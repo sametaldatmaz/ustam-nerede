@@ -1,5 +1,3 @@
-// Ustam Nerede tasarım dili (web'deki tokens.css'ten uyarlanmıştır).
-// Güven veren lacivert + enerji veren turkuaz, bol beyaz alan.
 import { Platform } from 'react-native'
 
 export const colors = {

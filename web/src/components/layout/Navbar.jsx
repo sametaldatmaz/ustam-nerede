@@ -16,7 +16,6 @@ const NAV_ITEMS = [
   { label: 'Hakkımızda', to: PATHS.about },
 ]
 
-// Giriş yapan kullanıcının rolüne göre panel bağlantısı.
 const PANEL_LINKS = {
   CUSTOMER: { label: 'Randevularım', icon: CalendarDays },
   PROVIDER: { label: 'Usta Paneli', icon: LayoutDashboard },
@@ -31,7 +30,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [openPath, setOpenPath] = useState(null)
 
-  // Menü yalnızca açıldığı sayfada açık kalır; sayfa değişince kendiliğinden kapanır.
   const menuOpen = openPath === location.pathname + location.hash
   const closeMenu = () => setOpenPath(null)
   const toggleMenu = () => setOpenPath(menuOpen ? null : location.pathname + location.hash)
@@ -54,7 +52,6 @@ export default function Navbar() {
     }
   }, [menuOpen])
 
-  // Ana sayfanın en üstünde menü koyu hero'nun üzerinde şeffaf durur.
   const transparent = location.pathname === PATHS.home && !scrolled && !menuOpen
 
   const panel = isAuthenticated ? PANEL_LINKS[user.role] : null
@@ -62,8 +59,6 @@ export default function Navbar() {
 
   const handleLogout = () => {
     closeMenu()
-    // Önce korumalı sayfadan çık. Router sayfa değişimini düşük öncelikli (transition) uygular;
-    // flushSync olmadan oturum önce kapanır ve korumalı sayfa kullanıcıyı giriş ekranına atar.
     navigate(PATHS.home, { flushSync: true })
     logout()
     toast.success('Çıkış yaptın. Görüşmek üzere!')

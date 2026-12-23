@@ -3,7 +3,6 @@ import { forwardRef, useState } from 'react'
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { colors, font, radius, weight } from '../theme'
 
-/** Etiketli giriş alanı; hata mesajı, ikon ve şifre göster/gizle desteği vardır. */
 const TextField = forwardRef(function TextField(
   { label, error, icon, secure = false, multiline = false, hint, style, ...inputProps },
   ref,

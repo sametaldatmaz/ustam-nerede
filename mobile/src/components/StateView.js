@@ -3,7 +3,6 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
 import { colors, font, weight } from '../theme'
 import Button from './Button'
 
-/** Yükleniyor / boş / hata durumları için ortak görünüm. */
 export function LoadingState({ message = 'Yükleniyor...' }) {
   return (
     <View style={styles.wrap}>

@@ -29,7 +29,6 @@ const todayIso = () => {
 
 const EMPTY_FORM = { categoryId: '', date: '', time: '', city: '', district: '', addressLine: '', description: '' }
 
-// Alanlar backend BookingCreateRequest ile birebir aynıdır. Aynı kurallar backend'de de denetlenir.
 function validate(form) {
   const scheduled = form.date && form.time ? new Date(`${form.date}T${form.time}`) : null
   return collectErrors({
@@ -47,7 +46,6 @@ function validate(form) {
   })
 }
 
-// Backend alan adı -> form alan adı (scheduledAt hatası saat alanında gösterilir).
 const SERVER_FIELD = { scheduledAt: 'time', addressLine: 'addressLine', categoryId: 'categoryId', city: 'city', district: 'district', description: 'description' }
 
 export default function BookingPage() {

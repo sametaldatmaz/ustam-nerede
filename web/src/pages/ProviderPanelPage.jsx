@@ -70,7 +70,6 @@ function ProviderBookings() {
   const [pricingId, setPricingId] = useState(null)
   const [priceRows, setPriceRows] = useState([{ ...EMPTY_ITEM }])
 
-  // Ödeme açıksa usta işi bitirirken ücreti kalem kalem girer; müşteri onaylayınca kayıtlı karttan çekilir.
   const openPricing = (booking) => {
     setPricingId(booking.id)
     setPriceRows([{ description: 'İşçilik', amount: '' }])

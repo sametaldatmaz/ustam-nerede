@@ -10,11 +10,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Uygulama bağlamı açılabiliyorsa: MySQL bağlantısı çalışıyor, Flyway migration'ları
- * uygulandı ve ddl-auto=validate ile entity'ler şemayla birebir uyumlu demektir.
- */
-// Ödeme kapalı: config/application.yml'de iyzico anahtarları olsa bile bu testler ödemesiz akışı dener.
 @SpringBootTest(properties = {"app.payment.api-key=", "app.payment.secret-key="})
 @ActiveProfiles("test")
 class UstamNeredeBackendApplicationTests {

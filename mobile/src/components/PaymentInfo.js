@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native'
 import { colors, font, radius, weight } from '../theme'
 import { formatDate, formatMoney, formatTime, PAYMENT_STATUS } from '../utils/format'
 
-/** Randevunun ödeme özeti: kapora, ustanın ücret kalemleri, kalan tutar ve durum. */
 export default function PaymentInfo({ payment }) {
   if (!payment || payment.status === 'NOT_REQUIRED') return null
   const s = PAYMENT_STATUS[payment.status] ?? { label: payment.status, color: colors.muted, bg: colors.background }

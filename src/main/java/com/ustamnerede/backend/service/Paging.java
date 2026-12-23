@@ -4,7 +4,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
-/** Dışarıdan gelen sayfa parametrelerini güvenli sınırlara çeker; sıralama alanı her zaman sunucuda belirlenir. */
 public final class Paging {
 
     public static final int MAX_SIZE = 50;

@@ -3,8 +3,6 @@ import { API_BASE_URL } from '../config/env'
 import { getToken } from '../storage/sessionStorage'
 import { toApiError } from '../utils/apiError'
 
-// Tüm backend istekleri bu tek Axios örneği üzerinden yapılır.
-// Adres src/config/env.js'den gelir (tek yer).
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
@@ -14,14 +12,12 @@ const apiClient = axios.create({
   },
 })
 
-// Oturum varsa her isteğe JWT eklenir.
 apiClient.interceptors.request.use((config) => {
   const token = getToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
-// Oturum geçersizleşirse (süre doldu, hesap kapatıldı) AuthContext'e haber verilir.
 const unauthorizedListeners = new Set()
 export function onUnauthorized(listener) {
   unauthorizedListeners.add(listener)

@@ -12,7 +12,6 @@ import java.time.Clock;
 @EnableScheduling
 public class AppConfig {
 
-    /** "Şu an" bilgisi tek yerden gelir; testlerde sabit saat verilebilir. */
     @Bean
     public Clock clock() {
         return Clock.systemDefaultZone();

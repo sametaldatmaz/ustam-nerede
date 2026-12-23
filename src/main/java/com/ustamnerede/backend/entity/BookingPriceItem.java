@@ -12,7 +12,6 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
-/** Ustanın iş bitiminde girdiği ücret kalemi (ör. "İşçilik", "Musluk bataryası"). */
 @Getter
 @Setter
 @NoArgsConstructor

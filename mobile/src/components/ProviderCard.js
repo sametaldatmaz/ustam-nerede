@@ -4,7 +4,6 @@ import { colors, font, radius, shadow, weight } from '../theme'
 import { formatRating, fullName } from '../utils/text'
 import Avatar from './Avatar'
 
-/** Usta kartı: fotoğraf, ad, uzmanlık, puan, kısa açıklama ve profile git. */
 export default function ProviderCard({ provider, onPress }) {
   const location = [provider.district, provider.city].filter(Boolean).join(', ')
   const hasReviews = provider.reviewCount > 0

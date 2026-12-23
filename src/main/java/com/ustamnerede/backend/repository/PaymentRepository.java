@@ -14,7 +14,6 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @EntityGraph(attributePaths = {"booking"})
     Optional<Payment> findByConversationId(String conversationId);
 
-    /** Kaporanın başarılı ödemesi (iade için iyzico ödeme numarası gerekir). */
     Optional<Payment> findFirstByBookingIdAndTypeAndStatusOrderByIdDesc(Long bookingId, PaymentType type, PaymentRecordStatus status);
 
     List<Payment> findAllByBookingIdOrderByIdAsc(Long bookingId);

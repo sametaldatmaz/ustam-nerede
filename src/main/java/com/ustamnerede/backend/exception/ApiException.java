@@ -3,11 +3,6 @@ package com.ustamnerede.backend.exception;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-/**
- * İş kuralı hatalarının ortak tipi. GlobalExceptionHandler bunu HTTP durumu ve
- * kullanıcıya gösterilebilir Türkçe mesajla yanıta çevirir.
- * field verilirse hata, formdaki ilgili alanın altında gösterilebilir.
- */
 @Getter
 public class ApiException extends RuntimeException {
 

@@ -1,4 +1,3 @@
-/* ---------- Hero ---------- */
 .hero {
   position: relative;
   overflow: hidden;
@@ -97,7 +96,6 @@
   color: var(--teal-400);
 }
 
-/* Fotoğraf kolajı */
 .hero__visual {
   position: relative;
   min-height: 540px;
@@ -225,7 +223,6 @@
   }
 }
 
-/* ---------- How it works ---------- */
 .how__steps {
   position: relative;
   display: grid;
@@ -305,7 +302,6 @@
   }
 }
 
-/* ---------- Why us ---------- */
 .why__inner {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -400,7 +396,6 @@
   }
 }
 
-/* ---------- CTA ---------- */
 .cta-section {
   padding-top: 0;
 }

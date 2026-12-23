@@ -34,10 +34,6 @@ import java.util.EnumSet;
 import java.util.Locale;
 import java.util.Set;
 
-/**
- * Randevu iş kuralları. Müşteri ustayı doğrudan seçer; teklif/fiyat akışı yoktur.
- * Müşteri bilgisi her zaman oturumdan alınır, istek gövdesinden alınmaz.
- */
 @Service
 @RequiredArgsConstructor
 public class BookingService {
@@ -70,7 +66,6 @@ public class BookingService {
                     "En fazla %d gün sonrası için randevu alınabilir.".formatted(properties.booking().maxDaysAhead()));
         }
 
-        // Satır kilidi: aynı ustaya aynı anda gelen talepler sırayla işlenir, çakışma kontrolü atlanamaz.
         ProviderProfile provider = providerRepository.findByIdForUpdate(request.providerId())
                 .filter(p -> p.isApproved() && p.getUser().isEnabled())
                 .orElseThrow(() -> ApiException.notFound("Usta bulunamadı."));
@@ -116,7 +111,6 @@ public class BookingService {
         return toPage(bookings, Viewer.PROVIDER);
     }
 
-    /** Randevu yalnızca müşterisi, ustası veya yönetici tarafından görüntülenebilir. */
     @Transactional(readOnly = true)
     public BookingResponse get(Long id) {
         User user = currentUserService.requireUser();
@@ -153,7 +147,6 @@ public class BookingService {
                 booking.setCancelReason(InputNormalizer.text(request.reason()));
             }
             case COMPLETED -> {
-                // Usta işi randevu saatinden önce de bitirebilir; müşterinin onay süresi submitPrice'ta korunur.
                 paymentService.submitPrice(booking, request.items());
                 booking.setCompletedAt(now);
             }

@@ -1,13 +1,10 @@
-# Testler ayrı bir veritabanında çalışır; geliştirme verisi etkilenmez.
 spring:
   datasource:
     url: ${TEST_DB_URL:jdbc:mysql://localhost:3306/ustam_nerede_test?serverTimezone=UTC&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true}
 
 app:
   jwt:
-    # Yalnızca testlerde kullanılan, gizli olmayan sabit anahtar.
     secret: test-only-secret-key-not-used-anywhere-else-0123456789
   admin:
-    # Testlerde açılışta yönetici oluşturulmaz; testler kendi kullanıcılarını oluşturur.
     email: ""
     password: ""

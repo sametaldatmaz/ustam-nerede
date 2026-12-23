@@ -20,14 +20,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Kullanıcının kendi hesabını silmesi (Google Play / App Store zorunluluğu).
- *
- * Kayıtlar fiziksel olarak silinmez, kişisel veriler geri dönüşsüz anonimleştirilir:
- * randevu ve değerlendirmeler karşı tarafın geçmişinde ve ustanın puan ortalamasında
- * tutarlı kalır, ama silinen kişiye ait ad, e-posta, telefon ve açık adres kalmaz.
- * E-posta serbest kalır; kişi isterse aynı adresle yeniden kayıt olabilir.
- */
 @Service
 @RequiredArgsConstructor
 public class AccountService {
@@ -55,7 +47,6 @@ public class AccountService {
         }
         LocalDateTime now = LocalDateTime.now(clock);
 
-        // Müşteri tarafı: aktif randevular iptal edilir, adresler ve randevudaki adres kopyaları anonimleşir.
         for (Address address : addressRepository.findAllByUserId(user.getId())) {
             address.setTitle(DELETED_TEXT);
             address.setAddressLine(DELETED_TEXT);
@@ -71,7 +62,6 @@ public class AccountService {
             booking.applyAddressSnapshot(booking.getAddress());
         }
 
-        // Usta tarafı: profil listeden kalkar, bekleyen talepler reddedilir, onaylılar iptal edilir.
         providerRepository.findByUserId(user.getId()).ifPresent(profile -> {
             for (Booking booking : bookingRepository.findAllByProviderIdAndStatusIn(profile.getId(), BookingStatus.ACTIVE)) {
                 booking.setStatus(booking.getStatus() == BookingStatus.PENDING ? BookingStatus.REJECTED : BookingStatus.CANCELLED);
@@ -86,7 +76,6 @@ public class AccountService {
             profile.setDistrict(null);
         });
 
-        // Kişisel bilgiler: ad, e-posta, telefon ve şifre kalıcı olarak değiştirilir; hesap kapatılır.
         user.setFirstName(DELETED_FIRST_NAME);
         user.setLastName(DELETED_LAST_NAME);
         user.setEmail("silindi-" + user.getId() + "-" + UUID.randomUUID() + "@silindi.invalid");

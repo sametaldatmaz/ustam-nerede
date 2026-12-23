@@ -4,7 +4,6 @@ import ServiceSearchForm from '../search/ServiceSearchForm'
 import SmartImage from '../ui/SmartImage'
 import './home.css'
 
-// Ürünün gerçek işleyişini anlatan güven maddeleri (uydurma istatistik yok).
 const TRUST_POINTS = [
   { icon: ShieldCheck, text: 'Yönetici onaylı usta profilleri' },
   { icon: UserRoundSearch, text: 'Ustanı kendin seç' },

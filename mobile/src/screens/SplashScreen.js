@@ -5,7 +5,6 @@ import { ActivityIndicator, Animated, StyleSheet, Text, View } from 'react-nativ
 import { LogoMark } from '../components/Logo'
 import { colors, font, weight } from '../theme'
 
-/** Açılış ekranı: saklı oturum okunurken logo ve kısa animasyon gösterilir. */
 export default function SplashScreen() {
   const scale = useRef(new Animated.Value(0.7)).current
   const opacity = useRef(new Animated.Value(0)).current

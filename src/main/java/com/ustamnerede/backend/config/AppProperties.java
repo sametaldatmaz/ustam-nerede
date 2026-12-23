@@ -17,12 +17,6 @@ public record AppProperties(Jwt jwt, Booking booking, Admin admin, Payment payme
     public record Admin(String email, String password) {
     }
 
-    /**
-     * iyzico ödeme ayarları. Anahtarlar boşsa ödeme altyapısı kapalıdır ve randevular eskisi gibi ödemesiz çalışır.
-     *
-     * @param publicUrl     sitenin dışarıdan erişilen adresi (iyzico ödeme sonrası buraya döner); boşsa istekten bulunur
-     * @param approvalHours usta ücreti girdikten sonra müşterinin onay/itiraz süresi; dolunca kayıtlı karttan çekilir
-     */
     public record Payment(String apiKey, String secretKey, String baseUrl, BigDecimal depositAmount,
                           int approvalHours, String publicUrl) {
 

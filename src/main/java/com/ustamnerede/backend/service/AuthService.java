@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
-/** Kayıt, giriş ve oturumdaki kullanıcı bilgisi. */
 @Service
 public class AuthService {
 
@@ -30,10 +29,6 @@ public class AuthService {
     private final JwtService jwtService;
     private final CurrentUserService currentUserService;
 
-    /**
-     * Olmayan e-postayla giriş denemesinde de BCrypt karşılaştırması yapılır;
-     * böylece yanıt süresinden e-postanın kayıtlı olup olmadığı anlaşılamaz.
-     */
     private final String dummyHash;
 
     public AuthService(UserRepository userRepository, ProviderProfileRepository providerRepository,
@@ -76,7 +71,6 @@ public class AuthService {
         try {
             userRepository.saveAndFlush(user);
             if (request.role() == Role.PROVIDER) {
-                // Usta profili onaysız açılır; yönetici onaylayana kadar herkese açık listede görünmez.
                 ProviderProfile profile = new ProviderProfile();
                 profile.setUser(user);
                 profile.setCity(city);
@@ -84,7 +78,6 @@ public class AuthService {
                 providerProfileId = providerRepository.saveAndFlush(profile).getId();
             }
         } catch (DataIntegrityViolationException ex) {
-            // Aynı anda gelen iki kayıt isteği: benzersizlik kısıtı ikincisini durdurur.
             throw ApiException.conflict("email", "Bu e-posta veya telefonla kayıtlı bir hesap zaten var.");
         }
         return issueToken(user, providerProfileId);

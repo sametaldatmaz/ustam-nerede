@@ -11,10 +11,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 
-/**
- * Oturumdaki kullanıcıyı token'dan (subject = kullanıcı id) bulur.
- * Kullanıcı her istekte veritabanından okunur; admin hesabı kapattıysa token geçerli olsa bile erişim kesilir.
- */
 @Service
 @RequiredArgsConstructor
 public class CurrentUserService {

@@ -23,15 +23,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-/**
- * iyzico ödemeleri.
- * GET  /api/payments/config                         herkese açık: ödeme açık mı, kapora ne kadar
- * POST /api/payments/bookings/{id}/deposit          müşteri: kapora için ödeme formu
- * POST /api/payments/bookings/{id}/remaining        müşteri: kalan tutar için ödeme formu
- * POST /api/payments/bookings/{id}/approve          müşteri: ücreti onayla, kayıtlı karttan çek
- * POST /api/payments/bookings/{id}/dispute          müşteri: ücrete itiraz
- * POST /api/payments/callback/{conversationId}      iyzico'nun ödeme sonrası dönüşü (tarayıcı POST eder)
- */
 @RestController
 @RequestMapping("/api/payments")
 @RequiredArgsConstructor
@@ -69,11 +60,6 @@ public class PaymentController {
         return paymentService.dispute(id, request.reason());
     }
 
-    /**
-     * iyzico ödeme bitince müşterinin tarayıcısını token ile buraya gönderir. Sonuç iyzico'dan sorgulanır,
-     * tarayıcı site içindeki sonuç sayfasına yönlendirilir. Göreli adres kullanılır: tarayıcı, isteği gönderdiği
-     * adresi (CloudFront) korur.
-     */
     @PostMapping("/callback/{conversationId}")
     public ResponseEntity<Void> callback(@PathVariable String conversationId,
                                          @RequestParam(required = false) String token) {
@@ -81,10 +67,6 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.SEE_OTHER).header(HttpHeaders.LOCATION, target).build();
     }
 
-    /**
-     * iyzico'nun dönüş adresi için sitenin dış adresi: ayarda verilmişse o (AWS'de CloudFront adresi),
-     * yoksa tarayıcının Origin başlığı (yerelde Vite), o da yoksa isteğin kendi adresi.
-     */
     private ClientContext client(HttpServletRequest request) {
         String configured = properties.payment().publicUrl();
         String origin = request.getHeader(HttpHeaders.ORIGIN);

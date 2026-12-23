@@ -1,9 +1,5 @@
 import apiClient from './apiClient'
 
-// GET /api/providers?categoryId=&city=&page=&size=  -> PageResponse<ProviderResponse> (yalnızca onaylı ustalar)
-// GET /api/providers/{id}, GET /api/providers/{id}/reviews
-// GET/PUT /api/providers/me (yalnızca PROVIDER)
-
 export async function fetchProviders({ categoryId, city, page = 0, size = 12 } = {}) {
   const { data } = await apiClient.get('/providers', {
     params: { categoryId: categoryId || undefined, city: city || undefined, page, size },

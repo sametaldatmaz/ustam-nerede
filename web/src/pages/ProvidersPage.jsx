@@ -23,7 +23,6 @@ export default function ProvidersPage() {
   const categories = useAsync(() => fetchCategories(), [])
   const firstPage = useAsync(() => fetchProviders({ categoryId, city, size: PAGE_SIZE }), [categoryId, city])
 
-  // "Daha fazla göster" ile eklenen sayfalar; filtre değişince sıfırlanır.
   const filterKey = `${categoryId}|${city}`
   const [extra, setExtra] = useState({ key: filterKey, pages: [], loading: false, error: null })
   const extraPages = extra.key === filterKey ? extra.pages : []

@@ -9,7 +9,6 @@ import { formatDate, formatMoney, formatTime } from '../utils/format'
 import { openCheckout } from '../services/paymentService'
 import useStatusBar from '../utils/useStatusBar'
 
-/** Randevu oluşturulduktan sonra gösterilir; bilgiler backend'in döndürdüğü kayıttan gelir. */
 export default function BookingSuccessScreen({ navigation, route }) {
   useStatusBar('dark')
   const { booking } = route.params
@@ -18,7 +17,6 @@ export default function BookingSuccessScreen({ navigation, route }) {
   const needsDeposit = booking.payment?.status === 'DEPOSIT_PENDING'
   const [opening, setOpening] = useState(false)
 
-  // Kapora iyzico'nun güvenli sayfasında ödenir; dönüşte "Randevularım" ekranı durumu yeniler.
   const payDeposit = async () => {
     setOpening(true)
     try {

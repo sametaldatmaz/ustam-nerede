@@ -8,7 +8,6 @@ import SectionHeading from '../ui/SectionHeading'
 import { EmptyState, ErrorState, LoadingState } from '../ui/StatusState'
 import '../provider/provider.css'
 
-/** Backend listeyi en yüksek puanlı ustalardan başlayarak sıralar; ilk 6 usta öne çıkarılır. */
 export default function FeaturedProvidersSection() {
   const { data, loading, error, reload } = useAsync(() => fetchProviders({ size: 6 }), [])
 

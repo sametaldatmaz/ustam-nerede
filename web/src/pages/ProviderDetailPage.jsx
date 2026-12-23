@@ -52,7 +52,6 @@ export default function ProviderDetailPage() {
   const location = [provider.district, provider.city].filter(Boolean).join(', ')
   const fullName = `${provider.firstName} ${provider.lastName}`
   const title = provider.headline || provider.categories[0]?.name || 'Usta'
-  // Randevuyu yalnızca müşteri hesabı oluşturabilir; giriş yapmamış kullanıcı giriş sayfasına yönlendirilir.
   const canBook = provider.available && (!isAuthenticated || hasRole('CUSTOMER'))
 
   const bookingButton = (block = false) =>

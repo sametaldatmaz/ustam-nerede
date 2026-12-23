@@ -26,7 +26,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProviderService {
 
-    /** Herkese açık listede en yüksek puanlı ustalar önce gelir. */
     private static final Sort LISTING_SORT = Sort.by(Sort.Order.desc("averageRating"), Sort.Order.desc("reviewCount"),
             Sort.Order.asc("id"));
 
@@ -85,7 +84,6 @@ public class ProviderService {
         return providerRepository.findListedById(id).orElseThrow(() -> ApiException.notFound("Usta bulunamadı."));
     }
 
-    /** Yalnızca https adresleri kabul edilir (karışık içerik ve javascript: gibi şemalar engellenir). */
     private static String validatePhotoUrl(String value) {
         String url = InputNormalizer.text(value);
         if (url == null) {
@@ -97,7 +95,6 @@ public class ProviderService {
                 return url;
             }
         } catch (IllegalArgumentException ignored) {
-            // Aşağıdaki hata mesajı döner.
         }
         throw ApiException.badRequest("photoUrl", "Fotoğraf adresi https:// ile başlayan geçerli bir bağlantı olmalı.");
     }

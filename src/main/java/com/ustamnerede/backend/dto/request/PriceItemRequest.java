@@ -9,7 +9,6 @@ import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 
-/** Ücret kalemi: "İşçilik" 600.00, "Musluk bataryası" 450.00 gibi. */
 public record PriceItemRequest(
         @NotBlank(message = "Kalem açıklamasını girin.")
         @Size(min = 2, max = 150, message = "Kalem açıklaması 2-150 karakter olmalı.")

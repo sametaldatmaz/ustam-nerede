@@ -14,10 +14,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 
-/**
- * Security filtresinde oluşan 401/403 hatalarını, GlobalExceptionHandler ile aynı JSON
- * biçiminde yazar. "WWW-Authenticate: Basic" gönderilmez; tarayıcı şifre penceresi açmaz.
- */
 @Component
 public class JsonSecurityErrorHandler implements AuthenticationEntryPoint, AccessDeniedHandler {
 

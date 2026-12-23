@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Değerlendirme listesi herkese açıktır: GET /api/providers/{id}/reviews (ProviderController). */
 @RestController
 @RequiredArgsConstructor
 public class ReviewController {

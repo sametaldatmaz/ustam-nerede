@@ -7,10 +7,6 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-/**
- * Ustanın randevu durumunu güncellemesi: CONFIRMED, REJECTED veya COMPLETED.
- * Ödeme açıkken COMPLETED ile birlikte ücret kalemleri (items) gönderilir.
- */
 public record BookingStatusUpdateRequest(
         @NotNull(message = "Yeni durumu seçin.")
         BookingStatus status,

@@ -18,7 +18,6 @@ const ITEMS = [
   'Verdiğiniz puanlar ustanın ortalamasında anonim olarak ("Silinmiş K.") kalır.',
 ]
 
-/** Hesap silme (Google Play zorunluluğu). Backend şifre onayı ister: DELETE /api/users/me */
 export default function DeleteAccountScreen({ navigation }) {
   useStatusBar('dark')
   const insets = useSafeAreaInsets()
@@ -42,7 +41,6 @@ export default function DeleteAccountScreen({ navigation }) {
         setSubmitting(true)
         try {
           await deleteAccount(password)
-          // Oturum kapanınca RootNavigator giriş ekranına döner.
           await logout()
         } catch (e) {
           setError(e.fieldErrors?.password ?? e.message)

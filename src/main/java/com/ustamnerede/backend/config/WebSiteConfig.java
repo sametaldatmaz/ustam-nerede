@@ -9,11 +9,6 @@ import org.springframework.web.servlet.resource.PathResourceResolver;
 
 import java.io.IOException;
 
-/**
- * Bulutta React web sitesi (web/dist) jar'ın içindeki static/ klasöründen, API ile aynı adresten sunulur.
- * Dosya olarak bulunmayan yollar (ör. /ustalar/5) React Router'a bırakılmak üzere index.html'e döner.
- * /api ve /actuator yolları bu geri dönüşün dışındadır; bilinmeyen API adresi 404 verir.
- */
 @Configuration
 public class WebSiteConfig implements WebMvcConfigurer {
 

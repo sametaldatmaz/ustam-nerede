@@ -1,6 +1,3 @@
-// Form doğrulama kuralları. Uzunluk sınırları veritabanı şemasıyla aynıdır
-// (users: first_name/last_name 50, email 120, phone 20; bookings.description 1000).
-
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const PHONE_PATTERN = /^(\+90|0)?5\d{9}$/
 
@@ -34,7 +31,6 @@ export function validatePassword(value) {
   return null
 }
 
-/** Hata içeren alanları döner; boş nesne = form geçerli. */
 export function collectErrors(rules) {
   return Object.fromEntries(Object.entries(rules).filter(([, message]) => Boolean(message)))
 }

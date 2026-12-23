@@ -1,9 +1,4 @@
-﻿# Ustam Nerede - canlı sitede yönetici hesabı ve demo ustaları oluşturur
-# Şifreler bu bilgisayarda rastgele üretilir ve yalnızca config\canli-hesaplar.txt dosyasına yazılır
-# (git'e eklenmez, ekrana basılmaz). Tekrar çalıştırmak güvenlidir: aynı şifreler ve hesaplar kullanılır.
-# Çalıştırma:   powershell -ExecutionPolicy Bypass -File .\canli-hesaplar.ps1
-# Yerel deneme: ... -File .\canli-hesaplar.ps1 -Yerel   (localhost:8081, AWS'ye dokunmaz)
-param([switch]$Yerel)
+﻿param([switch]$Yerel)
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -15,7 +10,6 @@ $site = if ($Yerel) { 'http://localhost:8081' } else { 'https://dsc1qfu3sjdl4.cl
 $dosya = Join-Path $PSScriptRoot $(if ($Yerel) { 'config\yerel-hesaplar.txt' } else { 'config\canli-hesaplar.txt' })
 $adminEposta = 'yonetici@example.com'
 
-# Kategori numaraları veritabanı göçündeki (Flyway) sırayla aynıdır.
 $ustalar = @(
     @{ Ad = 'Ahmet';   Soyad = 'Yılmaz'; Eposta = 'usta.elektrik@example.com'; Kategori = 1; Baslik = 'Elektrik Ustası';      Il = 'İstanbul'; Ilce = 'Kadıköy' }
     @{ Ad = 'Mehmet';  Soyad = 'Demir';  Eposta = 'usta.tesisat@example.com';  Kategori = 2; Baslik = 'Su Tesisatı Ustası';   Il = 'İstanbul'; Ilce = 'Üsküdar' }
@@ -39,7 +33,6 @@ function New-Sifre {
     return 'Un7' + $sonuc
 }
 
-# Dönüş: @{ Kod; Veri }. HTTP hataları istisna yerine kod olarak döner; bağlantı hatası 0'dır.
 function Invoke-Api($yontem, $yol, $govde, $jeton) {
     $p = @{ Uri = "$site/api$yol"; Method = $yontem; UseBasicParsing = $true; TimeoutSec = 30; Headers = @{} }
     if ($jeton) { $p.Headers.Authorization = "Bearer $jeton" }
@@ -61,7 +54,6 @@ function Assert-Tamam($sonuc, $islem) {
     if ($sonuc.Kod -lt 200 -or $sonuc.Kod -gt 299) { throw "$islem başarısız (HTTP $($sonuc.Kod))" }
 }
 
-# 1) Şifreler: önceki çalıştırmadan varsa aynıları, yoksa yenileri. Hesaplardan ÖNCE dosyaya yazılır.
 $sifre = @{}
 if (Test-Path $dosya) {
     foreach ($satir in Get-Content $dosya -Encoding UTF8) {
@@ -79,7 +71,6 @@ $satirlar = @("USTAM NEREDE - GİRİŞ BİLGİLERİ (kimseyle paylaşmayın)", "
 foreach ($u in $ustalar) { $satirlar += "$($u.Eposta) | $($sifre[$u.Eposta]) | $($u.Ad) $($u.Soyad), $($u.Baslik)" }
 $satirlar | Set-Content $dosya -Encoding UTF8
 
-# 2) Yönetici: uygulama açılışta ADMIN_EMAIL / ADMIN_PASSWORD ayarlarından hesabı kendisi oluşturur.
 $giris = @{ email = $adminEposta; password = $sifre[$adminEposta] }
 $admin = Invoke-Api POST '/auth/login' $giris
 if ($admin.Kod -eq 0 -or $admin.Kod -ge 500) { throw "Site cevap vermiyor: $site (HTTP $($admin.Kod))" }
@@ -101,7 +92,6 @@ if ($admin.Kod -ne 200 -and -not $Yerel) {
 if ($admin.Kod -ne 200) { throw "Yönetici girişi yapılamadı (HTTP $($admin.Kod))." }
 Write-Host 'Yönetici hesabı hazır.'
 
-# 3) Ustalar: kayıt (varsa giriş), profil, yönetici onayı.
 $jeton = $admin.Veri.token
 foreach ($u in $ustalar) {
     $kisi = "$($u.Ad) $($u.Soyad)"
@@ -110,7 +100,6 @@ foreach ($u in $ustalar) {
     $yeni = $r.Kod -eq 201
     if ($r.Kod -eq 409) { $r = Invoke-Api POST '/auth/login' @{ email = $u.Eposta; password = $sifre[$u.Eposta] } }
     Assert-Tamam $r "$kisi hesabı"
-    # Var olan ustanın sonradan düzenlediği profilin üzerine yazılmaz.
     $benim = Invoke-Api GET '/providers/me' $null $r.Veri.token
     Assert-Tamam $benim "$kisi profili"
     if ($yeni -or @($benim.Veri.profile.categories).Count -eq 0) {

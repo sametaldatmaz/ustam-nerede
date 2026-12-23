@@ -6,7 +6,6 @@ import { AuthProvider } from './src/context/AuthContext'
 import RootNavigator from './src/navigation/RootNavigator'
 import { colors } from './src/theme'
 
-// Yerel (native) açılış ekranı, JS tarafındaki marka açılış ekranı hazır olunca kapanır.
 ExpoSplashScreen.preventAutoHideAsync().catch(() => {})
 
 const navTheme = {

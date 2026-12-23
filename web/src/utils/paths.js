@@ -1,4 +1,3 @@
-// Uygulamadaki tüm sayfa adresleri tek yerden yönetilir.
 export const PATHS = {
   home: '/',
   howItWorks: '/#nasil-calisir',
@@ -18,13 +17,11 @@ export const PATHS = {
 
 export const providerDetailPath = (id) => `/ustalar/${encodeURIComponent(id)}`
 
-/** Ödeme sayfası: type 'deposit' (kapora) veya 'remaining' (kalan tutar). */
 export const paymentPath = (bookingId, type = 'deposit') =>
   `/odeme/${encodeURIComponent(bookingId)}?tur=${type === 'deposit' ? 'kapora' : 'kalan'}`
 
 export const bookingPath = (providerId) => `/randevu/${encodeURIComponent(providerId)}`
 
-/** Usta listesi adresi; boş filtreler adrese eklenmez. */
 export function providerListPath({ categoryId, city } = {}) {
   const params = new URLSearchParams()
   if (categoryId) params.set('kategori', categoryId)
@@ -33,7 +30,6 @@ export function providerListPath({ categoryId, city } = {}) {
   return query ? `${PATHS.providers}?${query}` : PATHS.providers
 }
 
-/** Girişten sonra kullanıcının rolüne göre açılacak sayfa. */
 export function homePathFor(user) {
   switch (user?.role) {
     case 'ADMIN':
@@ -47,7 +43,6 @@ export function homePathFor(user) {
   }
 }
 
-/** "?yonlendir=..." yalnızca site içi adres olabilir (açık yönlendirme engeli). */
 export function safeRedirect(value) {
   return value && value.startsWith('/') && !value.startsWith('//') ? value : null
 }

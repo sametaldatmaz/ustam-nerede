@@ -1,8 +1,4 @@
-﻿# Ustam Nerede - AWS Elastic Beanstalk paketi
-# Web sitesini derler, backend jar'ına gömer ve aws\ustam-nerede.jar olarak çıkarır.
-# Çalıştırma:  powershell -ExecutionPolicy Bypass -File .\aws-paket.ps1
-
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $kok = $PSScriptRoot
 
 Write-Host '1/3 Web sitesi derleniyor (web/dist)...'

@@ -42,7 +42,6 @@ class ReviewRepositoryTest extends RepositoryTestSupport {
 
         assertThat(reviewRepository.existsByBookingId(booking.getId())).isTrue();
 
-        // IDENTITY anahtarda INSERT persist anında çalışır; bu yüzden ikisi birlikte sarılır.
         assertThatThrownBy(() -> {
             persistReview(booking, 4);
             em.flush();

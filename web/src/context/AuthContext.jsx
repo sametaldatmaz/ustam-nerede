@@ -5,11 +5,6 @@ import { clearSession, isExpired, readSession, writeSession } from '../services/
 
 const AuthContext = createContext(null)
 
-/**
- * Oturum yönetimi. JWT tarayıcıda saklanır; sayfa yenilendiğinde token süresi dolmamışsa
- * /api/users/me ile backend'den doğrulanır (hesap kapatıldıysa oturum düşer).
- * status: 'loading' | 'authenticated' | 'anonymous'
- */
 export function AuthProvider({ children }) {
   const [state, setState] = useState(() => {
     const session = readSession()
@@ -31,7 +26,6 @@ export function AuthProvider({ children }) {
     return auth.user
   }, [])
 
-  // Sayfa açılışında saklı oturumu backend'le doğrula.
   useEffect(() => {
     if (state.status !== 'loading') return undefined
     let cancelled = false
@@ -51,7 +45,6 @@ export function AuthProvider({ children }) {
     }
   }, [state.status, logout])
 
-  // Herhangi bir istekte 401 gelirse (süre doldu vb.) oturumu kapat.
   useEffect(() => onUnauthorized(() => logout()), [logout])
 
   const value = useMemo(

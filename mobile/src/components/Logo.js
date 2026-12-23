@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from 'react-native'
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg'
 import { colors, weight } from '../theme'
 
-/** Marka işareti: konum iğnesi içinde anahtar (usta + nerede). Web'deki LogoMark ile aynı. */
 export function LogoMark({ size = 40 }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">

@@ -16,10 +16,6 @@ import org.springframework.test.context.ActiveProfiles;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-/**
- * Repository testleri gerçek MySQL (ustam_nerede_test) üzerinde, Flyway şemasıyla çalışır.
- * Her test kendi transaction'ında koşar ve sonunda geri alınır.
- */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @ActiveProfiles("test")

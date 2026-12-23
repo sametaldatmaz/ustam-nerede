@@ -1,8 +1,3 @@
-# Ustam Nerede CI/CD
-# Her push'ta: web sitesi + backend derlenir, testler MySQL ile çalışır.
-# main dalına push'ta ayrıca: jar S3'e yüklenir ve Elastic Beanstalk yeni sürüme geçer.
-# AWS'ye erişim kalıcı anahtar yerine OIDC ile (GitHub kısa süreli kimlik alır); repoda gizli bilgi yoktur.
-
 name: Ustam Nerede CI/CD
 
 on:
@@ -118,7 +113,6 @@ jobs:
 
       - name: Canlı site kontrolü
         run: |
-          # Uygulama yeni sürümle açılırken birkaç dakika 502 dönebilir; 5 dakikaya kadar yeniden denenir.
           for path in /actuator/health /api/categories /; do
             for try in $(seq 1 30); do
               code=$(curl -s -o /dev/null -w '%{http_code}' "https://dsc1qfu3sjdl4.cloudfront.net$path")

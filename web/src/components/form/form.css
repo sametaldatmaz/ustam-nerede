@@ -117,7 +117,6 @@ select.field__control {
   color: var(--navy-800);
 }
 
-/* ---------- Alert ---------- */
 .alert {
   display: flex;
   gap: 12px;

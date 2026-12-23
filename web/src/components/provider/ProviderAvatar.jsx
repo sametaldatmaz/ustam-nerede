@@ -2,7 +2,6 @@ import { initials } from '../../utils/text'
 import SmartImage from '../ui/SmartImage'
 import './provider.css'
 
-/** Usta fotoğrafı (profildeki photoUrl); fotoğraf yoksa veya yüklenemezse baş harfler gösterilir. */
 export default function ProviderAvatar({ provider, className = '', eager = false }) {
   const src = provider.photoUrl || null
 

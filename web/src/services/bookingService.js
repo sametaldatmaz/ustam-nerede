@@ -1,9 +1,5 @@
 import apiClient from './apiClient'
 
-// POST /api/bookings (CUSTOMER), GET /api/bookings/my (CUSTOMER), GET /api/bookings/provider (PROVIDER)
-// GET /api/bookings/{id}, PUT /api/bookings/{id}/status (PROVIDER), PUT /api/bookings/{id}/cancel (CUSTOMER)
-// Müşteri bilgisi gönderilmez; backend oturumdan alır.
-
 export async function createBooking(booking) {
   const { data } = await apiClient.post('/bookings', booking)
   return data
@@ -19,7 +15,6 @@ export async function fetchProviderBookings({ status, page = 0, size = 20 } = {}
   return data
 }
 
-/** status: 'CONFIRMED' | 'REJECTED' | 'COMPLETED' */
 export async function updateBookingStatus(id, status, reason) {
   const { data } = await apiClient.put(`/bookings/${id}/status`, { status, reason: reason || null })
   return data
@@ -40,7 +35,6 @@ export async function fetchBooking(id) {
   return data
 }
 
-/** Usta işi tamamlarken ücret kalemlerini gönderir (ödeme açıksa zorunlu). */
 export async function completeBooking(id, items) {
   const { data } = await apiClient.put(`/bookings/${id}/status`, { status: 'COMPLETED', items: items ?? null })
   return data

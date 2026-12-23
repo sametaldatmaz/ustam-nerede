@@ -13,10 +13,6 @@ import org.hibernate.proxy.HibernateProxy;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
-/**
- * Tüm tabloların ortak alanları: id, created_at, updated_at.
- * equals/hashCode yalnızca id'ye dayanır; Hibernate proxy'leri ile güvenle çalışır.
- */
 @Getter
 @MappedSuperclass
 public abstract class BaseEntity {

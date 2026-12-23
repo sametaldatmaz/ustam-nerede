@@ -42,10 +42,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Ödeme akışı: kapora (iyzico formu) -> usta ücreti -> onay / itiraz / otomatik çekim -> iade.
- * iyzico'ya bağlanılmaz: {@link FakeGateway} iyzico'nun yanıtlarını taklit eder.
- */
 @SpringBootTest(properties = {
         "app.payment.api-key=test-key", "app.payment.secret-key=test-secret",
         "app.payment.deposit-amount=100.00", "app.payment.approval-hours=24",
@@ -139,7 +135,6 @@ class PaymentFlowTest {
         assertThat(gateway.lastCallbackUrl).startsWith("https://site.test/api/payments/callback/");
         assertThat(JsonPath.<String>read(body, "$.paymentPageUrl")).isNotBlank();
 
-        // Yanlış token ile dönüş reddedilir.
         mvc.perform(post(gateway.lastCallbackPath()).param("token", "sahte"))
                 .andExpect(status().isBadRequest());
 
@@ -151,7 +146,6 @@ class PaymentFlowTest {
                 .andExpect(jsonPath("$.payment.status").value("DEPOSIT_PAID"))
                 .andExpect(jsonPath("$.payment.cardSaved").value(true));
 
-        // Aynı dönüş ikinci kez gelirse tekrar işlenmez.
         mvc.perform(post(gateway.lastCallbackPath()).param("token", gateway.lastToken))
                 .andExpect(status().isSeeOther());
         assertThat(gateway.retrieveCalls).isEqualTo(1);
@@ -189,7 +183,6 @@ class PaymentFlowTest {
         assertThat(gateway.charged).containsExactly(new BigDecimal("750.00"));
     }
 
-    // Usta işi erken bitirebilir; otomatik çekim süresi yine de randevu saatinden başlar.
     @Test
     void earlyCompletionIsAllowedButAutoChargeWaitsForAppointmentTime() throws Exception {
         long id = paidAndConfirmed();
@@ -201,7 +194,6 @@ class PaymentFlowTest {
                 .andExpect(jsonPath("$.payment.chargeDueAt").value(startsWith(
                         futureSlot(3).plusHours(24).truncatedTo(ChronoUnit.MINUTES).toString())));
 
-        // Müşteri beklemeden onaylayıp ödeyebilir.
         perform(post("/api/payments/bookings/" + id + "/approve"), customer, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
@@ -244,11 +236,9 @@ class PaymentFlowTest {
     void autoChargeAfterDeadlineAndFailedChargeBlocksNewBookingsUntilPaid() throws Exception {
         long id = paidAndCompleted("[{\"description\":\"İşçilik\",\"amount\":400}]");
 
-        // Süre dolmadan zamanlayıcı dokunmaz.
         paymentService.autoChargeIfDue(id);
         assertThat(gateway.charged).isEmpty();
 
-        // Süre doldu, kart reddediyor.
         gateway.chargeSucceeds = false;
         entityManager.flush();
         entityManager.createQuery("update Booking b set b.chargeDueAt = :at where b.id = :id")
@@ -265,7 +255,6 @@ class PaymentFlowTest {
         perform(post("/api/bookings"), customer, bookingJson(futureSlot(9), true))
                 .andExpect(status().isConflict());
 
-        // Müşteri kalan tutarı ödeme formuyla öder.
         perform(post("/api/payments/bookings/" + id + "/remaining"), customer, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value(300.0));
@@ -294,8 +283,6 @@ class PaymentFlowTest {
         perform(post("/api/payments/bookings/" + id + "/deposit"), other, null).andExpect(status().isForbidden());
         perform(post("/api/payments/bookings/" + id + "/deposit"), provider.token, null).andExpect(status().isForbidden());
     }
-
-    // ---------- yardımcılar ----------
 
     private long paidAndConfirmed() throws Exception {
         long id = createBooking(futureSlot(3));
@@ -395,7 +382,6 @@ class PaymentFlowTest {
         return prefix + "-" + UUID.randomUUID() + "@test.local";
     }
 
-    /** iyzico yerine geçen sahte ödeme sağlayıcısı. */
     static class FakeGateway implements PaymentGateway {
         boolean checkoutSucceeds;
         boolean chargeSucceeds;

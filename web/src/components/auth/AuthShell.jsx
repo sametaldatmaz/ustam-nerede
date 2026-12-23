@@ -9,7 +9,6 @@ const POINTS = [
   { icon: ShieldCheck, text: 'Randevularını tek yerden takip et' },
 ]
 
-/** Giriş ve kayıt sayfalarının ortak iki sütunlu iskeleti. */
 export default function AuthShell({ title, subtitle, children }) {
   return (
     <main className="page auth">

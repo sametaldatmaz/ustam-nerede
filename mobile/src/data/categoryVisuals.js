@@ -1,7 +1,5 @@
 import { normalizeText } from '../utils/text'
 
-// Kategori adına göre ikon ve renk eşlemesi (yalnızca görsel; kategori verisi backend'den gelir).
-// Eşleşmeyen yeni kategoriler genel ikonla gösterilir. icon: MaterialCommunityIcons adı.
 const VISUALS = [
   { keywords: ['elektrik'], icon: 'flash', tint: '#f5a524' },
   { keywords: ['tesisat', 'su '], icon: 'water', tint: '#3b82f6' },

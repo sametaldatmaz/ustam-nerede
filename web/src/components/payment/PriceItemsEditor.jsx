@@ -4,7 +4,6 @@ import './payment.css'
 
 export const EMPTY_ITEM = { description: '', amount: '' }
 
-/** Kalemleri backend'e gönderilecek biçime çevirir; geçersizse hata metni döner. */
 export function toPriceItems(rows, minimumTotal = 0) {
   const items = rows
     .filter((row) => row.description.trim() || row.amount !== '')
@@ -17,7 +16,6 @@ export function toPriceItems(rows, minimumTotal = 0) {
   return { items, total }
 }
 
-/** Ücret kalemleri (işçilik, malzeme...) giriş tablosu. Usta panelinde ve yönetici itiraz kararında kullanılır. */
 export default function PriceItemsEditor({ rows, onChange, depositAmount }) {
   const update = (index, field) => (event) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, [field]: event.target.value } : row)))

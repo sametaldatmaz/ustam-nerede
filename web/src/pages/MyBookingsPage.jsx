@@ -18,7 +18,6 @@ import './admin.css'
 
 const CANCELLABLE = ['PENDING', 'CONFIRMED']
 
-/** Müşterinin kendi randevuları (backend yalnızca oturumdaki müşterinin kayıtlarını döner). */
 export default function MyBookingsPage() {
   const { user } = useAuth()
   const toast = useToast()

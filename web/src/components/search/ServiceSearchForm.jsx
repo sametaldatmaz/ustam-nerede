@@ -6,10 +6,6 @@ import { providerListPath } from '../../utils/paths'
 import Button from '../ui/Button'
 import './search.css'
 
-/**
- * Kategori + il ile usta arama (backend GET /api/providers?categoryId=&city=).
- * Gönderildiğinde usta listesine filtreli yönlendirir.
- */
 export default function ServiceSearchForm({ categories = [], initial = {}, variant = 'hero', onSearch }) {
   const navigate = useNavigate()
   const [categoryId, setCategoryId] = useState(initial.categoryId ?? '')

@@ -9,9 +9,7 @@ const TONES = {
   warning: { bg: colors.warningSoft, fg: colors.warning, icon: 'warning' },
 }
 
-/** Form içi bilgi / hata kutusu. */
 export default function InlineAlert({ tone = 'error', title, message, style }) {
-  // Mesaj yoksa kutu gösterilmez (başlık tek başına gösterilmez).
   if (!message) return null
   const t = TONES[tone]
   return (

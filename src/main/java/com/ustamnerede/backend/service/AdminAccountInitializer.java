@@ -12,10 +12,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * İlk yönetici hesabını oluşturur. Kayıt formundan ADMIN oluşturulamadığı için tek yol budur.
- * Hesap yalnızca bu e-postayla kullanıcı yoksa eklenir; sonraki açılışlarda hiçbir şey yapmaz.
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor

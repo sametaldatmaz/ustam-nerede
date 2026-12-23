@@ -6,10 +6,6 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
-/**
- * Randevu talebi. Müşteri bilgisi gövdede değil, oturumdan (JWT) alınır.
- * Adres alanları müşterinin adres kaydına yazılır ve randevuya anlık görüntü olarak kopyalanır.
- */
 public record BookingCreateRequest(
         @NotNull(message = "Usta seçilmedi.")
         Long providerId,
@@ -32,6 +28,5 @@ public record BookingCreateRequest(
         @NotBlank(message = "Yapılacak işi kısaca anlatın.") @Size(max = 1000, message = "Açıklama en fazla 1000 karakter olabilir.")
         String description,
 
-        /** Ödeme açıkken zorunlu: kapora ve "itiraz edilmezse kayıtlı karttan tahsil" koşulunun kabulü. */
         Boolean paymentTermsAccepted) {
 }

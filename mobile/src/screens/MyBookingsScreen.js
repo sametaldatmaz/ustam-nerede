@@ -41,7 +41,6 @@ function CustomerBookings({ navigation }) {
   const [paymentBusyId, setPaymentBusyId] = useState(null)
   const firstFocus = useRef(true)
 
-  // iyzico ödemesi telefonun tarayıcısında yapılır; uygulamaya dönülünce ödeme durumu yenilenir.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') silentReload()
@@ -91,7 +90,6 @@ function CustomerBookings({ navigation }) {
     await silentReload()
   }
 
-  // Değerlendirme veya yeni randevu sonrası sekmeye dönüldüğünde liste yenilenir.
   useFocusEffect(
     useCallback(() => {
       if (firstFocus.current) {

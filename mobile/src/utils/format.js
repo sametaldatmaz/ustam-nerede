@@ -1,5 +1,3 @@
-// Tarih ve randevu durumu biçimlendirme. Durumlar backend BookingStatus enum'u ile birebir aynıdır.
-
 export const BOOKING_STATUS = {
   PENDING: { label: 'Onay bekliyor', fg: '#b7791f', bg: '#fff6e0', icon: 'time-outline' },
   CONFIRMED: { label: 'Onaylandı', fg: '#17406f', bg: '#e3ebf6', icon: 'checkmark-circle-outline' },
@@ -8,7 +6,6 @@ export const BOOKING_STATUS = {
   CANCELLED: { label: 'İptal edildi', fg: '#5b6b82', bg: '#eef2f7', icon: 'ban-outline' },
 }
 
-// Ödeme durumları backend PaymentStatus enum'u ile aynıdır.
 export const PAYMENT_STATUS = {
   DEPOSIT_PENDING: { label: 'Kapora bekleniyor', color: '#b7791f', bg: '#fff6e0' },
   DEPOSIT_PAID: { label: 'Kapora ödendi', color: '#17406f', bg: '#e3ebf6' },
@@ -19,7 +16,6 @@ export const PAYMENT_STATUS = {
   REFUNDED: { label: 'Kapora iade edildi', color: '#5b6b82', bg: '#eef2f7' },
 }
 
-/** 1250.5 -> "1.250,50 TL" (Hermes'te Intl para birimi desteği sınırlı olduğundan elle biçimlenir). */
 export function formatMoney(value) {
   if (value == null) return ''
   const [whole, cents] = Number(value).toFixed(2).split('.')
@@ -34,10 +30,6 @@ const DAYS_SHORT = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt']
 
 const pad = (n) => String(n).padStart(2, '0')
 
-/**
- * Backend LocalDateTime değerini ("2026-11-20T10:00:00") saat dilimi kaydırmadan yerel tarih olarak okur.
- * Instant değerleri ("...Z") olduğu gibi Date'e çevrilir.
- */
 export function parseDate(value) {
   if (!value) return null
   if (value instanceof Date) return value
@@ -67,7 +59,6 @@ export function longDay(date) {
   return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`
 }
 
-/** Backend'in beklediği LocalDateTime biçimi: 2026-11-20T10:00:00 (saat dilimi eklenmez). */
 export function toLocalDateTime(date, hour, minute = 0) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(hour)}:${pad(minute)}:00`
 }

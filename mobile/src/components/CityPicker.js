@@ -6,7 +6,6 @@ import { CITIES } from '../data/turkeyCities'
 import { colors, font, radius, weight } from '../theme'
 import { normalizeText } from '../utils/text'
 
-/** İl seçimi: dokununca aranabilir 81 il listesi açılır. */
 export default function CityPicker({ label = 'İl', value, onChange, error }) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
