@@ -15,7 +15,7 @@
 </div>
 
 <div class="icerik">
-    <p><a href="ustalar.html">← Ustalara dön</a></p>
+    <p><a id="geri" href="ustalar.html">← Ustalara dön</a></p>
     <div class="kutu" id="usta"></div>
 
     <h2>Yorumlar</h2>
@@ -27,6 +27,7 @@
 async function ustayiGetir() {
     const id = Number(adres.get("id"));
     const u = await api("GET", "/providers/" + id);
+    if (u.categories.length) document.getElementById("geri").href = "ustalar.html?kategori=" + u.categories[0].id;
     goster("usta", `
         ${ustaFotografi(u)}
         <h1>${temizle(u.firstName)} ${temizle(u.lastName)}</h1>

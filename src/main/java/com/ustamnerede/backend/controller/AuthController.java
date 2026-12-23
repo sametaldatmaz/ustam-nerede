@@ -1,6 +1,7 @@
 package com.ustamnerede.backend.controller;
 
 import com.ustamnerede.backend.dto.request.AccountDeleteRequest;
+import com.ustamnerede.backend.dto.request.AccountUpdateRequest;
 import com.ustamnerede.backend.dto.request.LoginRequest;
 import com.ustamnerede.backend.dto.request.RegisterRequest;
 import com.ustamnerede.backend.dto.response.AuthResponse;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -38,6 +40,11 @@ public class AuthController {
     @GetMapping("/api/users/me")
     public UserResponse me() {
         return authService.me();
+    }
+
+    @PutMapping("/api/users/me")
+    public UserResponse updateMe(@Valid @RequestBody AccountUpdateRequest request) {
+        return authService.updateMe(request);
     }
 
     @DeleteMapping("/api/users/me")

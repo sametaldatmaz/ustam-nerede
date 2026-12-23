@@ -315,6 +315,23 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void userUpdatesOwnNameAndPhone() throws Exception {
+        String suffix = String.valueOf(System.nanoTime());
+        String phone = "05" + suffix.substring(suffix.length() - 9);
+        String first = register(uniqueEmail("profil"), "CUSTOMER", null);
+        String second = register(uniqueEmail("profil"), "CUSTOMER", null);
+        String json = "{\"firstName\":\"Ayşe\",\"lastName\":\"Kaya\",\"phone\":\"" + phone + "\"}";
+
+        perform(put("/api/users/me"), null, json).andExpect(status().isUnauthorized());
+        perform(put("/api/users/me"), first, json).andExpect(status().isOk())
+                .andExpect(jsonPath("$.firstName").value("Ayşe"))
+                .andExpect(jsonPath("$.phone").value(phone));
+        perform(put("/api/users/me"), first, json).andExpect(status().isOk());
+        perform(put("/api/users/me"), second, json).andExpect(status().isConflict());
+        perform(put("/api/users/me"), second, "{\"firstName\":\"\",\"lastName\":\"Kaya\"}").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void bookingLifecycleWithOwnershipAndCancellation() throws Exception {
         Provider provider = createProvider(true);
         String customer = register(uniqueEmail("randevu"), "CUSTOMER", null);

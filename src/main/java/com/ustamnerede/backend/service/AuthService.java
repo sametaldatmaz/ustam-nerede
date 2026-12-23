@@ -1,5 +1,6 @@
 package com.ustamnerede.backend.service;
 
+import com.ustamnerede.backend.dto.request.AccountUpdateRequest;
 import com.ustamnerede.backend.dto.request.LoginRequest;
 import com.ustamnerede.backend.dto.request.RegisterRequest;
 import com.ustamnerede.backend.dto.response.AuthResponse;
@@ -101,6 +102,19 @@ public class AuthService {
     @Transactional(readOnly = true)
     public UserResponse me() {
         User user = currentUserService.requireUser();
+        return DtoMapper.toUser(user, providerProfileIdOf(user));
+    }
+
+    @Transactional
+    public UserResponse updateMe(AccountUpdateRequest request) {
+        User user = currentUserService.requireUser();
+        String phone = InputNormalizer.phone(request.phone());
+        if (phone != null && !phone.equals(user.getPhone()) && userRepository.existsByPhone(phone)) {
+            throw ApiException.conflict("phone", "Bu telefon numarasıyla kayıtlı bir hesap zaten var.");
+        }
+        user.setFirstName(request.firstName().trim());
+        user.setLastName(request.lastName().trim());
+        user.setPhone(phone);
         return DtoMapper.toUser(user, providerProfileIdOf(user));
     }
 

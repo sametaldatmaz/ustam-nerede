@@ -3,6 +3,7 @@ body {
     background: #f4f6f9;
     color: #1f2937;
     margin: 0;
+    line-height: 1.5;
 }
 
 a { color: #2563eb; }
@@ -13,16 +14,20 @@ h3 { margin: 0 0 6px; }
 
 .ust {
     background: white;
-    border-bottom: 1px solid #ddd;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
     padding: 14px 20px;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 10px;
 }
 
-.logo { font-size: 20px; font-weight: bold; color: #243447; text-decoration: none; }
-.menu a { margin-left: 14px; }
+.logo { font-size: 20px; font-weight: bold; color: #2563eb; text-decoration: none; }
+.menu { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+.menu a { color: #374151; text-decoration: none; }
+.menu a:hover { color: #2563eb; }
+.menu .adminLink { border: 1px solid #2563eb; border-radius: 6px; padding: 5px 10px; color: #2563eb; }
 
 .icerik {
     max-width: 1000px;
@@ -30,15 +35,28 @@ h3 { margin: 0 0 6px; }
     padding: 20px;
 }
 
+.tanitim {
+    background: linear-gradient(120deg, #1e40af, #3b82f6);
+    color: white;
+    text-align: center;
+    border-radius: 12px;
+    padding: 30px 20px 60px;
+}
+
+.tanitim h1 { color: white; margin: 0; }
+.tanitim p { margin-bottom: 0; }
+.arama { margin: -36px 20px 0; position: relative; }
+
 .kutu, .kart {
     background: white;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 
 .kutu { margin-bottom: 14px; }
-.dar { max-width: 500px; margin: 0 auto; }
+.dar { max-width: 500px; margin: 0 auto 16px; }
 .orta { text-align: center; }
 
 .kartlar {
@@ -47,7 +65,21 @@ h3 { margin: 0 0 6px; }
     gap: 14px;
 }
 
-.kart { color: inherit; text-decoration: none; }
+.kart { color: inherit; text-decoration: none; text-align: center; }
+a.kart:hover { border-color: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15); }
+
+.simge { font-size: 32px; }
+
+.numara {
+    display: inline-block;
+    width: 30px;
+    line-height: 30px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: #2563eb;
+    color: white;
+    text-align: center;
+}
 
 .satir { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
 .satir div { flex: 1; min-width: 180px; }
@@ -79,6 +111,8 @@ button, .btn {
     text-decoration: none;
     cursor: pointer;
 }
+
+input:focus, select:focus, textarea:focus { outline: 2px solid #93c5fd; border-color: #2563eb; }
 
 button:hover, .btn:hover { opacity: 0.85; }
 button:disabled { opacity: 0.5; cursor: default; }

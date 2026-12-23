@@ -60,8 +60,9 @@ function girisGerekli(rol) {
     const kayit = oturum();
     if (!kayit) {
         const sayfa = location.pathname.split("/").pop() + location.search;
-        location.href = "giris.html?donus=" + encodeURIComponent(sayfa);
-    } else if (kayit.user.role !== rol) {
+        const giris = rol === "ADMIN" ? "admin-giris.html" : "giris.html";
+        location.href = giris + "?donus=" + encodeURIComponent(sayfa);
+    } else if (rol && kayit.user.role !== rol) {
         location.href = PANELLER[kayit.user.role][0];
     }
 }
@@ -120,6 +121,10 @@ function formGonderilince(id, islem) {
     });
 }
 
+function sifreyiGoster(kutu) {
+    document.getElementById("sifre").type = kutu.checked ? "text" : "password";
+}
+
 function temizle(yazi) {
     const kutu = document.createElement("div");
     kutu.textContent = yazi == null ? "" : yazi;
@@ -154,15 +159,30 @@ function ustaFotografi(u) {
     return `<div class="fotograf">${temizle(u.firstName.charAt(0) + u.lastName.charAt(0))}</div>`;
 }
 
+const SIMGELER = {
+    "Boyacı": "🎨", "Çilingir": "🔑", "Elektrikçi": "💡", "Klima Servisi": "❄️",
+    "Kombi Servisi": "🔥", "Marangoz": "🪚", "Temizlik": "🧹", "Tesisatçı": "🚰"
+};
+
+function kategoriKarti(k) {
+    return `
+        <a class="kart" href="ustalar.html?kategori=${k.id}">
+            <div class="simge">${SIMGELER[k.name] || "🛠️"}</div>
+            <h3>${temizle(k.name)}</h3>
+            <p class="soluk">${temizle(k.description)}</p>
+        </a>`;
+}
+
 function ustaKarti(u) {
     return `
-        <div class="kart">
+        <a class="kart" href="usta.html?id=${u.id}">
             ${ustaFotografi(u)}
-            <h3><a href="usta.html?id=${u.id}">${temizle(u.firstName)} ${temizle(u.lastName)}</a></h3>
+            <h3>${temizle(u.firstName)} ${temizle(u.lastName)}</h3>
             <span class="etiket">${temizle(u.headline || "Usta")}</span>
             <p class="soluk">${temizle(u.city)} / ${temizle(u.district)}</p>
             <p>${puan(u)}</p>
-        </div>`;
+            <span class="btn">İncele ve Randevu Al</span>
+        </a>`;
 }
 
 function randevuKutusu(r, kisi, dugmeler) {
@@ -209,12 +229,12 @@ function jpegYap(resim, x, y, en, boy, yeniEn, yeniBoy) {
 
 function menuYaz() {
     const kayit = oturum();
-    let html = '<a href="ustalar.html">Ustalar</a>';
+    let html = '<a href="ustalar.html">Usta Bul</a>';
     if (kayit) {
         const [sayfa, ad] = PANELLER[kayit.user.role];
-        html += `<a href="${sayfa}">${ad}</a><a href="#" onclick="cikis(); return false">Çıkış</a>`;
+        html += `<a href="${sayfa}">${ad}</a><a href="hesabim.html">Profilim</a><a href="#" onclick="cikis(); return false">Çıkış</a>`;
     } else {
-        html += '<a href="giris.html">Giriş Yap</a><a href="kayit.html">Üye Ol</a><a href="usta-kayit.html">Usta Kayıt</a>';
+        html += '<a href="giris.html">Giriş Yap</a><a href="kayit.html">Üye Ol</a><a href="usta-kayit.html">Usta Kayıt</a><a class="adminLink" href="admin-giris.html">Admin Girişi</a>';
     }
     goster("menu", html);
 }

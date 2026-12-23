@@ -15,9 +15,12 @@
 </div>
 
 <div class="icerik">
-    <h1>Ustam Nerede?</h1>
+    <div class="tanitim">
+        <h1>Evindeki iş için güvenilir usta bul</h1>
+        <p>Hizmeti seç, ustaları karşılaştır, randevunu al.</p>
+    </div>
 
-    <form class="kutu satir" action="ustalar.html">
+    <form class="kutu satir arama" action="ustalar.html">
         <div>
             <label for="kategori">Hizmet</label>
             <select id="kategori" name="kategori"><option value="">Tümü</option></select>
@@ -32,15 +35,12 @@
     <h2>Hizmetler</h2>
     <div class="kartlar" id="hizmetler"></div>
 
-    <h2>Ustalar</h2>
-    <div class="kartlar" id="ustalar"></div>
-
     <h2>Nasıl Çalışır?</h2>
-    <ol>
-        <li>Hizmeti ve ili seçip usta ara.</li>
-        <li>Ustaların profillerini ve yorumlarını incele.</li>
-        <li>Randevu al, kaporayı öde.</li>
-    </ol>
+    <div class="kartlar">
+        <div class="kutu"><span class="numara">1</span><h3>Usta ara</h3><p class="soluk">Hizmeti ve ili seç.</p></div>
+        <div class="kutu"><span class="numara">2</span><h3>İncele</h3><p class="soluk">Profillere ve yorumlara bak.</p></div>
+        <div class="kutu"><span class="numara">3</span><h3>Randevu al</h3><p class="soluk">Günü seç, kaporayı öde.</p></div>
+    </div>
 </div>
 
 <script src="ortak.js"></script>
@@ -48,14 +48,7 @@
 async function sayfayiDoldur() {
     const kategoriler = await api("GET", "/categories");
     kategoriSecenekleri(kategoriler);
-    goster("hizmetler", kategoriler.map(k => `
-        <a class="kart" href="ustalar.html?kategori=${k.id}">
-            <h3>${temizle(k.name)}</h3>
-            <p class="soluk">${temizle(k.description)}</p>
-        </a>`).join(""));
-
-    const ustalar = await api("GET", "/providers?size=6");
-    goster("ustalar", ustalar.content.map(ustaKarti).join("") || "<p>Henüz usta yok.</p>");
+    goster("hizmetler", kategoriler.map(kategoriKarti).join(""));
 }
 
 calistir(sayfayiDoldur);

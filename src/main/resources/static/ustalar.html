@@ -15,7 +15,7 @@
 </div>
 
 <div class="icerik">
-    <h1>Ustalar</h1>
+    <h1 id="baslik">Hangi hizmete ihtiyacın var?</h1>
 
     <form class="kutu satir">
         <div>
@@ -29,7 +29,7 @@
         <button>Usta Ara</button>
     </form>
 
-    <div class="kartlar" id="ustalar"></div>
+    <div class="kartlar" id="liste"></div>
 </div>
 
 <script src="ortak.js"></script>
@@ -38,16 +38,25 @@ async function ustalariGetir() {
     const kategori = adres.get("kategori") || "";
     const il = adres.get("il") || "";
 
-    kategoriSecenekleri(await api("GET", "/categories"));
+    const kategoriler = await api("GET", "/categories");
+    kategoriSecenekleri(kategoriler);
     document.getElementById("kategori").value = kategori;
     document.getElementById("il").value = il;
+
+    if (!kategori && !il) {
+        goster("liste", kategoriler.map(kategoriKarti).join(""));
+        return;
+    }
+
+    const secilen = kategoriler.find(k => k.id === Number(kategori));
+    document.getElementById("baslik").textContent = secilen ? secilen.name : "Ustalar";
 
     const arama = new URLSearchParams({ size: 50 });
     if (kategori) arama.set("categoryId", kategori);
     if (il) arama.set("city", il);
 
     const ustalar = await api("GET", "/providers?" + arama);
-    goster("ustalar", ustalar.content.map(ustaKarti).join("") || "<p>Aramanıza uygun usta bulunamadı.</p>");
+    goster("liste", ustalar.content.map(ustaKarti).join("") || "<p>Aramanıza uygun usta bulunamadı.</p>");
 }
 
 calistir(ustalariGetir);

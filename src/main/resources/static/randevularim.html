@@ -75,9 +75,12 @@ async function listele() {
 function onayla(id) {
     calistir(async () => {
         const r = await api("POST", "/payments/bookings/" + id + "/approve");
+        if (r.payment.status === "CHARGE_FAILED") {
+            location.href = "odeme.html?tur=kalan&randevu=" + id;
+            return;
+        }
         await listele();
-        if (r.payment.status === "PAID") mesaj("Ödeme tamamlandı.");
-        else mesaj(r.payment.note || "Karttan çekilemedi. Kalan tutarı formla ödeyebilirsin.", true);
+        mesaj("Ödeme tamamlandı.");
     });
 }
 

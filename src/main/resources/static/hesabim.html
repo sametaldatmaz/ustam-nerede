@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profilim - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Profilim</h1>
+
+    <div class="kutu dar orta">
+        <div id="avatar"></div>
+        <h3 id="adSoyad"></h3>
+        <p class="soluk" id="bilgi"></p>
+        <p id="baglantilar"></p>
+    </div>
+
+    <form class="kutu dar" id="hesapFormu">
+        <h2>Bilgilerim</h2>
+        <label for="ad">Ad</label>
+        <input id="ad" name="firstName" minlength="2" maxlength="50" required>
+        <label for="soyad">Soyad</label>
+        <input id="soyad" name="lastName" minlength="2" maxlength="50" required>
+        <label for="telefon">Telefon (isteğe bağlı)</label>
+        <input id="telefon" name="phone" type="tel" placeholder="05XX XXX XX XX">
+        <button>Kaydet</button>
+    </form>
+
+    <details class="kutu dar">
+        <summary>Hesabımı sil</summary>
+        <form id="silFormu">
+            <p>Bilgilerin silinir, bekleyen ve onaylı randevuların iptal edilir. Bu işlem geri alınamaz.</p>
+            <label for="sifre">Şifren</label>
+            <input id="sifre" name="password" type="password" autocomplete="current-password" required>
+            <button class="kirmizi">Hesabımı kalıcı olarak sil</button>
+        </form>
+    </details>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli();
+const form = document.getElementById("hesapFormu");
+
+function goruntule(kisi) {
+    goster("avatar", ustaFotografi(kisi));
+    document.getElementById("adSoyad").textContent = kisi.firstName + " " + kisi.lastName;
+    document.getElementById("bilgi").textContent = kisi.email + " · Üyelik: " + tarih(kisi.createdAt);
+    form.firstName.value = kisi.firstName;
+    form.lastName.value = kisi.lastName;
+    form.phone.value = kisi.phone || "";
+
+    const [sayfa, ad] = PANELLER[kisi.role];
+    goster("baglantilar", `<a class="btn" href="${sayfa}">${ad}</a>`
+        + (kisi.role === "PROVIDER" ? ' <a class="btn gri" href="profil.html">Usta profilimi düzenle</a>' : ""));
+    document.querySelector("details").hidden = kisi.role === "ADMIN";
+}
+
+formGonderilince("hesapFormu", async veri => {
+    const kisi = await api("PUT", "/users/me", { ...veri, phone: veri.phone || null });
+    localStorage.setItem(OTURUM, JSON.stringify({ ...oturum(), user: kisi }));
+    goruntule(kisi);
+    mesaj("Bilgilerin kaydedildi.");
+});
+
+formGonderilince("silFormu", async veri => {
+    if (!confirm("Hesabın kalıcı olarak silinsin mi?")) return;
+    await api("DELETE", "/users/me", veri);
+    cikis();
+});
+
+calistir(async () => goruntule(await api("GET", "/users/me")));
+</script>
+</body>
+</html>

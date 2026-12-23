@@ -21,6 +21,18 @@ $ustalar = @(
     @{ Ad = 'Murat';   Soyad = 'Koç';    Eposta = 'usta.cilingir@example.com'; Kategori = 8; Baslik = 'Çilingir';             Il = 'Ankara';   Ilce = 'Keçiören' }
 )
 
+$musteriler = @(
+    @{ Ad = 'Elif'; Soyad = 'Yıldırım'; Eposta = 'musteri.elif@example.com' }
+    @{ Ad = 'Can';  Soyad = 'Öztürk';   Eposta = 'musteri.can@example.com' }
+)
+
+$adaylar = @(
+    @{ Ad = 'Kerem'; Soyad = 'Polat'; Eposta = 'aday.kerem@example.com'; Kategori = 1; Baslik = 'Elektrikçi'; Il = 'İstanbul'; Ilce = 'Şişli';    Isletme = 'Polat Elektrik'; Yil = 7 }
+    @{ Ad = 'Deniz'; Soyad = 'Acar';  Eposta = 'aday.deniz@example.com'; Kategori = 2; Baslik = 'Tesisatçı';  Il = 'İstanbul'; Ilce = 'Maltepe';  Isletme = 'Acar Tesisat';   Yil = 10 }
+    @{ Ad = 'Fatma'; Soyad = 'Güneş'; Eposta = 'aday.fatma@example.com'; Kategori = 7; Baslik = 'Temizlik';   Il = 'İstanbul'; Ilce = 'Beşiktaş'; Isletme = 'Güneş Temizlik'; Yil = 5 }
+)
+$epostalar = @($adminEposta) + $ustalar.Eposta + $musteriler.Eposta + $adaylar.Eposta
+
 function New-Sifre {
     $harfler = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'
     $rng = New-Object Security.Cryptography.RNGCryptoServiceProvider
@@ -50,25 +62,62 @@ function Invoke-Api($yontem, $yol, $govde, $jeton) {
     }
 }
 
+function New-OrnekBelge {
+    $yazi = 'BT /F1 22 Tf 60 740 Td (ORNEK BELGE) Tj 0 -36 Td /F1 13 Tf (Ustam Nerede proje sunumu icin hazirlanmistir, gecerli degildir.) Tj ET'
+    $nesneler = @(
+        '<< /Type /Catalog /Pages 2 0 R >>',
+        '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+        "<< /Length $($yazi.Length) >>`nstream`n$yazi`nendstream",
+        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>')
+    $pdf = "%PDF-1.4`n"
+    $yerler = @()
+    for ($i = 0; $i -lt $nesneler.Count; $i++) {
+        $yerler += $pdf.Length
+        $pdf += "$($i + 1) 0 obj`n$($nesneler[$i])`nendobj`n"
+    }
+    $baslangic = $pdf.Length
+    $pdf += "xref`n0 6`n0000000000 65535 f `n"
+    foreach ($yer in $yerler) { $pdf += ('{0:D10} 00000 n ' -f $yer) + "`n" }
+    $pdf += "trailer`n<< /Size 6 /Root 1 0 R >>`nstartxref`n$baslangic`n%%EOF"
+    return [Text.Encoding]::ASCII.GetBytes($pdf)
+}
+
 function Assert-Tamam($sonuc, $islem) {
     if ($sonuc.Kod -lt 200 -or $sonuc.Kod -gt 299) { throw "$islem başarısız (HTTP $($sonuc.Kod))" }
 }
 
 $sifre = @{}
 if (Test-Path $dosya) {
-    foreach ($satir in Get-Content $dosya -Encoding UTF8) {
-        if ($satir -match '^\s*(\S+@\S+)\s+\|\s+(\S+)') { $sifre[$Matches[1]] = $Matches[2] }
+    $eski = Get-Content $dosya -Raw -Encoding UTF8
+    foreach ($m in [regex]::Matches($eski, 'E-posta:\s+(\S+@\S+)\s+Şifre:\s+(\S+)')) { $sifre[$m.Groups[1].Value] = $m.Groups[2].Value }
+    foreach ($e in $epostalar) {
+        if ($eski.Contains($e) -and -not $sifre[$e] -and -not $Yerel) { throw "$dosya okunamadı: $e için şifre bulunamadı." }
     }
 }
 if ($Yerel) {
     $blok = ((Get-Content (Join-Path $PSScriptRoot 'config\application.yml') -Raw -Encoding UTF8) -split '\n  admin:')[1]
     $adminEposta = [regex]::Match($blok, 'email:\s*"?([^"\s]+)').Groups[1].Value
+    $epostalar[0] = $adminEposta
     $sifre[$adminEposta] = [regex]::Match($blok, 'password:\s*"?([^"\s]+)').Groups[1].Value
 }
-foreach ($e in @($adminEposta) + $ustalar.Eposta) { if (-not $sifre[$e]) { $sifre[$e] = New-Sifre } }
-$satirlar = @("USTAM NEREDE - GİRİŞ BİLGİLERİ (kimseyle paylaşmayın)", "Giriş sayfası: $site/giris", '', 'YÖNETİCİ',
-    "$adminEposta | $($sifre[$adminEposta])", '', 'USTALAR')
-foreach ($u in $ustalar) { $satirlar += "$($u.Eposta) | $($sifre[$u.Eposta]) | $($u.Ad) $($u.Soyad), $($u.Baslik)" }
+foreach ($e in $epostalar) { if (-not $sifre[$e]) { $sifre[$e] = New-Sifre } }
+$ad = if ($Yerel) { 'BİLGİSAYARINDAKİ SİTE' } else { 'CANLI SİTE' }
+$diger = if ($Yerel) { 'canlı sitede (cloudfront)' } else { 'bilgisayarındaki sitede (localhost)' }
+$satirlar = @("USTAM NEREDE - $ad", "Bu şifreler yalnızca $site adresinde çalışır, $diger çalışmaz.",
+    'Bu dosyayı kimseyle paylaşma.', '', '===== ADMIN =====', "Giriş: $site/admin-giris.html", '',
+    'E-posta:', $adminEposta, 'Şifre:', $sifre[$adminEposta], '', '', '===== MÜŞTERİLER =====', "Giriş: $site/giris.html")
+foreach ($m in $musteriler) {
+    $satirlar += @('', "--- $($m.Ad) $($m.Soyad) ---", 'E-posta:', $m.Eposta, 'Şifre:', $sifre[$m.Eposta])
+}
+$satirlar += @('', '', '===== USTALAR =====', "Giriş: $site/giris.html")
+foreach ($u in $ustalar) {
+    $satirlar += @('', "--- $($u.Ad) $($u.Soyad), $($u.Baslik) ---", 'E-posta:', $u.Eposta, 'Şifre:', $sifre[$u.Eposta])
+}
+$satirlar += @('', '', '===== ONAY BEKLEYEN USTALAR =====', 'Admin Paneli > Yeni Usta Başvuruları bölümünden onaylanır.')
+foreach ($u in $adaylar) {
+    $satirlar += @('', "--- $($u.Ad) $($u.Soyad), $($u.Baslik) ---", 'E-posta:', $u.Eposta, 'Şifre:', $sifre[$u.Eposta])
+}
 $satirlar | Set-Content $dosya -Encoding UTF8
 
 $giris = @{ email = $adminEposta; password = $sifre[$adminEposta] }
@@ -111,5 +160,32 @@ foreach ($u in $ustalar) {
         Assert-Tamam (Invoke-Api PUT "/admin/providers/$($benim.Veri.profile.id)/approval" @{ value = $true } $jeton) "$kisi onayı"
     }
     Write-Host "Hazır: $kisi - $($u.Baslik)"
+}
+foreach ($m in $musteriler) {
+    $r = Invoke-Api POST '/auth/register' @{ firstName = $m.Ad; lastName = $m.Soyad; email = $m.Eposta
+        password = $sifre[$m.Eposta]; role = 'CUSTOMER' }
+    if ($r.Kod -eq 409) { $r = Invoke-Api POST '/auth/login' @{ email = $m.Eposta; password = $sifre[$m.Eposta] } }
+    Assert-Tamam $r "$($m.Ad) $($m.Soyad) hesabı"
+    Write-Host "Hazır: $($m.Ad) $($m.Soyad) - Müşteri"
+}
+[byte[]]$belge = New-OrnekBelge
+foreach ($u in $adaylar) {
+    $kisi = "$($u.Ad) $($u.Soyad)"
+    $r = Invoke-Api POST '/auth/register' @{ firstName = $u.Ad; lastName = $u.Soyad; email = $u.Eposta
+        password = $sifre[$u.Eposta]; role = 'PROVIDER'; city = $u.Il; district = $u.Ilce }
+    if ($r.Kod -eq 409) { $r = Invoke-Api POST '/auth/login' @{ email = $u.Eposta; password = $sifre[$u.Eposta] } }
+    Assert-Tamam $r "$kisi hesabı"
+    $basvuru = Invoke-Api GET '/providers/me/application' $null $r.Veri.token
+    Assert-Tamam $basvuru "$kisi başvurusu"
+    if ($basvuru.Veri.status -eq 'NOT_SUBMITTED') {
+        foreach ($tur in 'MASTERY_CERTIFICATE', 'BUSINESS_DOCUMENT') {
+            Invoke-WebRequest -Uri "$site/api/providers/me/documents/$tur" -Method PUT -Body $belge -ContentType 'application/pdf' `
+                -Headers @{ Authorization = "Bearer $($r.Veri.token)" } -UseBasicParsing -TimeoutSec 30 | Out-Null
+        }
+        $basvuru = Invoke-Api PUT '/providers/me/application' @{ businessName = $u.Isletme; businessAddress = "$($u.Ilce) / $($u.Il)"
+            taxNumber = $null; experienceYears = $u.Yil; categoryIds = @($u.Kategori) } $r.Veri.token
+        Assert-Tamam $basvuru "$kisi başvurusu"
+    }
+    Write-Host "Başvuru: $kisi - $($basvuru.Veri.status)"
 }
 Write-Host "Bitti. Giriş bilgileri: $dosya"

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Girişi - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <h1>Admin Girişi</h1>
+
+    <form class="kutu dar" id="adminFormu">
+        <label for="eposta">Admin e-postası</label>
+        <input id="eposta" name="email" type="email" autocomplete="username" required>
+        <label for="sifre">Şifre</label>
+        <input id="sifre" name="password" type="password" autocomplete="current-password" required>
+        <label class="onay"><input type="checkbox" onchange="sifreyiGoster(this)"> Şifreyi göster</label>
+        <button>Admin Paneline Gir</button>
+    </form>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+formGonderilince("adminFormu", async veri => {
+    const sonuc = await api("POST", "/auth/login", veri);
+    if (sonuc.user.role !== "ADMIN") throw new Error("Bu hesap admin hesabı değil. Giriş Yap sayfasını kullan.");
+    oturumAc(sonuc);
+});
+</script>
+</body>
+</html>
