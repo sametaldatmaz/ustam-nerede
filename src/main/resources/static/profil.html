@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profilim - Ustam Nerede?</title>
+    <link rel="icon" href="favicon.svg">
+    <link rel="stylesheet" href="stil.css">
+</head>
+<body>
+
+<div class="ust">
+    <a class="logo" href="index.html">Ustam Nerede?</a>
+    <div class="menu" id="menu"></div>
+</div>
+
+<div class="icerik">
+    <p><a href="usta-paneli.html">← Usta paneline dön</a></p>
+    <h1>Profilim</h1>
+
+    <form class="kutu dar" id="profilFormu">
+        <label for="baslik">Uzmanlık başlığı</label>
+        <input id="baslik" name="headline" maxlength="80" placeholder="Örn. Elektrik Ustası">
+        <label for="tanitim">Tanıtım yazısı</label>
+        <textarea id="tanitim" name="bio" rows="5" maxlength="2000"></textarea>
+        <label for="deneyim">Deneyim (yıl)</label>
+        <input id="deneyim" name="experienceYears" type="number" min="0" max="80">
+        <label for="il">İl</label>
+        <input id="il" name="city" maxlength="60" required>
+        <label for="ilce">İlçe</label>
+        <input id="ilce" name="district" maxlength="60">
+        <p><b>Verdiğim hizmetler</b></p>
+        <div id="hizmetler"></div>
+        <p><b>Durum</b></p>
+        <label class="onay"><input type="checkbox" id="musait"> Yeni randevu alıyorum</label>
+        <button disabled>Kaydet</button>
+    </form>
+</div>
+
+<script src="ortak.js"></script>
+<script>
+girisGerekli("PROVIDER");
+const form = document.getElementById("profilFormu");
+let fotograf = null;
+
+async function profiliGetir() {
+    const kategoriler = await api("GET", "/categories");
+    const profil = (await api("GET", "/providers/me")).profile;
+    const secili = profil.categories.map(k => k.id);
+
+    form.headline.value = profil.headline || "";
+    form.bio.value = profil.bio || "";
+    form.experienceYears.value = profil.experienceYears ?? "";
+    form.city.value = profil.city || "";
+    form.district.value = profil.district || "";
+    document.getElementById("musait").checked = profil.available;
+    fotograf = profil.photoUrl;
+
+    goster("hizmetler", kategoriler.map(k => `
+        <label class="onay">
+            <input type="checkbox" value="${k.id}" ${secili.includes(k.id) ? "checked" : ""}> ${temizle(k.name)}
+        </label>`).join(""));
+    form.querySelector("button").disabled = false;
+}
+
+formGonderilince("profilFormu", async veri => {
+    const secilenler = [...document.querySelectorAll("#hizmetler input:checked")].map(k => Number(k.value));
+    if (!secilenler.length) throw new Error("En az bir hizmet seç.");
+
+    await api("PUT", "/providers/me", {
+        headline: veri.headline.trim() || null,
+        photoUrl: fotograf,
+        bio: veri.bio.trim() || null,
+        experienceYears: veri.experienceYears === "" ? null : Number(veri.experienceYears),
+        city: veri.city.trim(),
+        district: veri.district.trim() || null,
+        available: document.getElementById("musait").checked,
+        categoryIds: secilenler
+    });
+    mesaj("Profilin kaydedildi.");
+});
+
+calistir(profiliGetir);
+</script>
+</body>
+</html>
