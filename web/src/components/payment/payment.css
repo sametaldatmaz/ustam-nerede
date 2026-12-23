@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -33,7 +33,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--teal-600);
+  color: var(--blue-600);
 }
 
 .payment-summary__notice {
@@ -84,7 +84,7 @@
 
 .price-table__strong td,
 .price-table__strong th {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   border-bottom: 0;
 }
@@ -136,7 +136,7 @@
   padding: 6px 2px;
   border: 0;
   background: none;
-  color: var(--teal-600);
+  color: var(--blue-600);
   font-weight: 700;
   cursor: pointer;
 }
@@ -161,7 +161,7 @@
 }
 
 .price-editor__remaining {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -216,7 +216,7 @@
 
 .checkout__amount {
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -290,7 +290,7 @@
   margin-top: 3px;
   width: 18px;
   height: 18px;
-  accent-color: var(--teal-600);
+  accent-color: var(--blue-600);
 }
 
 .terms-check--error {

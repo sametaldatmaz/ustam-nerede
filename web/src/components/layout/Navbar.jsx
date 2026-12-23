@@ -27,19 +27,11 @@ export default function Navbar() {
   const navigate = useNavigate()
   const toast = useToast()
   const { isAuthenticated, user, logout } = useAuth()
-  const [scrolled, setScrolled] = useState(false)
   const [openPath, setOpenPath] = useState(null)
 
   const menuOpen = openPath === location.pathname + location.hash
   const closeMenu = () => setOpenPath(null)
   const toggleMenu = () => setOpenPath(menuOpen ? null : location.pathname + location.hash)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   useEffect(() => {
     if (!menuOpen) return undefined
@@ -51,8 +43,6 @@ export default function Navbar() {
       document.body.style.overflow = ''
     }
   }, [menuOpen])
-
-  const transparent = location.pathname === PATHS.home && !scrolled && !menuOpen
 
   const panel = isAuthenticated ? PANEL_LINKS[user.role] : null
   const PanelIcon = panel?.icon
@@ -71,9 +61,9 @@ export default function Navbar() {
   }
 
   return (
-    <header className={`navbar ${transparent ? 'navbar--transparent' : 'navbar--solid'}`}>
+    <header className="navbar">
       <div className="container navbar__inner">
-        <Logo inverted={transparent} />
+        <Logo />
 
         <nav className={`navbar__nav ${menuOpen ? 'is-open' : ''}`} aria-label="Ana menü">
           <ul className="navbar__links">
@@ -96,13 +86,13 @@ export default function Navbar() {
                 <Button to={homePathFor(user)} size="sm" onClick={closeMenu}>
                   <PanelIcon size={16} aria-hidden="true" /> {panel.label}
                 </Button>
-                <Button variant={transparent ? 'light' : 'ghost'} size="sm" onClick={handleLogout} title={`${user.firstName} ${user.lastName}`}>
+                <Button variant="ghost" size="sm" onClick={handleLogout} title={`${user.firstName} ${user.lastName}`}>
                   <LogOut size={16} aria-hidden="true" /> Çıkış
                 </Button>
               </>
             ) : (
               <>
-                <Button to={PATHS.login} variant={transparent ? 'light' : 'ghost'} size="sm" onClick={closeMenu}>
+                <Button to={PATHS.login} variant="ghost" size="sm" onClick={closeMenu}>
                   Giriş Yap
                 </Button>
                 <Button to={PATHS.register} size="sm" onClick={closeMenu}>

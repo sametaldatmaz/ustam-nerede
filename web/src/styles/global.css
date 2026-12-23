@@ -16,7 +16,7 @@ body {
   font-size: var(--fs-md);
   line-height: 1.6;
   color: var(--text);
-  background: var(--surface);
+  background: var(--surface-soft);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -28,7 +28,6 @@ h4 {
   margin: 0;
   color: var(--ink);
   line-height: 1.2;
-  letter-spacing: -0.02em;
 }
 
 p {
@@ -65,7 +64,7 @@ ul {
 }
 
 :focus-visible {
-  outline: 3px solid var(--teal-400);
+  outline: 3px solid var(--blue-400);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -87,10 +86,6 @@ ul {
   padding-block: var(--section-space);
 }
 
-.section--soft {
-  background: var(--surface-soft);
-}
-
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -102,26 +97,19 @@ ul {
 
 .page {
   flex: 1;
-  padding-top: var(--header-height);
 }
 
 .page-hero {
-  background:
-    radial-gradient(circle at 85% -20%, rgb(20 184 166 / 28%), transparent 45%),
-    linear-gradient(135deg, var(--navy-900), var(--navy-800));
-  color: #fff;
-  padding-block: clamp(40px, 6vw, 72px);
+  padding-top: 28px;
 }
 
 .page-hero h1 {
-  color: #fff;
   font-size: var(--fs-2xl);
 }
 
 .page-hero p {
   margin-top: 10px;
-  color: rgb(255 255 255 / 78%);
-  max-width: 620px;
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

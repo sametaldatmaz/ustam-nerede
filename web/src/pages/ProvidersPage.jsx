@@ -55,7 +55,6 @@ export default function ProvidersPage() {
           <div className="providers-search">
             <ServiceSearchForm
               key={filterKey}
-              variant="inline"
               categories={categories.data ?? []}
               initial={{ categoryId, city }}
               onSearch={(filters) => navigate(providerListPath(filters))}

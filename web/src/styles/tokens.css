@@ -1,54 +1,54 @@
 :root {
-  --navy-950: #061630;
-  --navy-900: #0a1f3d;
-  --navy-800: #0f2c52;
-  --navy-700: #17406f;
-  --navy-100: #e3ebf6;
+  --navy-950: #1a2633;
+  --navy-900: #243447;
+  --navy-800: #243447;
+  --navy-700: #2563eb;
+  --navy-100: #dbeafe;
 
-  --teal-600: #0b9488;
-  --teal-500: #14b8a6;
-  --teal-400: #2dd4bf;
-  --teal-100: #ccf6ef;
-  --teal-50: #ebfbf8;
+  --blue-600: #2563eb;
+  --blue-500: #2563eb;
+  --blue-400: #60a5fa;
+  --blue-100: #dbeafe;
+  --blue-50: #eff6ff;
 
-  --ink: #0f172a;
-  --text: #1e293b;
-  --muted: #5b6b82;
-  --subtle: #94a3b8;
-  --line: #e4eaf2;
+  --ink: #243447;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --subtle: #6b7280;
+  --line: #dddddd;
   --surface: #ffffff;
-  --surface-soft: #f5f8fc;
+  --surface-soft: #f4f6f9;
 
-  --star: #f5a524;
-  --danger: #dc3545;
-  --danger-soft: #fdecee;
-  --warning: #b7791f;
-  --warning-soft: #fff6e0;
-  --success: #0f9d58;
+  --star: #f59e0b;
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
+  --warning: #92400e;
+  --warning-soft: #fef3c7;
+  --success: #15803d;
 
-  --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --fs-xs: 0.78rem;
-  --fs-sm: 0.875rem;
+  --font-sans: Arial, sans-serif;
+  --fs-xs: 0.8rem;
+  --fs-sm: 0.9rem;
   --fs-md: 1rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.375rem;
-  --fs-2xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem);
-  --fs-3xl: clamp(2.1rem, 1.4rem + 3vw, 3.6rem);
+  --fs-lg: 1.1rem;
+  --fs-xl: 1.2rem;
+  --fs-2xl: 1.6rem;
+  --fs-3xl: 1.8rem;
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-pill: 999px;
-  --container: 1200px;
-  --gutter: clamp(16px, 4vw, 32px);
-  --section-space: clamp(64px, 8vw, 112px);
-  --header-height: 72px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 6px;
+  --container: 1100px;
+  --gutter: 16px;
+  --section-space: 28px;
+  --header-height: 60px;
 
-  --shadow-sm: 0 1px 2px rgb(15 44 82 / 6%), 0 2px 6px rgb(15 44 82 / 6%);
-  --shadow-md: 0 6px 18px rgb(15 44 82 / 9%), 0 2px 6px rgb(15 44 82 / 5%);
-  --shadow-lg: 0 20px 45px rgb(10 31 61 / 16%);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --t-fast: 160ms;
-  --t-base: 260ms;
+  --ease: ease;
+  --t-fast: 100ms;
+  --t-base: 100ms;
 }

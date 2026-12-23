@@ -1,4 +1,3 @@
-import { LayoutGrid, Map as MapIcon, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CITIES } from '../../data/turkeyCities'
@@ -6,7 +5,7 @@ import { providerListPath } from '../../utils/paths'
 import Button from '../ui/Button'
 import './search.css'
 
-export default function ServiceSearchForm({ categories = [], initial = {}, variant = 'hero', onSearch }) {
+export default function ServiceSearchForm({ categories = [], initial = {}, onSearch }) {
   const navigate = useNavigate()
   const [categoryId, setCategoryId] = useState(initial.categoryId ?? '')
   const [city, setCity] = useState(initial.city ?? '')
@@ -19,11 +18,9 @@ export default function ServiceSearchForm({ categories = [], initial = {}, varia
   }
 
   return (
-    <form className={`search-form search-form--${variant}`} onSubmit={handleSubmit} role="search">
+    <form className="search-form" onSubmit={handleSubmit} role="search">
       <label className="search-form__field">
-        <span className="search-form__label">
-          <LayoutGrid size={15} aria-hidden="true" /> Hizmet
-        </span>
+        <span className="search-form__label">Hizmet</span>
         <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
           <option value="">Tüm hizmetler</option>
           {categories.map((category) => (
@@ -35,9 +32,7 @@ export default function ServiceSearchForm({ categories = [], initial = {}, varia
       </label>
 
       <label className="search-form__field">
-        <span className="search-form__label">
-          <MapIcon size={15} aria-hidden="true" /> İl
-        </span>
+        <span className="search-form__label">İl</span>
         <select value={city} onChange={(event) => setCity(event.target.value)}>
           <option value="">Tüm iller</option>
           {CITIES.map((name) => (
@@ -48,8 +43,8 @@ export default function ServiceSearchForm({ categories = [], initial = {}, varia
         </select>
       </label>
 
-      <Button type="submit" size="lg" className="search-form__submit">
-        <Search size={18} aria-hidden="true" /> Usta Ara
+      <Button type="submit">
+        Usta Ara
       </Button>
     </form>
   )

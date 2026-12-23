@@ -1,23 +1,23 @@
 import CategoriesSection from '../components/home/CategoriesSection'
-import CtaSection from '../components/home/CtaSection'
 import FeaturedProvidersSection from '../components/home/FeaturedProvidersSection'
-import HeroSection from '../components/home/HeroSection'
 import HowItWorksSection from '../components/home/HowItWorksSection'
-import WhyUsSection from '../components/home/WhyUsSection'
+import ServiceSearchForm from '../components/search/ServiceSearchForm'
 import { useAsync } from '../hooks/useAsync'
 import { fetchCategories } from '../services/categoryService'
+import '../components/home/home.css'
 
 export default function HomePage() {
   const categoriesState = useAsync(() => fetchCategories(), [])
 
   return (
-    <main className="home">
-      <HeroSection categories={categoriesState.data ?? []} />
-      <CategoriesSection state={categoriesState} />
-      <FeaturedProvidersSection />
-      <HowItWorksSection />
-      <WhyUsSection />
-      <CtaSection />
+    <main className="page">
+      <div className="container section">
+        <h1 className="home__title">Ustam Nerede?</h1>
+        <ServiceSearchForm categories={categoriesState.data ?? []} />
+        <CategoriesSection state={categoriesState} />
+        <FeaturedProvidersSection />
+        <HowItWorksSection />
+      </div>
     </main>
   )
 }

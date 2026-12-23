@@ -31,8 +31,7 @@
 }
 
 .stat-card:not(:disabled):hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
+  border-color: var(--blue-600);
 }
 
 .stat-card:disabled {
@@ -46,14 +45,14 @@
   height: 40px;
   margin-bottom: 6px;
   border-radius: 12px;
-  background: var(--teal-50);
-  color: var(--teal-600);
+  background: var(--blue-50);
+  color: var(--blue-600);
 }
 
 .stat-card__value {
   color: var(--ink);
   font-size: 1.9rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -137,21 +136,20 @@
 
 .data-table th {
   padding: 12px 14px;
-  background: var(--surface-soft);
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  background: var(--blue-600);
+  color: #fff;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .data-table td {
   padding: 12px 14px;
-  border-top: 1px solid var(--line);
-  color: var(--ink);
+  border: 1px solid var(--line);
   vertical-align: middle;
+}
+
+.data-table tr:nth-child(even) td {
+  background: var(--surface-soft);
 }
 
 .table-sub {
@@ -161,14 +159,15 @@
 }
 
 .table-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   white-space: nowrap;
 }
 
+.table-actions > * + * {
+  margin-left: 8px;
+}
+
 .table-link {
-  color: var(--teal-600);
+  color: var(--blue-600);
   font-weight: 700;
 }
 
@@ -252,7 +251,7 @@
 
 .toggle-field input {
   margin-top: 4px;
-  accent-color: var(--teal-600);
+  accent-color: var(--blue-600);
 }
 
 .toggle-field strong {
@@ -287,7 +286,7 @@
 }
 
 .chip--check:focus-within {
-  outline: 3px solid var(--teal-400);
+  outline: 3px solid var(--blue-400);
   outline-offset: 2px;
 }
 

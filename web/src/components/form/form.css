@@ -53,8 +53,8 @@
 
 .field__control:focus {
   outline: none;
-  border-color: var(--teal-500);
-  box-shadow: 0 0 0 4px rgb(20 184 166 / 15%);
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 4px rgb(37 99 235 / 15%);
 }
 
 textarea.field__control {
