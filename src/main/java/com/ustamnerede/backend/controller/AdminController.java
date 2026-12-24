@@ -1,23 +1,23 @@
 package com.ustamnerede.backend.controller;
 
-import com.ustamnerede.backend.dto.request.AdminFlagRequest;
-import com.ustamnerede.backend.dto.request.AdminPaymentResolveRequest;
-import com.ustamnerede.backend.dto.request.ApplicationRejectRequest;
-import com.ustamnerede.backend.dto.response.AdminApplicationResponse;
-import com.ustamnerede.backend.dto.response.AdminProviderResponse;
-import com.ustamnerede.backend.dto.response.AdminStatsResponse;
-import com.ustamnerede.backend.dto.response.BookingResponse;
-import com.ustamnerede.backend.dto.response.CategoryResponse;
-import com.ustamnerede.backend.dto.response.PageResponse;
-import com.ustamnerede.backend.dto.response.UserResponse;
-import com.ustamnerede.backend.entity.ProviderDocument;
-import com.ustamnerede.backend.entity.enums.BookingStatus;
-import com.ustamnerede.backend.entity.enums.DocumentType;
-import com.ustamnerede.backend.entity.enums.Role;
+import com.ustamnerede.backend.dto.request.AdminOnayIstegi;
+import com.ustamnerede.backend.dto.request.AdminOdemeCozumIstegi;
+import com.ustamnerede.backend.dto.request.BasvuruRetIstegi;
+import com.ustamnerede.backend.dto.response.AdminBasvuruCevabi;
+import com.ustamnerede.backend.dto.response.AdminUstaCevabi;
+import com.ustamnerede.backend.dto.response.AdminOzetCevabi;
+import com.ustamnerede.backend.dto.response.RandevuCevabi;
+import com.ustamnerede.backend.dto.response.KategoriCevabi;
+import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.KullaniciCevabi;
+import com.ustamnerede.backend.entity.UstaBelgesi;
+import com.ustamnerede.backend.entity.enums.RandevuDurumu;
+import com.ustamnerede.backend.entity.enums.BelgeTuru;
+import com.ustamnerede.backend.entity.enums.Rol;
 import com.ustamnerede.backend.service.AdminService;
-import com.ustamnerede.backend.service.CategoryService;
-import com.ustamnerede.backend.service.PaymentService;
-import com.ustamnerede.backend.service.ProviderApplicationService;
+import com.ustamnerede.backend.service.KategoriService;
+import com.ustamnerede.backend.service.OdemeService;
+import com.ustamnerede.backend.service.UstaBasvuruService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -41,84 +41,84 @@ import java.util.List;
 public class AdminController {
 
     private final AdminService adminService;
-    private final ProviderApplicationService applicationService;
-    private final CategoryService categoryService;
-    private final PaymentService paymentService;
+    private final UstaBasvuruService basvuruService;
+    private final KategoriService kategoriService;
+    private final OdemeService odemeService;
 
     @GetMapping("/stats")
-    public AdminStatsResponse stats() {
-        return adminService.stats();
+    public AdminOzetCevabi ozet() {
+        return adminService.ozet();
     }
 
     @GetMapping("/users")
-    public PageResponse<UserResponse> users(@RequestParam(required = false) Role role,
+    public SayfaCevabi<KullaniciCevabi> kullanicilar(@RequestParam(required = false) Rol role,
                                             @RequestParam(defaultValue = "0") int page,
                                             @RequestParam(defaultValue = "20") int size) {
-        return adminService.users(role, page, size);
+        return adminService.kullanicilar(role, page, size);
     }
 
     @PutMapping("/users/{id}/enabled")
-    public UserResponse setUserEnabled(@PathVariable Long id, @Valid @RequestBody AdminFlagRequest request) {
-        return adminService.setUserEnabled(id, request.value());
+    public KullaniciCevabi kullaniciAktiflikDegistir(@PathVariable Long id, @Valid @RequestBody AdminOnayIstegi istek) {
+        return adminService.kullaniciAktiflikDegistir(id, istek.value());
     }
 
     @GetMapping("/providers")
-    public PageResponse<AdminProviderResponse> providers(@RequestParam(required = false) Boolean approved,
+    public SayfaCevabi<AdminUstaCevabi> ustalar(@RequestParam(required = false) Boolean approved,
                                                          @RequestParam(defaultValue = "0") int page,
                                                          @RequestParam(defaultValue = "20") int size) {
-        return adminService.providers(approved, page, size);
+        return adminService.ustalar(approved, page, size);
     }
 
     @PutMapping("/providers/{id}/approval")
-    public AdminProviderResponse setProviderApproved(@PathVariable Long id, @Valid @RequestBody AdminFlagRequest request) {
-        return adminService.setProviderApproved(id, request.value());
+    public AdminUstaCevabi ustaOnayla(@PathVariable Long id, @Valid @RequestBody AdminOnayIstegi istek) {
+        return adminService.ustaOnayla(id, istek.value());
     }
 
     @GetMapping("/applications")
-    public PageResponse<AdminApplicationResponse> applications(@RequestParam(defaultValue = "0") int page,
+    public SayfaCevabi<AdminBasvuruCevabi> basvurular(@RequestParam(defaultValue = "0") int page,
                                                                @RequestParam(defaultValue = "20") int size) {
-        return applicationService.pending(page, size);
+        return basvuruService.bekleyenBasvurular(page, size);
     }
 
     @GetMapping("/providers/{id}/application")
-    public AdminApplicationResponse application(@PathVariable Long id) {
-        return applicationService.get(id);
+    public AdminBasvuruCevabi basvuruGetir(@PathVariable Long id) {
+        return basvuruService.basvuruGetir(id);
     }
 
     @PutMapping("/providers/{id}/rejection")
-    public AdminApplicationResponse rejectApplication(@PathVariable Long id,
-                                                      @Valid @RequestBody ApplicationRejectRequest request) {
-        return applicationService.reject(id, request.reason());
+    public AdminBasvuruCevabi basvuruReddet(@PathVariable Long id,
+                                                      @Valid @RequestBody BasvuruRetIstegi istek) {
+        return basvuruService.basvuruReddet(id, istek.reason());
     }
 
     @GetMapping("/providers/{id}/documents/{type}")
-    public ResponseEntity<byte[]> document(@PathVariable Long id, @PathVariable DocumentType type) {
-        ProviderDocument document = applicationService.document(id, type);
+    public ResponseEntity<byte[]> belgeGetir(@PathVariable Long id, @PathVariable BelgeTuru type) {
+        UstaBelgesi belge = basvuruService.belgeGetir(id, type);
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(document.getContentType()))
-                .body(document.getData());
+                .contentType(MediaType.parseMediaType(belge.getContentType()))
+                .body(belge.getData());
     }
 
     @GetMapping("/bookings")
-    public PageResponse<BookingResponse> bookings(@RequestParam(required = false) BookingStatus status,
+    public SayfaCevabi<RandevuCevabi> randevular(@RequestParam(required = false) RandevuDurumu status,
                                                   @RequestParam(defaultValue = "0") int page,
                                                   @RequestParam(defaultValue = "20") int size) {
-        return adminService.bookings(status, page, size);
+        return adminService.randevular(status, page, size);
     }
 
     @GetMapping("/payments/issues")
-    public PageResponse<BookingResponse> paymentIssues(@RequestParam(defaultValue = "0") int page,
+    public SayfaCevabi<RandevuCevabi> odemeSorunlari(@RequestParam(defaultValue = "0") int page,
                                                        @RequestParam(defaultValue = "20") int size) {
-        return paymentService.listIssues(page, size);
+        return odemeService.odemeSorunlari(page, size);
     }
 
     @PostMapping("/payments/bookings/{id}/resolve")
-    public BookingResponse resolvePayment(@PathVariable Long id, @Valid @RequestBody AdminPaymentResolveRequest request) {
-        return paymentService.resolveDispute(id, request.items());
+    public RandevuCevabi odemeSorunuCoz(@PathVariable Long id, @Valid @RequestBody AdminOdemeCozumIstegi istek) {
+        return odemeService.itirazCoz(id, istek.items());
     }
 
     @GetMapping("/categories")
-    public List<CategoryResponse> categories() {
-        return categoryService.listAll();
+    public List<KategoriCevabi> kategoriler() {
+        return kategoriService.tumKategoriler();
     }
 }

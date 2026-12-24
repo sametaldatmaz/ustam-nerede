@@ -1,12 +1,12 @@
 package com.ustamnerede.backend.api;
 
 import com.jayway.jsonpath.JsonPath;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.Role;
-import com.ustamnerede.backend.payment.PaymentGateway;
-import com.ustamnerede.backend.repository.ProviderProfileRepository;
-import com.ustamnerede.backend.repository.UserRepository;
-import com.ustamnerede.backend.service.PaymentService;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.Rol;
+import com.ustamnerede.backend.payment.OdemeSaglayici;
+import com.ustamnerede.backend.repository.UstaRepository;
+import com.ustamnerede.backend.repository.KullaniciRepository;
+import com.ustamnerede.backend.service.OdemeService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,22 +56,22 @@ class PaymentFlowTest {
     @Autowired
     private MockMvc mvc;
     @Autowired
-    private UserRepository userRepository;
+    private KullaniciRepository kullaniciRepository;
     @Autowired
-    private ProviderProfileRepository providerRepository;
+    private UstaRepository ustaRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
     private EntityManager entityManager;
     @Autowired
-    private PaymentService paymentService;
+    private OdemeService odemeService;
     @Autowired
-    private FakeGateway gateway;
+    private FakeGateway odemeSaglayici;
 
     private String adminToken;
     private long electricId;
-    private Provider provider;
-    private String customer;
+    private Provider usta;
+    private String musteri;
 
     @TestConfiguration
     static class FakeGatewayConfig {
@@ -84,18 +84,18 @@ class PaymentFlowTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        gateway.reset();
-        User admin = new User();
+        odemeSaglayici.reset();
+        Kullanici admin = new Kullanici();
         admin.setFirstName("Test");
         admin.setLastName("Yönetici");
         admin.setEmail(uniqueEmail("admin"));
         admin.setPasswordHash(passwordEncoder.encode(PASSWORD));
-        admin.setRole(Role.ADMIN);
-        userRepository.saveAndFlush(admin);
+        admin.setRole(Rol.ADMIN);
+        kullaniciRepository.saveAndFlush(admin);
         adminToken = login(admin.getEmail());
         electricId = categoryIdByName("Elektrikçi");
-        provider = createApprovedProvider();
-        customer = register(uniqueEmail("musteri"), "CUSTOMER", null);
+        usta = createApprovedProvider();
+        musteri = register(uniqueEmail("musteri"), "CUSTOMER", null);
     }
 
     @Test
@@ -109,16 +109,16 @@ class PaymentFlowTest {
 
     @Test
     void bookingRequiresTermsAndWaitsForDepositBeforeConfirmation() throws Exception {
-        perform(post("/api/bookings"), customer, bookingJson(futureSlot(3), false))
+        perform(post("/api/bookings"), musteri, bookingJson(futureSlot(3), false))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.paymentTermsAccepted").exists());
 
         long id = createBooking(futureSlot(3));
-        perform(get("/api/bookings/" + id), customer, null)
+        perform(get("/api/bookings/" + id), musteri, null)
                 .andExpect(jsonPath("$.payment.status").value("DEPOSIT_PENDING"))
                 .andExpect(jsonPath("$.payment.depositAmount").value(100.0));
 
-        perform(put("/api/bookings/" + id + "/status"), provider.token, "{\"status\":\"CONFIRMED\"}")
+        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"CONFIRMED\"}")
                 .andExpect(status().isConflict());
     }
 
@@ -126,41 +126,41 @@ class PaymentFlowTest {
     void depositViaCheckoutFormSavesCardAndRedirectsToResultPage() throws Exception {
         long id = createBooking(futureSlot(3));
 
-        String body = perform(post("/api/payments/bookings/" + id + "/deposit"), customer, null)
+        String body = perform(post("/api/payments/bookings/" + id + "/deposit"), musteri, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("DEPOSIT"))
                 .andExpect(jsonPath("$.amount").value(100.0))
                 .andExpect(jsonPath("$.checkoutFormContent").isNotEmpty())
                 .andReturn().getResponse().getContentAsString();
-        assertThat(gateway.lastCallbackUrl).startsWith("https://site.test/api/payments/callback/");
+        assertThat(odemeSaglayici.lastCallbackUrl).startsWith("https://site.test/api/payments/callback/");
         assertThat(JsonPath.<String>read(body, "$.paymentPageUrl")).isNotBlank();
 
-        mvc.perform(post(gateway.lastCallbackPath()).param("token", "sahte"))
+        mvc.perform(post(odemeSaglayici.lastCallbackPath()).param("token", "sahte"))
                 .andExpect(status().isBadRequest());
 
-        mvc.perform(post(gateway.lastCallbackPath()).param("token", gateway.lastToken))
+        mvc.perform(post(odemeSaglayici.lastCallbackPath()).param("token", odemeSaglayici.lastToken))
                 .andExpect(status().isSeeOther())
                 .andExpect(header().string("Location", "/odeme-sonuc?durum=basarili&randevu=" + id + "&tur=kapora"));
 
-        perform(get("/api/bookings/" + id), customer, null)
+        perform(get("/api/bookings/" + id), musteri, null)
                 .andExpect(jsonPath("$.payment.status").value("DEPOSIT_PAID"))
                 .andExpect(jsonPath("$.payment.cardSaved").value(true));
 
-        mvc.perform(post(gateway.lastCallbackPath()).param("token", gateway.lastToken))
+        mvc.perform(post(odemeSaglayici.lastCallbackPath()).param("token", odemeSaglayici.lastToken))
                 .andExpect(status().isSeeOther());
-        assertThat(gateway.retrieveCalls).isEqualTo(1);
+        assertThat(odemeSaglayici.retrieveCalls).isEqualTo(1);
     }
 
     @Test
     void failedCheckoutKeepsDepositPendingAndShowsReason() throws Exception {
         long id = createBooking(futureSlot(3));
-        perform(post("/api/payments/bookings/" + id + "/deposit"), customer, null).andExpect(status().isOk());
-        gateway.checkoutSucceeds = false;
+        perform(post("/api/payments/bookings/" + id + "/deposit"), musteri, null).andExpect(status().isOk());
+        odemeSaglayici.checkoutSucceeds = false;
 
-        mvc.perform(post(gateway.lastCallbackPath()).param("token", gateway.lastToken))
+        mvc.perform(post(odemeSaglayici.lastCallbackPath()).param("token", odemeSaglayici.lastToken))
                 .andExpect(status().isSeeOther())
                 .andExpect(header().string("Location", startsWith("/odeme-sonuc?durum=basarisiz&randevu=" + id)));
-        perform(get("/api/bookings/" + id), customer, null)
+        perform(get("/api/bookings/" + id), musteri, null)
                 .andExpect(jsonPath("$.payment.status").value("DEPOSIT_PENDING"));
     }
 
@@ -169,7 +169,7 @@ class PaymentFlowTest {
         long id = paidAndCompleted("""
                 [{"description":"İşçilik","amount":600},{"description":"Priz","amount":250}]""");
 
-        perform(get("/api/bookings/" + id), customer, null)
+        perform(get("/api/bookings/" + id), musteri, null)
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.payment.status").value("AWAITING_APPROVAL"))
                 .andExpect(jsonPath("$.payment.totalAmount").value(850.0))
@@ -177,16 +177,16 @@ class PaymentFlowTest {
                 .andExpect(jsonPath("$.payment.items.length()").value(2))
                 .andExpect(jsonPath("$.payment.chargeDueAt").isNotEmpty());
 
-        perform(post("/api/payments/bookings/" + id + "/approve"), customer, null)
+        perform(post("/api/payments/bookings/" + id + "/approve"), musteri, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
-        assertThat(gateway.charged).containsExactly(new BigDecimal("750.00"));
+        assertThat(odemeSaglayici.charged).containsExactly(new BigDecimal("750.00"));
     }
 
     @Test
     void earlyCompletionIsAllowedButAutoChargeWaitsForAppointmentTime() throws Exception {
         long id = paidAndConfirmed();
-        perform(put("/api/bookings/" + id + "/status"), provider.token,
+        perform(put("/api/bookings/" + id + "/status"), usta.token,
                 "{\"status\":\"COMPLETED\",\"items\":[{\"description\":\"İşçilik\",\"amount\":300}]}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
@@ -194,20 +194,20 @@ class PaymentFlowTest {
                 .andExpect(jsonPath("$.payment.chargeDueAt").value(startsWith(
                         futureSlot(3).plusHours(24).truncatedTo(ChronoUnit.MINUTES).toString())));
 
-        perform(post("/api/payments/bookings/" + id + "/approve"), customer, null)
+        perform(post("/api/payments/bookings/" + id + "/approve"), musteri, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
-        assertThat(gateway.charged).containsExactly(new BigDecimal("200.00"));
+        assertThat(odemeSaglayici.charged).containsExactly(new BigDecimal("200.00"));
     }
 
     @Test
     void completingWithoutPriceOrBelowDepositIsRejected() throws Exception {
         long id = paidAndConfirmed();
         moveBookingToPast(id);
-        perform(put("/api/bookings/" + id + "/status"), provider.token, "{\"status\":\"COMPLETED\"}")
+        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"COMPLETED\"}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.items").exists());
-        perform(put("/api/bookings/" + id + "/status"), provider.token,
+        perform(put("/api/bookings/" + id + "/status"), usta.token,
                 "{\"status\":\"COMPLETED\",\"items\":[{\"description\":\"İşçilik\",\"amount\":50}]}")
                 .andExpect(status().isBadRequest());
     }
@@ -216,7 +216,7 @@ class PaymentFlowTest {
     void disputeStopsAutoChargeAndAdminResolvesWithAdjustedPrice() throws Exception {
         long id = paidAndCompleted("[{\"description\":\"İşçilik\",\"amount\":1500}]");
 
-        perform(post("/api/payments/bookings/" + id + "/dispute"), customer, "{\"reason\":\"Fiyat konuşulandan yüksek\"}")
+        perform(post("/api/payments/bookings/" + id + "/dispute"), musteri, "{\"reason\":\"Fiyat konuşulandan yüksek\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("DISPUTED"))
                 .andExpect(jsonPath("$.payment.chargeDueAt").doesNotExist());
@@ -229,40 +229,40 @@ class PaymentFlowTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("PAID"))
                 .andExpect(jsonPath("$.payment.totalAmount").value(900.0));
-        assertThat(gateway.charged).containsExactly(new BigDecimal("800.00"));
+        assertThat(odemeSaglayici.charged).containsExactly(new BigDecimal("800.00"));
     }
 
     @Test
     void autoChargeAfterDeadlineAndFailedChargeBlocksNewBookingsUntilPaid() throws Exception {
         long id = paidAndCompleted("[{\"description\":\"İşçilik\",\"amount\":400}]");
 
-        paymentService.autoChargeIfDue(id);
-        assertThat(gateway.charged).isEmpty();
+        odemeService.suresiDolduysaTahsilEt(id);
+        assertThat(odemeSaglayici.charged).isEmpty();
 
-        gateway.chargeSucceeds = false;
+        odemeSaglayici.chargeSucceeds = false;
         entityManager.flush();
-        entityManager.createQuery("update Booking b set b.chargeDueAt = :at where b.id = :id")
+        entityManager.createQuery("update Randevu b set b.chargeDueAt = :at where b.id = :id")
                 .setParameter("at", LocalDateTime.now().minusMinutes(1)).setParameter("id", id).executeUpdate();
         entityManager.clear();
-        paymentService.autoChargeIfDue(id);
+        odemeService.suresiDolduysaTahsilEt(id);
         entityManager.flush();
         entityManager.clear();
 
-        perform(get("/api/bookings/" + id), customer, null)
+        perform(get("/api/bookings/" + id), musteri, null)
                 .andExpect(jsonPath("$.payment.status").value("CHARGE_FAILED"))
                 .andExpect(jsonPath("$.payment.note").value(startsWith("Kayıtlı karttan çekilemedi")));
 
-        perform(post("/api/bookings"), customer, bookingJson(futureSlot(9), true))
+        perform(post("/api/bookings"), musteri, bookingJson(futureSlot(9), true))
                 .andExpect(status().isConflict());
 
-        perform(post("/api/payments/bookings/" + id + "/remaining"), customer, null)
+        perform(post("/api/payments/bookings/" + id + "/remaining"), musteri, null)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value(300.0));
-        mvc.perform(post(gateway.lastCallbackPath()).param("token", gateway.lastToken))
+        mvc.perform(post(odemeSaglayici.lastCallbackPath()).param("token", odemeSaglayici.lastToken))
                 .andExpect(header().string("Location", "/odeme-sonuc?durum=basarili&randevu=" + id + "&tur=kalan"));
-        perform(get("/api/bookings/" + id), customer, null)
+        perform(get("/api/bookings/" + id), musteri, null)
                 .andExpect(jsonPath("$.payment.status").value("PAID"));
-        perform(post("/api/bookings"), customer, bookingJson(futureSlot(9), true))
+        perform(post("/api/bookings"), musteri, bookingJson(futureSlot(9), true))
                 .andExpect(status().isCreated());
     }
 
@@ -270,10 +270,10 @@ class PaymentFlowTest {
     void rejectingPaidBookingRefundsDeposit() throws Exception {
         long id = createBooking(futureSlot(3));
         payDeposit(id);
-        perform(put("/api/bookings/" + id + "/status"), provider.token, "{\"status\":\"REJECTED\",\"reason\":\"Müsait değilim\"}")
+        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"REJECTED\",\"reason\":\"Müsait değilim\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("REFUNDED"));
-        assertThat(gateway.refunded).hasSize(1);
+        assertThat(odemeSaglayici.refunded).hasSize(1);
     }
 
     @Test
@@ -281,13 +281,13 @@ class PaymentFlowTest {
         long id = createBooking(futureSlot(3));
         String other = register(uniqueEmail("baska"), "CUSTOMER", null);
         perform(post("/api/payments/bookings/" + id + "/deposit"), other, null).andExpect(status().isForbidden());
-        perform(post("/api/payments/bookings/" + id + "/deposit"), provider.token, null).andExpect(status().isForbidden());
+        perform(post("/api/payments/bookings/" + id + "/deposit"), usta.token, null).andExpect(status().isForbidden());
     }
 
     private long paidAndConfirmed() throws Exception {
         long id = createBooking(futureSlot(3));
         payDeposit(id);
-        perform(put("/api/bookings/" + id + "/status"), provider.token, "{\"status\":\"CONFIRMED\"}")
+        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"CONFIRMED\"}")
                 .andExpect(status().isOk());
         return id;
     }
@@ -295,20 +295,20 @@ class PaymentFlowTest {
     private long paidAndCompleted(String itemsJson) throws Exception {
         long id = paidAndConfirmed();
         moveBookingToPast(id);
-        perform(put("/api/bookings/" + id + "/status"), provider.token,
+        perform(put("/api/bookings/" + id + "/status"), usta.token,
                 "{\"status\":\"COMPLETED\",\"items\":" + itemsJson + "}")
                 .andExpect(status().isOk());
         return id;
     }
 
     private void payDeposit(long id) throws Exception {
-        perform(post("/api/payments/bookings/" + id + "/deposit"), customer, null).andExpect(status().isOk());
-        mvc.perform(post(gateway.lastCallbackPath()).param("token", gateway.lastToken))
+        perform(post("/api/payments/bookings/" + id + "/deposit"), musteri, null).andExpect(status().isOk());
+        mvc.perform(post(odemeSaglayici.lastCallbackPath()).param("token", odemeSaglayici.lastToken))
                 .andExpect(header().string("Location", startsWith("/odeme-sonuc?durum=basarili")));
     }
 
     private long createBooking(LocalDateTime at) throws Exception {
-        String body = perform(post("/api/bookings"), customer, bookingJson(at, true))
+        String body = perform(post("/api/bookings"), musteri, bookingJson(at, true))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return ((Number) JsonPath.read(body, "$.id")).longValue();
     }
@@ -317,9 +317,9 @@ class PaymentFlowTest {
     }
 
     private Provider createApprovedProvider() throws Exception {
-        String email = uniqueEmail("usta");
-        String token = register(email, "PROVIDER", "İstanbul");
-        long id = providerRepository.findByUserId(userRepository.findByEmail(email).orElseThrow().getId()).orElseThrow().getId();
+        String eposta = uniqueEmail("usta");
+        String token = register(eposta, "PROVIDER", "İstanbul");
+        long id = ustaRepository.findByUserId(kullaniciRepository.findByEmail(eposta).orElseThrow().getId()).orElseThrow().getId();
         perform(put("/api/providers/me"), token, """
                 {"headline":"Elektrik Ustası","photoUrl":"https://images.unsplash.com/photo-1","bio":"Test ustası",
                  "experienceYears":10,"city":"İstanbul","district":"Kadıköy","available":true,"categoryIds":[%d]}"""
@@ -328,25 +328,25 @@ class PaymentFlowTest {
         return new Provider(id, token);
     }
 
-    private void moveBookingToPast(long bookingId) {
+    private void moveBookingToPast(long randevuId) {
         entityManager.flush();
-        entityManager.createQuery("update Booking b set b.scheduledAt = :at where b.id = :id")
-                .setParameter("at", LocalDateTime.now().minusHours(3)).setParameter("id", bookingId).executeUpdate();
+        entityManager.createQuery("update Randevu b set b.scheduledAt = :at where b.id = :id")
+                .setParameter("at", LocalDateTime.now().minusHours(3)).setParameter("id", randevuId).executeUpdate();
         entityManager.clear();
     }
 
-    private String register(String email, String role, String city) throws Exception {
+    private String register(String eposta, String role, String il) throws Exception {
         String json = """
                 {"firstName":"Test","lastName":"Kullanıcı","email":"%s","password":"%s","role":"%s"%s}"""
-                .formatted(email, PASSWORD, role, city == null ? "" : ",\"city\":\"" + city + "\"");
+                .formatted(eposta, PASSWORD, role, il == null ? "" : ",\"city\":\"" + il + "\"");
         String body = perform(post("/api/auth/register"), null, json)
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.token");
     }
 
-    private String login(String email) throws Exception {
+    private String login(String eposta) throws Exception {
         String body = perform(post("/api/auth/login"), null,
-                "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(email, PASSWORD))
+                "{\"email\":\"%s\",\"password\":\"%s\"}".formatted(eposta, PASSWORD))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.token");
     }
@@ -357,21 +357,21 @@ class PaymentFlowTest {
         return id.longValue();
     }
 
-    private ResultActions perform(MockHttpServletRequestBuilder request, String token, String json) throws Exception {
+    private ResultActions perform(MockHttpServletRequestBuilder istek, String token, String json) throws Exception {
         if (token != null) {
-            request.header("Authorization", "Bearer " + token);
+            istek.header("Authorization", "Bearer " + token);
         }
         if (json != null) {
-            request.contentType(MediaType.APPLICATION_JSON).content(json);
+            istek.contentType(MediaType.APPLICATION_JSON).content(json);
         }
-        return mvc.perform(request);
+        return mvc.perform(istek);
     }
 
     private String bookingJson(LocalDateTime at, boolean termsAccepted) {
         return """
                 {"providerId":%d,"categoryId":%d,"scheduledAt":"%s","city":"İstanbul","district":"Kadıköy",
                  "addressLine":"Test Sok. No:1","description":"Priz çalışmıyor","paymentTermsAccepted":%s}"""
-                .formatted(provider.id, electricId, at.truncatedTo(ChronoUnit.MINUTES), termsAccepted);
+                .formatted(usta.id, electricId, at.truncatedTo(ChronoUnit.MINUTES), termsAccepted);
     }
 
     private static LocalDateTime futureSlot(int daysAhead) {
@@ -382,7 +382,7 @@ class PaymentFlowTest {
         return prefix + "-" + UUID.randomUUID() + "@test.local";
     }
 
-    static class FakeGateway implements PaymentGateway {
+    static class FakeGateway implements OdemeSaglayici {
         boolean checkoutSucceeds;
         boolean chargeSucceeds;
         String lastToken;
@@ -408,35 +408,35 @@ class PaymentFlowTest {
         }
 
         @Override
-        public CheckoutSession startCheckout(PaymentOrder order, String callbackUrl) {
+        public CheckoutSession odemeFormuBaslat(PaymentOrder siparis, String callbackUrl) {
             lastToken = "tok-" + UUID.randomUUID();
             lastCallbackUrl = callbackUrl;
-            orders.put(lastToken, order);
+            orders.put(lastToken, siparis);
             return new CheckoutSession(true, lastToken, "<script>iyzico</script>", "https://sandbox.test/pay/" + lastToken, null);
         }
 
         @Override
-        public CheckoutResult retrieveCheckout(String token, String conversationId) {
+        public CheckoutResult odemeSonucuSor(String token, String conversationId) {
             retrieveCalls++;
-            PaymentOrder order = orders.get(token);
+            PaymentOrder siparis = orders.get(token);
             if (!checkoutSucceeds) {
-                return new CheckoutResult(false, order.conversationId(), order.basketId(), null, null, null, null, "Kart reddedildi");
+                return new CheckoutResult(false, siparis.conversationId(), siparis.basketId(), null, null, null, null, "Kart reddedildi");
             }
-            return new CheckoutResult(true, conversationId, order.basketId(), order.amount(), "pay-" + token,
+            return new CheckoutResult(true, conversationId, siparis.basketId(), siparis.amount(), "pay-" + token,
                     "card-user-key", "card-token", null);
         }
 
         @Override
-        public ChargeResult chargeSavedCard(PaymentOrder order, String cardUserKey, String cardToken) {
+        public ChargeResult kayitliKarttanCek(PaymentOrder siparis, String cardUserKey, String cardToken) {
             if (!chargeSucceeds) {
                 return new ChargeResult(false, null, "Yetersiz bakiye.");
             }
-            charged.add(order.amount());
+            charged.add(siparis.amount());
             return new ChargeResult(true, "charge-" + UUID.randomUUID(), null);
         }
 
         @Override
-        public ChargeResult refund(String iyzicoPaymentId, String clientIp) {
+        public ChargeResult iadeEt(String iyzicoPaymentId, String clientIp) {
             refunded.add(iyzicoPaymentId);
             return new ChargeResult(true, iyzicoPaymentId, null);
         }

@@ -1,12 +1,12 @@
 package com.ustamnerede.backend.repository;
 
-import com.ustamnerede.backend.entity.Address;
-import com.ustamnerede.backend.entity.Booking;
-import com.ustamnerede.backend.entity.Category;
-import com.ustamnerede.backend.entity.ProviderProfile;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.BookingStatus;
-import com.ustamnerede.backend.entity.enums.Role;
+import com.ustamnerede.backend.entity.Adres;
+import com.ustamnerede.backend.entity.Randevu;
+import com.ustamnerede.backend.entity.Kategori;
+import com.ustamnerede.backend.entity.Usta;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.RandevuDurumu;
+import com.ustamnerede.backend.entity.enums.Rol;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,22 +21,22 @@ class BookingRepositoryTest extends RepositoryTestSupport {
     private static final LocalDateTime TEN_AM = LocalDateTime.of(2030, 5, 10, 10, 0);
 
     @Autowired
-    private BookingRepository bookingRepository;
+    private RandevuRepository randevuRepository;
 
-    private User customer;
-    private ProviderProfile provider;
-    private Category category;
+    private Kullanici musteri;
+    private Usta usta;
+    private Kategori kategori;
 
     @BeforeEach
     void setUp() {
-        category = persistCategory("Test Tesisat");
-        provider = persistProvider("Test Şehri", true, category);
-        customer = persistUser(Role.CUSTOMER);
+        kategori = persistCategory("Test Tesisat");
+        usta = persistProvider("Test Şehri", true, kategori);
+        musteri = persistUser(Rol.CUSTOMER);
     }
 
     @Test
     void detectsConflictInsideTimeWindow() {
-        persistBooking(customer, provider, category, TEN_AM, BookingStatus.CONFIRMED);
+        persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.CONFIRMED);
         em.flush();
 
         assertThat(conflictBetween(TEN_AM.minusMinutes(59), TEN_AM.plusMinutes(59), null)).isTrue();
@@ -45,8 +45,8 @@ class BookingRepositoryTest extends RepositoryTestSupport {
 
     @Test
     void cancelledAndRejectedBookingsDoNotBlockTheSlot() {
-        persistBooking(customer, provider, category, TEN_AM, BookingStatus.CANCELLED);
-        persistBooking(customer, provider, category, TEN_AM, BookingStatus.REJECTED);
+        persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.CANCELLED);
+        persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.REJECTED);
         em.flush();
 
         assertThat(conflictBetween(TEN_AM.minusHours(1), TEN_AM.plusHours(1), null)).isFalse();
@@ -54,16 +54,16 @@ class BookingRepositoryTest extends RepositoryTestSupport {
 
     @Test
     void bookingDoesNotConflictWithItself() {
-        Booking booking = persistBooking(customer, provider, category, TEN_AM, BookingStatus.PENDING);
+        Randevu randevu = persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
 
-        assertThat(conflictBetween(TEN_AM.minusHours(1), TEN_AM.plusHours(1), booking.getId())).isFalse();
+        assertThat(conflictBetween(TEN_AM.minusHours(1), TEN_AM.plusHours(1), randevu.getId())).isFalse();
     }
 
     @Test
     void otherProvidersBookingsDoNotConflict() {
-        ProviderProfile otherProvider = persistProvider("Test Şehri", true, category);
-        persistBooking(customer, otherProvider, category, TEN_AM, BookingStatus.CONFIRMED);
+        Usta otherProvider = persistProvider("Test Şehri", true, kategori);
+        persistBooking(musteri, otherProvider, kategori, TEN_AM, RandevuDurumu.CONFIRMED);
         em.flush();
 
         assertThat(conflictBetween(TEN_AM.minusHours(1), TEN_AM.plusHours(1), null)).isFalse();
@@ -71,16 +71,16 @@ class BookingRepositoryTest extends RepositoryTestSupport {
 
     @Test
     void keepsAddressSnapshotWhenAddressIsEditedLater() {
-        Booking booking = persistBooking(customer, provider, category, TEN_AM, BookingStatus.PENDING);
+        Randevu randevu = persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
 
-        Address address = booking.getAddress();
-        address.setAddressLine("Yeni Sokak No:99");
-        address.setActive(false);
+        Adres adres = randevu.getAddress();
+        adres.setAddressLine("Yeni Sokak No:99");
+        adres.setActive(false);
         em.flush();
         em.clear();
 
-        Booking reloaded = em.find(Booking.class, booking.getId());
+        Randevu reloaded = em.find(Randevu.class, randevu.getId());
         assertThat(reloaded.getAddressLine()).isEqualTo("Moda Cad. No:1");
         assertThat(reloaded.getAddressCity()).isEqualTo("İstanbul");
         assertThat(reloaded.getAddressDistrict()).isEqualTo("Kadıköy");
@@ -88,55 +88,55 @@ class BookingRepositoryTest extends RepositoryTestSupport {
 
     @Test
     void listsOnlyOwnBookingsForCustomerAndProvider() {
-        User otherCustomer = persistUser(Role.CUSTOMER);
-        ProviderProfile otherProvider = persistProvider("Test Şehri", true, category);
-        Booking mine = persistBooking(customer, provider, category, TEN_AM, BookingStatus.PENDING);
-        Booking notMine = persistBooking(otherCustomer, otherProvider, category, TEN_AM, BookingStatus.PENDING);
+        Kullanici otherCustomer = persistUser(Rol.CUSTOMER);
+        Usta otherProvider = persistProvider("Test Şehri", true, kategori);
+        Randevu mine = persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.PENDING);
+        Randevu notMine = persistBooking(otherCustomer, otherProvider, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
 
-        assertThat(bookingRepository.findAllByCustomerId(customer.getId(), Pageable.unpaged()))
+        assertThat(randevuRepository.findAllByCustomerId(musteri.getId(), Pageable.unpaged()))
                 .containsExactly(mine).doesNotContain(notMine);
-        assertThat(bookingRepository.findAllByProviderId(provider.getId(), Pageable.unpaged()))
+        assertThat(randevuRepository.findAllByProviderId(usta.getId(), Pageable.unpaged()))
                 .containsExactly(mine).doesNotContain(notMine);
     }
 
     @Test
     void filtersProviderBookingsByStatus() {
-        persistBooking(customer, provider, category, TEN_AM, BookingStatus.PENDING);
-        Booking completed = persistBooking(customer, provider, category, TEN_AM.minusDays(3), BookingStatus.COMPLETED);
+        persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.PENDING);
+        Randevu completed = persistBooking(musteri, usta, kategori, TEN_AM.minusDays(3), RandevuDurumu.COMPLETED);
         em.flush();
 
-        assertThat(bookingRepository.findAllByProviderIdAndStatus(
-                provider.getId(), BookingStatus.COMPLETED, Pageable.unpaged()))
+        assertThat(randevuRepository.findAllByProviderIdAndStatus(
+                usta.getId(), RandevuDurumu.COMPLETED, Pageable.unpaged()))
                 .containsExactly(completed);
     }
 
     @Test
     void incrementsVersionOnUpdate() {
-        Booking booking = persistBooking(customer, provider, category, TEN_AM, BookingStatus.PENDING);
+        Randevu randevu = persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
-        long initialVersion = booking.getVersion();
+        long initialVersion = randevu.getVersion();
 
-        booking.setStatus(BookingStatus.CONFIRMED);
+        randevu.setStatus(RandevuDurumu.CONFIRMED);
         em.flush();
 
-        assertThat(booking.getVersion()).isEqualTo(initialVersion + 1);
+        assertThat(randevu.getVersion()).isEqualTo(initialVersion + 1);
     }
 
     @Test
     void loadsDetailedBooking() {
-        Booking booking = persistBooking(customer, provider, category, TEN_AM, BookingStatus.PENDING);
+        Randevu randevu = persistBooking(musteri, usta, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
         em.clear();
 
-        assertThat(bookingRepository.findDetailedById(booking.getId()))
-                .hasValueSatisfying(found -> {
-                    assertThat(found.getCustomer().getId()).isEqualTo(customer.getId());
-                    assertThat(found.getProvider().getUser().getId()).isEqualTo(provider.getUser().getId());
+        assertThat(randevuRepository.detayliGetir(randevu.getId()))
+                .hasValueSatisfying(bulunan -> {
+                    assertThat(bulunan.getCustomer().getId()).isEqualTo(musteri.getId());
+                    assertThat(bulunan.getProvider().getUser().getId()).isEqualTo(usta.getUser().getId());
                 });
     }
 
-    private boolean conflictBetween(LocalDateTime from, LocalDateTime to, Long excludeId) {
-        return bookingRepository.existsConflict(provider.getId(), BookingStatus.ACTIVE, from, to, excludeId);
+    private boolean conflictBetween(LocalDateTime from, LocalDateTime to, Long haricId) {
+        return randevuRepository.cakismaVarMi(usta.getId(), RandevuDurumu.ACTIVE, from, to, haricId);
     }
 }

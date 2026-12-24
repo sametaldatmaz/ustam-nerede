@@ -1,24 +1,24 @@
 package com.ustamnerede.backend.service;
 
-import com.ustamnerede.backend.dto.response.AdminProviderResponse;
-import com.ustamnerede.backend.dto.response.AdminStatsResponse;
-import com.ustamnerede.backend.dto.response.BookingResponse;
-import com.ustamnerede.backend.dto.response.PageResponse;
-import com.ustamnerede.backend.dto.response.UserResponse;
-import com.ustamnerede.backend.entity.ProviderProfile;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.BookingStatus;
-import com.ustamnerede.backend.entity.enums.Role;
-import com.ustamnerede.backend.exception.ApiException;
+import com.ustamnerede.backend.dto.response.AdminUstaCevabi;
+import com.ustamnerede.backend.dto.response.AdminOzetCevabi;
+import com.ustamnerede.backend.dto.response.RandevuCevabi;
+import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.KullaniciCevabi;
+import com.ustamnerede.backend.entity.Usta;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.RandevuDurumu;
+import com.ustamnerede.backend.entity.enums.Rol;
+import com.ustamnerede.backend.exception.ApiHatasi;
 import com.ustamnerede.backend.mapper.DtoMapper;
-import com.ustamnerede.backend.repository.BookingRepository;
-import com.ustamnerede.backend.repository.CategoryRepository;
-import com.ustamnerede.backend.repository.ProviderApplicationRepository;
-import com.ustamnerede.backend.repository.ProviderProfileRepository;
-import com.ustamnerede.backend.repository.ReviewRepository;
-import com.ustamnerede.backend.repository.StatusCount;
-import com.ustamnerede.backend.repository.UserRepository;
-import com.ustamnerede.backend.security.CurrentUserService;
+import com.ustamnerede.backend.repository.RandevuRepository;
+import com.ustamnerede.backend.repository.KategoriRepository;
+import com.ustamnerede.backend.repository.UstaBasvuruRepository;
+import com.ustamnerede.backend.repository.UstaRepository;
+import com.ustamnerede.backend.repository.YorumRepository;
+import com.ustamnerede.backend.repository.DurumSayisi;
+import com.ustamnerede.backend.repository.KullaniciRepository;
+import com.ustamnerede.backend.security.AktifKullaniciService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
@@ -35,78 +35,78 @@ public class AdminService {
 
     private static final Sort NEWEST = Sort.by(Sort.Direction.DESC, "createdAt");
 
-    private final UserRepository userRepository;
-    private final ProviderProfileRepository providerRepository;
-    private final ProviderApplicationRepository applicationRepository;
-    private final BookingRepository bookingRepository;
-    private final CategoryRepository categoryRepository;
-    private final ReviewRepository reviewRepository;
-    private final CurrentUserService currentUserService;
+    private final KullaniciRepository kullaniciRepository;
+    private final UstaRepository ustaRepository;
+    private final UstaBasvuruRepository basvuruRepository;
+    private final RandevuRepository randevuRepository;
+    private final KategoriRepository kategoriRepository;
+    private final YorumRepository yorumRepository;
+    private final AktifKullaniciService aktifKullaniciService;
 
     @Transactional(readOnly = true)
-    public AdminStatsResponse stats() {
-        Map<BookingStatus, Long> byStatus = new EnumMap<>(BookingStatus.class);
-        for (BookingStatus status : BookingStatus.values()) {
-            byStatus.put(status, 0L);
+    public AdminOzetCevabi ozet() {
+        Map<RandevuDurumu, Long> byStatus = new EnumMap<>(RandevuDurumu.class);
+        for (RandevuDurumu durum : RandevuDurumu.values()) {
+            byStatus.put(durum, 0L);
         }
-        for (StatusCount count : bookingRepository.countByStatus()) {
+        for (DurumSayisi count : randevuRepository.durumaGoreSay()) {
             byStatus.put(count.status(), count.count());
         }
-        return new AdminStatsResponse(
-                userRepository.count(),
-                userRepository.countByRole(Role.CUSTOMER),
-                userRepository.countByRole(Role.PROVIDER),
-                providerRepository.countByApprovedFalse(),
-                bookingRepository.count(),
+        return new AdminOzetCevabi(
+                kullaniciRepository.count(),
+                kullaniciRepository.countByRole(Rol.CUSTOMER),
+                kullaniciRepository.countByRole(Rol.PROVIDER),
+                ustaRepository.countByApprovedFalse(),
+                randevuRepository.count(),
                 byStatus,
-                categoryRepository.findAllByActiveTrueOrderByNameAsc().size(),
-                reviewRepository.count());
+                kategoriRepository.findAllByActiveTrueOrderByNameAsc().size(),
+                yorumRepository.count());
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> users(Role role, int page, int size) {
-        var pageable = Paging.of(page, size, NEWEST);
-        Page<User> users = role == null ? userRepository.findAll(pageable) : userRepository.findAllByRole(role, pageable);
-        return PageResponse.of(users, user -> DtoMapper.toUser(user, null));
+    public SayfaCevabi<KullaniciCevabi> kullanicilar(Rol role, int sayfa, int boyut) {
+        var pageable = Sayfalama.sayfaAyari(sayfa, boyut, NEWEST);
+        Page<Kullanici> kullanicilar = role == null ? kullaniciRepository.findAll(pageable) : kullaniciRepository.findAllByRole(role, pageable);
+        return SayfaCevabi.of(kullanicilar, kullanici -> DtoMapper.kullaniciCevabi(kullanici, null));
     }
 
     @Transactional
-    public UserResponse setUserEnabled(Long userId, boolean enabled) {
-        User user = userRepository.findById(userId).orElseThrow(() -> ApiException.notFound("Kullanıcı bulunamadı."));
-        if (user.getId().equals(currentUserService.currentUserId())) {
-            throw ApiException.badRequest("Kendi hesabınızı devre dışı bırakamazsınız.");
+    public KullaniciCevabi kullaniciAktiflikDegistir(Long kullaniciId, boolean aktif) {
+        Kullanici kullanici = kullaniciRepository.findById(kullaniciId).orElseThrow(() -> ApiHatasi.bulunamadi("Kullanıcı bulunamadı."));
+        if (kullanici.getId().equals(aktifKullaniciService.aktifKullaniciId())) {
+            throw ApiHatasi.gecersizIstek("Kendi hesabınızı devre dışı bırakamazsınız.");
         }
-        if (user.getRole() == Role.ADMIN) {
-            throw ApiException.badRequest("Yönetici hesapları bu ekrandan devre dışı bırakılamaz.");
+        if (kullanici.getRole() == Rol.ADMIN) {
+            throw ApiHatasi.gecersizIstek("Yönetici hesapları bu ekrandan devre dışı bırakılamaz.");
         }
-        user.setEnabled(enabled);
-        return DtoMapper.toUser(user, null);
+        kullanici.setEnabled(aktif);
+        return DtoMapper.kullaniciCevabi(kullanici, null);
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<AdminProviderResponse> providers(Boolean approved, int page, int size) {
-        return PageResponse.of(providerRepository.findAllForAdmin(approved, Paging.of(page, size, NEWEST)),
-                DtoMapper::toAdminProvider);
+    public SayfaCevabi<AdminUstaCevabi> ustalar(Boolean onayli, int sayfa, int boyut) {
+        return SayfaCevabi.of(ustaRepository.adminIcinListele(onayli, Sayfalama.sayfaAyari(sayfa, boyut, NEWEST)),
+                DtoMapper::adminUstaCevabi);
     }
 
     @Transactional
-    public AdminProviderResponse setProviderApproved(Long providerId, boolean approved) {
-        ProviderProfile provider = providerRepository.findById(providerId)
-                .orElseThrow(() -> ApiException.notFound("Usta bulunamadı."));
-        provider.setApproved(approved);
-        if (approved) {
-            applicationRepository.findById(providerId).ifPresent(application -> application.setReviewNote(null));
+    public AdminUstaCevabi ustaOnayla(Long ustaId, boolean onayli) {
+        Usta usta = ustaRepository.findById(ustaId)
+                .orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı."));
+        usta.setApproved(onayli);
+        if (onayli) {
+            basvuruRepository.findById(ustaId).ifPresent(basvuru -> basvuru.setReviewNote(null));
         }
-        return DtoMapper.toAdminProvider(provider);
+        return DtoMapper.adminUstaCevabi(usta);
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<BookingResponse> bookings(BookingStatus status, int page, int size) {
-        Page<com.ustamnerede.backend.entity.Booking> bookings =
-                bookingRepository.findAllForAdmin(status, Paging.of(page, size, NEWEST));
-        Set<Long> reviewed = bookings.isEmpty() ? Set.of()
-                : reviewRepository.findReviewedBookingIds(bookings.map(b -> b.getId()).getContent());
-        return PageResponse.of(bookings,
-                booking -> DtoMapper.toBooking(booking, DtoMapper.Viewer.ADMIN, reviewed.contains(booking.getId())));
+    public SayfaCevabi<RandevuCevabi> randevular(RandevuDurumu durum, int sayfa, int boyut) {
+        Page<com.ustamnerede.backend.entity.Randevu> randevular =
+                randevuRepository.adminIcinListele(durum, Sayfalama.sayfaAyari(sayfa, boyut, NEWEST));
+        Set<Long> reviewed = randevular.isEmpty() ? Set.of()
+                : yorumRepository.yorumlananRandevular(randevular.map(b -> b.getId()).getContent());
+        return SayfaCevabi.of(randevular,
+                randevu -> DtoMapper.randevuCevabi(randevu, DtoMapper.Viewer.ADMIN, reviewed.contains(randevu.getId())));
     }
 }

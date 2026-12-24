@@ -27,8 +27,8 @@ public class WebSiteConfig implements WebMvcConfigurer {
                                 || resourcePath.contains(".")) {
                             return null;
                         }
-                        Resource page = location.createRelative(resourcePath + ".html");
-                        return page.exists() && page.isReadable() ? page : null;
+                        Resource sayfa = location.createRelative(resourcePath + ".html");
+                        return sayfa.exists() && sayfa.isReadable() ? sayfa : null;
                     }
                 });
     }

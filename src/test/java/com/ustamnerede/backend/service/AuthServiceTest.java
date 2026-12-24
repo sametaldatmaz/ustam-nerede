@@ -1,13 +1,13 @@
 package com.ustamnerede.backend.service;
 
-import com.ustamnerede.backend.dto.request.LoginRequest;
-import com.ustamnerede.backend.dto.request.RegisterRequest;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.Role;
-import com.ustamnerede.backend.exception.ApiException;
-import com.ustamnerede.backend.repository.ProviderProfileRepository;
-import com.ustamnerede.backend.repository.UserRepository;
-import com.ustamnerede.backend.security.CurrentUserService;
+import com.ustamnerede.backend.dto.request.GirisIstegi;
+import com.ustamnerede.backend.dto.request.KayitIstegi;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.Rol;
+import com.ustamnerede.backend.exception.ApiHatasi;
+import com.ustamnerede.backend.repository.UstaRepository;
+import com.ustamnerede.backend.repository.KullaniciRepository;
+import com.ustamnerede.backend.security.AktifKullaniciService;
 import com.ustamnerede.backend.security.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,42 +34,42 @@ import static org.mockito.Mockito.when;
 class AuthServiceTest {
 
     @Mock
-    private UserRepository userRepository;
+    private KullaniciRepository kullaniciRepository;
     @Mock
-    private ProviderProfileRepository providerRepository;
+    private UstaRepository ustaRepository;
     @Mock
     private PasswordEncoder passwordEncoder;
     @Mock
     private JwtService jwtService;
     @Mock
-    private CurrentUserService currentUserService;
+    private AktifKullaniciService aktifKullaniciService;
 
-    private AuthService authService;
+    private GirisService girisService;
 
     @BeforeEach
     void setUp() {
         when(passwordEncoder.encode(anyString())).thenAnswer(call -> "HASH(" + call.getArgument(0) + ")");
-        authService = new AuthService(userRepository, providerRepository, passwordEncoder, jwtService, currentUserService);
+        girisService = new GirisService(kullaniciRepository, ustaRepository, passwordEncoder, jwtService, aktifKullaniciService);
     }
 
     @Test
     void rejectsAdminRegistration() {
-        assertThatThrownBy(() -> authService.register(request(Role.ADMIN, null)))
-                .isInstanceOf(ApiException.class)
-                .extracting(ex -> ((ApiException) ex).getStatus())
+        assertThatThrownBy(() -> girisService.kayitOl(request(Rol.ADMIN, null)))
+                .isInstanceOf(ApiHatasi.class)
+                .extracting(ex -> ((ApiHatasi) ex).getStatus())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
-        verify(userRepository, never()).saveAndFlush(any());
+        verify(kullaniciRepository, never()).saveAndFlush(any());
     }
 
     @Test
     void storesOnlyPasswordHashAndNormalizedEmail() {
-        when(userRepository.saveAndFlush(any(User.class))).thenAnswer(call -> call.getArgument(0));
-        when(jwtService.issue(any())).thenReturn(new JwtService.IssuedToken("token", Instant.now()));
+        when(kullaniciRepository.saveAndFlush(any(Kullanici.class))).thenAnswer(call -> call.getArgument(0));
+        when(jwtService.tokenUret(any())).thenReturn(new JwtService.IssuedToken("token", Instant.now()));
 
-        authService.register(request(Role.CUSTOMER, null));
+        girisService.kayitOl(request(Rol.CUSTOMER, null));
 
-        ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-        verify(userRepository).saveAndFlush(saved.capture());
+        ArgumentCaptor<Kullanici> saved = ArgumentCaptor.forClass(Kullanici.class);
+        verify(kullaniciRepository).saveAndFlush(saved.capture());
         assertThat(saved.getValue().getPasswordHash()).isEqualTo("HASH(Gizli1234)").isNotEqualTo("Gizli1234");
         assertThat(saved.getValue().getEmail()).isEqualTo("ali.yilmaz@ornek.com");
         assertThat(saved.getValue().getPhone()).isEqualTo("05321234567");
@@ -77,32 +77,32 @@ class AuthServiceTest {
 
     @Test
     void providerRegistrationRequiresCity() {
-        assertThatThrownBy(() -> authService.register(request(Role.PROVIDER, "  ")))
-                .isInstanceOf(ApiException.class)
+        assertThatThrownBy(() -> girisService.kayitOl(request(Rol.PROVIDER, "  ")))
+                .isInstanceOf(ApiHatasi.class)
                 .hasMessageContaining("ili");
     }
 
     @Test
     void duplicateEmailIsRejected() {
-        when(userRepository.existsByEmail("ali.yilmaz@ornek.com")).thenReturn(true);
+        when(kullaniciRepository.existsByEmail("ali.yilmaz@ornek.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> authService.register(request(Role.CUSTOMER, null)))
-                .isInstanceOf(ApiException.class)
-                .extracting(ex -> ((ApiException) ex).getStatus())
+        assertThatThrownBy(() -> girisService.kayitOl(request(Rol.CUSTOMER, null)))
+                .isInstanceOf(ApiHatasi.class)
+                .extracting(ex -> ((ApiHatasi) ex).getStatus())
                 .isEqualTo(HttpStatus.CONFLICT);
     }
 
     @Test
     void loginWithUnknownEmailStillComparesPasswordAndFailsGenerically() {
-        when(userRepository.findByEmail("yok@ornek.com")).thenReturn(Optional.empty());
+        when(kullaniciRepository.findByEmail("yok@ornek.com")).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("yok@ornek.com", "Gizli1234")))
-                .isInstanceOf(ApiException.class)
+        assertThatThrownBy(() -> girisService.girisYap(new GirisIstegi("yok@ornek.com", "Gizli1234")))
+                .isInstanceOf(ApiHatasi.class)
                 .hasMessage("E-posta veya şifre hatalı.");
         verify(passwordEncoder).matches(eq("Gizli1234"), anyString());
     }
 
-    private static RegisterRequest request(Role role, String city) {
-        return new RegisterRequest("Ali", "Yılmaz", " Ali.Yilmaz@Ornek.com ", "0532 123 45 67", "Gizli1234", role, city, null);
+    private static KayitIstegi request(Rol role, String il) {
+        return new KayitIstegi("Ali", "Yılmaz", " Ali.Yilmaz@Ornek.com ", "0532 123 45 67", "Gizli1234", role, il, null);
     }
 }

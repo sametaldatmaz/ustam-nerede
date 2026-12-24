@@ -1,7 +1,7 @@
 package com.ustamnerede.backend.security;
 
 import com.ustamnerede.backend.config.AppProperties;
-import com.ustamnerede.backend.entity.User;
+import com.ustamnerede.backend.entity.Kullanici;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -18,18 +18,18 @@ import java.time.Instant;
 public class JwtService {
 
     private final JwtEncoder jwtEncoder;
-    private final AppProperties properties;
-    private final Clock clock;
+    private final AppProperties ayarlar;
+    private final Clock saat;
 
-    public IssuedToken issue(User user) {
-        Instant now = clock.instant();
-        Instant expiresAt = now.plus(properties.jwt().expiration());
+    public IssuedToken tokenUret(Kullanici kullanici) {
+        Instant simdi = saat.instant();
+        Instant expiresAt = simdi.plus(ayarlar.jwt().expiration());
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(SecurityConfig.ISSUER)
-                .issuedAt(now)
+                .issuedAt(simdi)
                 .expiresAt(expiresAt)
-                .subject(String.valueOf(user.getId()))
-                .claim("role", user.getRole().name())
+                .subject(String.valueOf(kullanici.getId()))
+                .claim("role", kullanici.getRole().name())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();

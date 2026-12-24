@@ -1,12 +1,12 @@
 package com.ustamnerede.backend.repository;
 
-import com.ustamnerede.backend.entity.Address;
-import com.ustamnerede.backend.entity.Booking;
-import com.ustamnerede.backend.entity.Category;
-import com.ustamnerede.backend.entity.ProviderProfile;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.BookingStatus;
-import com.ustamnerede.backend.entity.enums.Role;
+import com.ustamnerede.backend.entity.Adres;
+import com.ustamnerede.backend.entity.Randevu;
+import com.ustamnerede.backend.entity.Kategori;
+import com.ustamnerede.backend.entity.Usta;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.RandevuDurumu;
+import com.ustamnerede.backend.entity.enums.Rol;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
@@ -24,53 +24,53 @@ abstract class RepositoryTestSupport {
     @Autowired
     protected TestEntityManager em;
 
-    protected User persistUser(Role role) {
-        User user = new User();
-        user.setFirstName("Test");
-        user.setLastName("Kullanıcı");
-        user.setEmail(UUID.randomUUID() + "@test.local");
-        user.setPasswordHash("$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuvwxyzABCDE");
-        user.setRole(role);
-        return em.persist(user);
+    protected Kullanici persistUser(Rol role) {
+        Kullanici kullanici = new Kullanici();
+        kullanici.setFirstName("Test");
+        kullanici.setLastName("Kullanıcı");
+        kullanici.setEmail(UUID.randomUUID() + "@test.local");
+        kullanici.setPasswordHash("$2a$10$abcdefghijklmnopqrstuuabcdefghijklmnopqrstuvwxyzABCDE");
+        kullanici.setRole(role);
+        return em.persist(kullanici);
     }
 
-    protected Category persistCategory(String name) {
-        Category category = new Category();
-        category.setName(name);
-        return em.persist(category);
+    protected Kategori persistCategory(String name) {
+        Kategori kategori = new Kategori();
+        kategori.setName(name);
+        return em.persist(kategori);
     }
 
-    protected ProviderProfile persistProvider(String city, boolean approved, Category... categories) {
-        ProviderProfile provider = new ProviderProfile();
-        provider.setUser(persistUser(Role.PROVIDER));
-        provider.setCity(city);
-        provider.setApproved(approved);
-        for (Category category : categories) {
-            provider.getCategories().add(category);
+    protected Usta persistProvider(String il, boolean onayli, Kategori... kategoriler) {
+        Usta usta = new Usta();
+        usta.setUser(persistUser(Rol.PROVIDER));
+        usta.setCity(il);
+        usta.setApproved(onayli);
+        for (Kategori kategori : kategoriler) {
+            usta.getCategories().add(kategori);
         }
-        return em.persist(provider);
+        return em.persist(usta);
     }
 
-    protected Address persistAddress(User owner) {
-        Address address = new Address();
-        address.setUser(owner);
-        address.setTitle("Ev");
-        address.setCity("İstanbul");
-        address.setDistrict("Kadıköy");
-        address.setAddressLine("Moda Cad. No:1");
-        return em.persist(address);
+    protected Adres persistAddress(Kullanici owner) {
+        Adres adres = new Adres();
+        adres.setUser(owner);
+        adres.setTitle("Ev");
+        adres.setCity("İstanbul");
+        adres.setDistrict("Kadıköy");
+        adres.setAddressLine("Moda Cad. No:1");
+        return em.persist(adres);
     }
 
-    protected Booking persistBooking(User customer, ProviderProfile provider, Category category,
-                                     LocalDateTime scheduledAt, BookingStatus status) {
-        Booking booking = new Booking();
-        booking.setCustomer(customer);
-        booking.setProvider(provider);
-        booking.setCategory(category);
-        booking.applyAddressSnapshot(persistAddress(customer));
-        booking.setScheduledAt(scheduledAt);
-        booking.setDescription("Mutfak lavabosu su kaçırıyor.");
-        booking.setStatus(status);
-        return em.persist(booking);
+    protected Randevu persistBooking(Kullanici musteri, Usta usta, Kategori kategori,
+                                     LocalDateTime randevuZamani, RandevuDurumu durum) {
+        Randevu randevu = new Randevu();
+        randevu.setCustomer(musteri);
+        randevu.setProvider(usta);
+        randevu.setCategory(kategori);
+        randevu.adresiKopyala(persistAddress(musteri));
+        randevu.setScheduledAt(randevuZamani);
+        randevu.setDescription("Mutfak lavabosu su kaçırıyor.");
+        randevu.setStatus(durum);
+        return em.persist(randevu);
     }
 }

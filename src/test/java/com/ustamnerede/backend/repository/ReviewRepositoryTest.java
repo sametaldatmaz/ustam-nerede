@@ -1,12 +1,12 @@
 package com.ustamnerede.backend.repository;
 
-import com.ustamnerede.backend.entity.Booking;
-import com.ustamnerede.backend.entity.Category;
-import com.ustamnerede.backend.entity.ProviderProfile;
-import com.ustamnerede.backend.entity.Review;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.BookingStatus;
-import com.ustamnerede.backend.entity.enums.Role;
+import com.ustamnerede.backend.entity.Randevu;
+import com.ustamnerede.backend.entity.Kategori;
+import com.ustamnerede.backend.entity.Usta;
+import com.ustamnerede.backend.entity.Yorum;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.RandevuDurumu;
+import com.ustamnerede.backend.entity.enums.Rol;
 import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,49 +21,49 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ReviewRepositoryTest extends RepositoryTestSupport {
 
     @Autowired
-    private ReviewRepository reviewRepository;
+    private YorumRepository yorumRepository;
 
-    private User customer;
-    private ProviderProfile provider;
-    private Category category;
+    private Kullanici musteri;
+    private Usta usta;
+    private Kategori kategori;
 
     @BeforeEach
     void setUp() {
-        category = persistCategory("Test Tesisat");
-        provider = persistProvider("Test Şehri", true, category);
-        customer = persistUser(Role.CUSTOMER);
+        kategori = persistCategory("Test Tesisat");
+        usta = persistProvider("Test Şehri", true, kategori);
+        musteri = persistUser(Rol.CUSTOMER);
     }
 
     @Test
     void allowsOnlyOneReviewPerBooking() {
-        Booking booking = completedBooking();
-        persistReview(booking, 5);
+        Randevu randevu = completedBooking();
+        persistReview(randevu, 5);
         em.flush();
 
-        assertThat(reviewRepository.existsByBookingId(booking.getId())).isTrue();
+        assertThat(yorumRepository.existsByBookingId(randevu.getId())).isTrue();
 
         assertThatThrownBy(() -> {
-            persistReview(booking, 4);
+            persistReview(randevu, 4);
             em.flush();
         }).isInstanceOf(PersistenceException.class);
     }
 
     @Test
     void rejectsRatingOutsideOneToFive() {
-        Booking booking = completedBooking();
+        Randevu randevu = completedBooking();
 
         assertThatThrownBy(() -> {
-            persistReview(booking, 6);
+            persistReview(randevu, 6);
             em.flush();
         }).isInstanceOf(PersistenceException.class);
     }
 
     @Test
     void rejectsZeroRating() {
-        Booking booking = completedBooking();
+        Randevu randevu = completedBooking();
 
         assertThatThrownBy(() -> {
-            persistReview(booking, 0);
+            persistReview(randevu, 0);
             em.flush();
         }).isInstanceOf(PersistenceException.class);
     }
@@ -75,32 +75,32 @@ class ReviewRepositoryTest extends RepositoryTestSupport {
         persistReview(completedBooking(), 3);
         em.flush();
 
-        RatingSummary summary = reviewRepository.summarizeByProviderId(provider.getId());
+        PuanOzeti ozet = yorumRepository.puanOzetiHesapla(usta.getId());
 
-        assertThat(summary.count()).isEqualTo(3);
-        assertThat(summary.average()).isEqualTo(4.0);
-        assertThat(reviewRepository.findAllByProviderId(provider.getId(), Pageable.unpaged())).hasSize(3);
+        assertThat(ozet.count()).isEqualTo(3);
+        assertThat(ozet.average()).isEqualTo(4.0);
+        assertThat(yorumRepository.findAllByProviderId(usta.getId(), Pageable.unpaged())).hasSize(3);
     }
 
     @Test
     void summaryIsZeroWhenProviderHasNoReviews() {
-        RatingSummary summary = reviewRepository.summarizeByProviderId(provider.getId());
+        PuanOzeti ozet = yorumRepository.puanOzetiHesapla(usta.getId());
 
-        assertThat(summary.count()).isZero();
-        assertThat(summary.average()).isZero();
+        assertThat(ozet.count()).isZero();
+        assertThat(ozet.average()).isZero();
     }
 
-    private Booking completedBooking() {
-        return persistBooking(customer, provider, category, LocalDateTime.of(2030, 1, 1, 10, 0), BookingStatus.COMPLETED);
+    private Randevu completedBooking() {
+        return persistBooking(musteri, usta, kategori, LocalDateTime.of(2030, 1, 1, 10, 0), RandevuDurumu.COMPLETED);
     }
 
-    private void persistReview(Booking booking, int rating) {
-        Review review = new Review();
-        review.setBooking(booking);
-        review.setCustomer(customer);
-        review.setProvider(provider);
-        review.setRating(rating);
-        review.setComment("Test yorumu");
-        em.persist(review);
+    private void persistReview(Randevu randevu, int rating) {
+        Yorum yorum = new Yorum();
+        yorum.setBooking(randevu);
+        yorum.setCustomer(musteri);
+        yorum.setProvider(usta);
+        yorum.setRating(rating);
+        yorum.setComment("Test yorumu");
+        em.persist(yorum);
     }
 }

@@ -1,6 +1,6 @@
 package com.ustamnerede.backend.service;
 
-import com.ustamnerede.backend.exception.ApiException;
+import com.ustamnerede.backend.exception.ApiHatasi;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -8,29 +8,29 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class ContentModeratorTest {
 
-    private final ContentModerator moderator = new ContentModerator();
+    private final IcerikDenetleyici moderator = new IcerikDenetleyici();
 
     @Test
     void acceptsNormalComment() {
-        assertThatCode(() -> moderator.check("Klasik bir usta, işini temiz yaptı. Teşekkürler!")).doesNotThrowAnyException();
-        assertThatCode(() -> moderator.check(null)).doesNotThrowAnyException();
+        assertThatCode(() -> moderator.kontrolEt("Klasik bir usta, işini temiz yaptı. Teşekkürler!")).doesNotThrowAnyException();
+        assertThatCode(() -> moderator.kontrolEt(null)).doesNotThrowAnyException();
     }
 
     @Test
     void rejectsLinks() {
-        assertThatThrownBy(() -> moderator.check("Daha ucuzu için www.rakip.com adresine bakın"))
-                .isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> moderator.kontrolEt("Daha ucuzu için www.rakip.com adresine bakın"))
+                .isInstanceOf(ApiHatasi.class);
     }
 
     @Test
     void rejectsProfanityAsWholeWord() {
-        assertThatThrownBy(() -> moderator.check("Tam bir şerefsiz"))
-                .isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> moderator.kontrolEt("Tam bir şerefsiz"))
+                .isInstanceOf(ApiHatasi.class);
     }
 
     @Test
     void rejectsSpamRepetition() {
-        assertThatThrownBy(() -> moderator.check("berbaaaaaaaaaaat"))
-                .isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> moderator.kontrolEt("berbaaaaaaaaaaat"))
+                .isInstanceOf(ApiHatasi.class);
     }
 }

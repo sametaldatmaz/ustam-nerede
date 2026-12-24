@@ -1,18 +1,18 @@
 package com.ustamnerede.backend.mapper;
 
-import com.ustamnerede.backend.dto.response.AdminProviderResponse;
-import com.ustamnerede.backend.dto.response.BookingResponse;
-import com.ustamnerede.backend.dto.response.CategoryResponse;
-import com.ustamnerede.backend.dto.response.CategorySummary;
-import com.ustamnerede.backend.dto.response.ProviderResponse;
-import com.ustamnerede.backend.dto.response.ReviewResponse;
-import com.ustamnerede.backend.dto.response.UserResponse;
-import com.ustamnerede.backend.entity.Booking;
-import com.ustamnerede.backend.entity.Category;
-import com.ustamnerede.backend.entity.ProviderProfile;
-import com.ustamnerede.backend.entity.Review;
-import com.ustamnerede.backend.entity.User;
-import com.ustamnerede.backend.entity.enums.BookingStatus;
+import com.ustamnerede.backend.dto.response.AdminUstaCevabi;
+import com.ustamnerede.backend.dto.response.RandevuCevabi;
+import com.ustamnerede.backend.dto.response.KategoriCevabi;
+import com.ustamnerede.backend.dto.response.KategoriOzeti;
+import com.ustamnerede.backend.dto.response.UstaCevabi;
+import com.ustamnerede.backend.dto.response.YorumCevabi;
+import com.ustamnerede.backend.dto.response.KullaniciCevabi;
+import com.ustamnerede.backend.entity.Randevu;
+import com.ustamnerede.backend.entity.Kategori;
+import com.ustamnerede.backend.entity.Usta;
+import com.ustamnerede.backend.entity.Yorum;
+import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.enums.RandevuDurumu;
 
 import java.util.List;
 import java.util.Comparator;
@@ -22,91 +22,91 @@ import java.util.Set;
 
 public final class DtoMapper {
 
-    private static final Set<BookingStatus> CONTACT_VISIBLE = EnumSet.of(BookingStatus.CONFIRMED, BookingStatus.COMPLETED);
+    private static final Set<RandevuDurumu> CONTACT_VISIBLE = EnumSet.of(RandevuDurumu.CONFIRMED, RandevuDurumu.COMPLETED);
 
     public enum Viewer { CUSTOMER, PROVIDER, ADMIN }
 
     private DtoMapper() {
     }
 
-    public static UserResponse toUser(User user, Long providerProfileId) {
-        return new UserResponse(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getPhone(),
-                user.getRole(), user.isEnabled(), user.getCreatedAt(), providerProfileId);
+    public static KullaniciCevabi kullaniciCevabi(Kullanici kullanici, Long ustaProfilId) {
+        return new KullaniciCevabi(kullanici.getId(), kullanici.getFirstName(), kullanici.getLastName(), kullanici.getEmail(), kullanici.getPhone(),
+                kullanici.getRole(), kullanici.isEnabled(), kullanici.getCreatedAt(), ustaProfilId);
     }
 
-    public static CategoryResponse toCategory(Category category) {
-        return new CategoryResponse(category.getId(), category.getName(), category.getDescription(),
-                category.getIconUrl(), category.isActive());
+    public static KategoriCevabi kategoriCevabi(Kategori kategori) {
+        return new KategoriCevabi(kategori.getId(), kategori.getName(), kategori.getDescription(),
+                kategori.getIconUrl(), kategori.isActive());
     }
 
-    public static CategorySummary toCategorySummary(Category category) {
-        return new CategorySummary(category.getId(), category.getName());
+    public static KategoriOzeti kategoriOzeti(Kategori kategori) {
+        return new KategoriOzeti(kategori.getId(), kategori.getName());
     }
 
-    public static ProviderResponse toProvider(ProviderProfile provider) {
-        User user = provider.getUser();
-        return new ProviderResponse(provider.getId(), user.getFirstName(), user.getLastName(), provider.getHeadline(),
-                provider.getPhotoUrl(), provider.getBio(), provider.getCity(), provider.getDistrict(),
-                provider.getExperienceYears(), provider.getAverageRating(), provider.getReviewCount(),
-                provider.isAvailable(),
-                provider.getCategories().stream()
-                        .filter(Category::isActive)
-                        .sorted(Comparator.comparing(Category::getName))
-                        .map(DtoMapper::toCategorySummary)
+    public static UstaCevabi ustaCevabi(Usta usta) {
+        Kullanici kullanici = usta.getUser();
+        return new UstaCevabi(usta.getId(), kullanici.getFirstName(), kullanici.getLastName(), usta.getHeadline(),
+                usta.getPhotoUrl(), usta.getBio(), usta.getCity(), usta.getDistrict(),
+                usta.getExperienceYears(), usta.getAverageRating(), usta.getReviewCount(),
+                usta.isAvailable(),
+                usta.getCategories().stream()
+                        .filter(Kategori::isActive)
+                        .sorted(Comparator.comparing(Kategori::getName))
+                        .map(DtoMapper::kategoriOzeti)
                         .toList());
     }
 
-    public static AdminProviderResponse toAdminProvider(ProviderProfile provider) {
-        User user = provider.getUser();
-        return new AdminProviderResponse(toProvider(provider), user.getId(), user.getEmail(), user.getPhone(),
-                provider.isApproved(), user.isEnabled(), provider.getCreatedAt());
+    public static AdminUstaCevabi adminUstaCevabi(Usta usta) {
+        Kullanici kullanici = usta.getUser();
+        return new AdminUstaCevabi(ustaCevabi(usta), kullanici.getId(), kullanici.getEmail(), kullanici.getPhone(),
+                usta.isApproved(), kullanici.isEnabled(), usta.getCreatedAt());
     }
 
-    public static ReviewResponse toReview(Review review) {
-        User customer = review.getCustomer();
-        return new ReviewResponse(review.getId(), review.getBooking().getId(), review.getRating(), review.getComment(),
-                shortName(customer), review.getCreatedAt());
+    public static YorumCevabi yorumCevabi(Yorum yorum) {
+        Kullanici musteri = yorum.getCustomer();
+        return new YorumCevabi(yorum.getId(), yorum.getBooking().getId(), yorum.getRating(), yorum.getComment(),
+                kisaAd(musteri), yorum.getCreatedAt());
     }
 
-    public static BookingResponse toBooking(Booking booking, Viewer viewer, boolean reviewed) {
-        boolean contactVisible = viewer == Viewer.ADMIN || CONTACT_VISIBLE.contains(booking.getStatus());
-        ProviderProfile provider = booking.getProvider();
-        User providerUser = provider.getUser();
-        User customer = booking.getCustomer();
+    public static RandevuCevabi randevuCevabi(Randevu randevu, Viewer viewer, boolean reviewed) {
+        boolean contactVisible = viewer == Viewer.ADMIN || CONTACT_VISIBLE.contains(randevu.getStatus());
+        Usta usta = randevu.getProvider();
+        Kullanici providerUser = usta.getUser();
+        Kullanici musteri = randevu.getCustomer();
 
-        BookingResponse.Party providerParty = new BookingResponse.Party(provider.getId(), fullName(providerUser),
-                provider.getHeadline(), provider.getPhotoUrl(),
+        RandevuCevabi.Party providerParty = new RandevuCevabi.Party(usta.getId(), tamAd(providerUser),
+                usta.getHeadline(), usta.getPhotoUrl(),
                 viewer == Viewer.PROVIDER || contactVisible ? providerUser.getPhone() : null);
 
-        BookingResponse.Party customerParty = new BookingResponse.Party(customer.getId(),
-                viewer == Viewer.CUSTOMER || contactVisible ? fullName(customer) : shortName(customer), null, null,
-                viewer == Viewer.CUSTOMER || contactVisible ? customer.getPhone() : null);
+        RandevuCevabi.Party customerParty = new RandevuCevabi.Party(musteri.getId(),
+                viewer == Viewer.CUSTOMER || contactVisible ? tamAd(musteri) : kisaAd(musteri), null, null,
+                viewer == Viewer.CUSTOMER || contactVisible ? musteri.getPhone() : null);
 
-        BookingResponse.Address address = new BookingResponse.Address(booking.getAddressCity(), booking.getAddressDistrict(),
-                viewer == Viewer.CUSTOMER || contactVisible ? booking.getAddressLine() : null);
+        RandevuCevabi.Address adres = new RandevuCevabi.Address(randevu.getAddressCity(), randevu.getAddressDistrict(),
+                viewer == Viewer.CUSTOMER || contactVisible ? randevu.getAddressLine() : null);
 
-        return new BookingResponse(booking.getId(), booking.getStatus(), booking.getScheduledAt(), booking.getDescription(),
-                booking.getCancelReason(), booking.getCreatedAt(), booking.getCancelledAt(), booking.getCompletedAt(),
-                toCategorySummary(booking.getCategory()), providerParty, customerParty, address, reviewed,
-                toPaymentInfo(booking));
+        return new RandevuCevabi(randevu.getId(), randevu.getStatus(), randevu.getScheduledAt(), randevu.getDescription(),
+                randevu.getCancelReason(), randevu.getCreatedAt(), randevu.getCancelledAt(), randevu.getCompletedAt(),
+                kategoriOzeti(randevu.getCategory()), providerParty, customerParty, adres, reviewed,
+                odemeBilgisi(randevu));
     }
 
-    private static BookingResponse.PaymentInfo toPaymentInfo(Booking booking) {
-        List<BookingResponse.PriceItem> items = booking.getPriceItems().stream()
-                .map(item -> new BookingResponse.PriceItem(item.getDescription(), item.getAmount()))
+    private static RandevuCevabi.PaymentInfo odemeBilgisi(Randevu randevu) {
+        List<RandevuCevabi.PriceItem> kalemler = randevu.getPriceItems().stream()
+                .map(kalem -> new RandevuCevabi.PriceItem(kalem.getDescription(), kalem.getAmount()))
                 .toList();
-        return new BookingResponse.PaymentInfo(booking.getPaymentStatus(), booking.getDepositAmount(),
-                booking.getTotalAmount(), booking.remainingAmount(), items, booking.getChargeDueAt(),
-                booking.getPaidAt(), booking.getPaymentNote(), booking.getCardToken() != null);
+        return new RandevuCevabi.PaymentInfo(randevu.getPaymentStatus(), randevu.getDepositAmount(),
+                randevu.getTotalAmount(), randevu.kalanTutar(), kalemler, randevu.getChargeDueAt(),
+                randevu.getPaidAt(), randevu.getPaymentNote(), randevu.getCardToken() != null);
     }
 
-    private static String fullName(User user) {
-        return user.getFirstName() + " " + user.getLastName();
+    private static String tamAd(Kullanici kullanici) {
+        return kullanici.getFirstName() + " " + kullanici.getLastName();
     }
 
-    public static String shortName(User user) {
-        String last = user.getLastName();
+    public static String kisaAd(Kullanici kullanici) {
+        String last = kullanici.getLastName();
         String initial = last == null || last.isBlank() ? "" : " " + last.substring(0, 1).toUpperCase(Locale.forLanguageTag("tr")) + ".";
-        return user.getFirstName() + initial;
+        return kullanici.getFirstName() + initial;
     }
 }

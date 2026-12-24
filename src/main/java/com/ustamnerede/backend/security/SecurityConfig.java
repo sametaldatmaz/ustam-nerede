@@ -32,7 +32,7 @@ public class SecurityConfig {
     static final String ISSUER = "ustam-nerede";
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JsonSecurityErrorHandler errorHandler)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, GuvenlikHataYakalayici errorHandler)
             throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -52,9 +52,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/gizlilik.html", "/hesap-silme.html", "/sayfa.css",
                                 "/actuator/health").permitAll()
                         .requestMatchers("/error").permitAll()
-                        .requestMatchers(request -> HttpMethod.GET.matches(request.getMethod())
-                                && !request.getRequestURI().startsWith("/api/")
-                                && !request.getRequestURI().startsWith("/actuator")).permitAll()
+                        .requestMatchers(istek -> HttpMethod.GET.matches(istek.getMethod())
+                                && !istek.getRequestURI().startsWith("/api/")
+                                && !istek.getRequestURI().startsWith("/actuator")).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
@@ -72,8 +72,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecretKey jwtSigningKey(AppProperties properties) {
-        String secret = properties.jwt().secret();
+    public SecretKey jwtSigningKey(AppProperties ayarlar) {
+        String secret = ayarlar.jwt().secret();
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalStateException(
                     "app.jwt.secret en az 32 karakter olmalı (JWT_SECRET ortam değişkeni veya config/application.yml).");

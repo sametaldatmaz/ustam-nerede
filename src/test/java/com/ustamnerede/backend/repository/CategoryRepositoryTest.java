@@ -1,6 +1,6 @@
 package com.ustamnerede.backend.repository;
 
-import com.ustamnerede.backend.entity.Category;
+import com.ustamnerede.backend.entity.Kategori;
 import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,34 +11,34 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CategoryRepositoryTest extends RepositoryTestSupport {
 
     @Autowired
-    private CategoryRepository categoryRepository;
+    private KategoriRepository kategoriRepository;
 
     @Test
     void softDeletedCategoryIsHiddenButKept() {
-        Category plumbing = persistCategory("Test Tesisat");
-        Category deleted = persistCategory("Test Silinen");
+        Kategori plumbing = persistCategory("Test Tesisat");
+        Kategori deleted = persistCategory("Test Silinen");
         deleted.setActive(false);
         em.flush();
 
-        assertThat(categoryRepository.findAllByActiveTrueOrderByNameAsc())
+        assertThat(kategoriRepository.findAllByActiveTrueOrderByNameAsc())
                 .contains(plumbing)
                 .doesNotContain(deleted);
-        assertThat(categoryRepository.findByIdAndActiveTrue(deleted.getId())).isEmpty();
-        assertThat(categoryRepository.findById(deleted.getId())).isPresent();
+        assertThat(kategoriRepository.findByIdAndActiveTrue(deleted.getId())).isEmpty();
+        assertThat(kategoriRepository.findById(deleted.getId())).isPresent();
     }
 
     @Test
     void checksNameUniquenessIgnoringCaseWithTurkishLetters() {
-        Category electric = persistCategory("Test Elektrik");
-        Category construction = persistCategory("Test İnşaat");
+        Kategori electric = persistCategory("Test Elektrik");
+        Kategori construction = persistCategory("Test İnşaat");
         em.flush();
 
-        assertThat(categoryRepository.existsByName("test elektrik")).isTrue();
-        assertThat(categoryRepository.existsByName("TEST ELEKTRİK")).isTrue();
-        assertThat(categoryRepository.existsByName("test inşaat")).isTrue();
-        assertThat(categoryRepository.existsByName("Test Boya")).isFalse();
-        assertThat(categoryRepository.existsByNameAndIdNot("Test Elektrik", electric.getId())).isFalse();
-        assertThat(categoryRepository.existsByNameAndIdNot("Test Elektrik", construction.getId())).isTrue();
+        assertThat(kategoriRepository.existsByName("test elektrik")).isTrue();
+        assertThat(kategoriRepository.existsByName("TEST ELEKTRİK")).isTrue();
+        assertThat(kategoriRepository.existsByName("test inşaat")).isTrue();
+        assertThat(kategoriRepository.existsByName("Test Boya")).isFalse();
+        assertThat(kategoriRepository.existsByNameAndIdNot("Test Elektrik", electric.getId())).isFalse();
+        assertThat(kategoriRepository.existsByNameAndIdNot("Test Elektrik", construction.getId())).isTrue();
     }
 
     @Test
