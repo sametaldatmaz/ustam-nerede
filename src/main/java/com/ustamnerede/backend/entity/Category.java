@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "categories")
+@Table(name = "kategoriler")
 public class Category extends BaseEntity {
 
     @Column(nullable = false, unique = true, length = 60)

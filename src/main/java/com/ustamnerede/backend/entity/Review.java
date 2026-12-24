@@ -15,7 +15,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "reviews")
+@Table(name = "yorumlar")
 public class Review extends BaseEntity {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)

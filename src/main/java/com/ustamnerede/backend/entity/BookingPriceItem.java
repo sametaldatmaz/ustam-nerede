@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "booking_price_items")
+@Table(name = "randevu_ucret_kalemleri")
 public class BookingPriceItem extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -21,7 +21,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "provider_profiles")
+@Table(name = "ustalar")
 public class ProviderProfile extends BaseEntity {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
@@ -61,7 +61,7 @@ public class ProviderProfile extends BaseEntity {
     @BatchSize(size = 50)
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
-            name = "provider_categories",
+            name = "usta_kategorileri",
             joinColumns = @JoinColumn(name = "provider_id"),
             inverseJoinColumns = @JoinColumn(name = "category_id"))
     private Set<Category> categories = new HashSet<>();

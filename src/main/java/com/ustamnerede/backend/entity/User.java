@@ -16,7 +16,7 @@ import org.hibernate.type.SqlTypes;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "users")
+@Table(name = "kullanicilar")
 public class User extends BaseEntity {
 
     @Column(name = "first_name", nullable = false, length = 50)

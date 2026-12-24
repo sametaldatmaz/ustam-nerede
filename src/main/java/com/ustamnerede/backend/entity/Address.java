@@ -14,7 +14,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "addresses")
+@Table(name = "adresler")
 public class Address extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

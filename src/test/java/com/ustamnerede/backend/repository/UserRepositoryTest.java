@@ -55,7 +55,7 @@ class UserRepositoryTest extends RepositoryTestSupport {
         em.flush();
 
         assertThatThrownBy(() -> em.getEntityManager()
-                .createNativeQuery("update users set role = 'SUPERUSER' where id = :id")
+                .createNativeQuery("update kullanicilar set role = 'SUPERUSER' where id = :id")
                 .setParameter("id", user.getId())
                 .executeUpdate())
                 .isInstanceOf(PersistenceException.class);

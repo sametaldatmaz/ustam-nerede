@@ -31,7 +31,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "bookings")
+@Table(name = "randevular")
 public class Booking extends BaseEntity {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name = "provider_photos")
+@Table(name = "usta_fotograflari")
 public class ProviderPhoto {
 
     @Id

@@ -34,7 +34,7 @@ class UstamNeredeBackendApplicationTests {
                 "select table_name from information_schema.tables where table_schema = database()", String.class);
 
         assertThat(tables).extracting(String::toLowerCase).contains(
-                "users", "provider_profiles", "categories", "provider_categories",
-                "addresses", "bookings", "reviews");
+                "kullanicilar", "ustalar", "kategoriler", "usta_kategorileri", "adresler", "randevular",
+                "randevu_ucret_kalemleri", "odemeler", "yorumlar", "usta_basvurulari", "usta_belgeleri", "usta_fotograflari");
     }
 }

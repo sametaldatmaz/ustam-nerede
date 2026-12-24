@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name = "provider_applications")
+@Table(name = "usta_basvurulari")
 public class ProviderApplication {
 
     @Id
