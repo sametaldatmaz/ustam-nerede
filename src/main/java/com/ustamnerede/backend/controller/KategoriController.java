@@ -26,8 +26,8 @@ public class KategoriController {
     private final KategoriService kategoriService;
 
     @GetMapping
-    public List<KategoriCevabi> kategoriler() {
-        return kategoriService.kategoriler();
+    public List<KategoriCevabi> hizmetler() {
+        return kategoriService.hizmetler();
     }
 
     @PostMapping
@@ -39,7 +39,7 @@ public class KategoriController {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public KategoriCevabi kategoriGuncelle(@PathVariable Long id, @Valid @RequestBody KategoriIstegi istek) {
-        return kategoriService.kategoriGuncelle(id, istek);
+    public KategoriCevabi kategoriyiGizleYayinla(@PathVariable Long id, @Valid @RequestBody KategoriIstegi istek) {
+        return kategoriService.kategoriyiGizleYayinla(id, istek);
     }
 }

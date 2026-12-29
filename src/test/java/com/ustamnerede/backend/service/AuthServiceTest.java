@@ -54,7 +54,7 @@ class AuthServiceTest {
 
     @Test
     void rejectsAdminRegistration() {
-        assertThatThrownBy(() -> girisService.kayitOl(request(Rol.ADMIN, null)))
+        assertThatThrownBy(() -> girisService.uyeOl(request(Rol.ADMIN, null)))
                 .isInstanceOf(ApiHatasi.class)
                 .extracting(ex -> ((ApiHatasi) ex).getStatus())
                 .isEqualTo(HttpStatus.BAD_REQUEST);
@@ -66,7 +66,7 @@ class AuthServiceTest {
         when(kullaniciRepository.saveAndFlush(any(Kullanici.class))).thenAnswer(call -> call.getArgument(0));
         when(jwtService.tokenUret(any())).thenReturn(new JwtService.IssuedToken("token", Instant.now()));
 
-        girisService.kayitOl(request(Rol.CUSTOMER, null));
+        girisService.uyeOl(request(Rol.CUSTOMER, null));
 
         ArgumentCaptor<Kullanici> saved = ArgumentCaptor.forClass(Kullanici.class);
         verify(kullaniciRepository).saveAndFlush(saved.capture());
@@ -77,7 +77,7 @@ class AuthServiceTest {
 
     @Test
     void providerRegistrationRequiresCity() {
-        assertThatThrownBy(() -> girisService.kayitOl(request(Rol.PROVIDER, "  ")))
+        assertThatThrownBy(() -> girisService.uyeOl(request(Rol.PROVIDER, "  ")))
                 .isInstanceOf(ApiHatasi.class)
                 .hasMessageContaining("ili");
     }
@@ -86,7 +86,7 @@ class AuthServiceTest {
     void duplicateEmailIsRejected() {
         when(kullaniciRepository.existsByEmail("ali.yilmaz@ornek.com")).thenReturn(true);
 
-        assertThatThrownBy(() -> girisService.kayitOl(request(Rol.CUSTOMER, null)))
+        assertThatThrownBy(() -> girisService.uyeOl(request(Rol.CUSTOMER, null)))
                 .isInstanceOf(ApiHatasi.class)
                 .extracting(ex -> ((ApiHatasi) ex).getStatus())
                 .isEqualTo(HttpStatus.CONFLICT);

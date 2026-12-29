@@ -34,7 +34,7 @@ public interface UstaRepository extends JpaRepository<Usta, Long> {
             select p from Usta p
             where p.id = :id and p.approved = true and p.user.enabled = true
             """)
-    Optional<Usta> ustaGetir(@Param("id") Long id);
+    Optional<Usta> ustaIncele(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Usta p where p.id = :id")

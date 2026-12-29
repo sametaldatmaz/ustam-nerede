@@ -38,7 +38,7 @@
             <label for="kategoriAciklama">Açıklama</label>
             <input id="kategoriAciklama" name="description" maxlength="255">
         </div>
-        <button>Ekle</button>
+        <button>Kategori ekle</button>
     </form>
     <div class="tablo" id="kategoriler"></div>
 
@@ -82,12 +82,12 @@ function basvuruKutusu(kayit, dugmeler) {
 
 function onayDugmeleri(kayit) {
     const id = kayit.provider.profile.id;
-    return `<button class="yesil" onclick="ustaOnay(${id}, true)">Onayla</button>
+    return `<button class="yesil" onclick="ustaOnay(${id}, true)">Ustayı onayla</button>
         <details>
-            <summary>Reddet</summary>
+            <summary>Başvuruyu reddet</summary>
             <form onsubmit="basvuruReddet(event, ${id})">
                 <textarea name="sebep" rows="2" maxlength="500" placeholder="Ret sebebi (usta bunu görecek)" required></textarea>
-                <button class="kirmizi">Reddet</button>
+                <button class="kirmizi">Başvuruyu reddet</button>
             </form>
         </details>`;
 }
@@ -131,7 +131,7 @@ async function listele() {
         temizle(k.name),
         temizle(k.description),
         k.active ? "Yayında" : "Gizli",
-        `<button class="${k.active ? "gri" : "yesil"}" onclick="kategoriDurumu(${k.id}, ${!k.active})">${k.active ? "Gizle" : "Yayınla"}</button>`
+        `<button class="${k.active ? "gri" : "yesil"}" onclick="kategoriDurumu(${k.id}, ${!k.active})">${k.active ? "Kategoriyi gizle" : "Kategoriyi yayınla"}</button>`
     ])));
 
     goster("randevular", tablo(["No", "Müşteri", "Usta", "Tarih", "Durum", "Ödeme"], randevular.content.map(r => [

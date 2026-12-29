@@ -20,12 +20,12 @@ public class KategoriService {
     private final KategoriRepository kategoriRepository;
 
     @Transactional(readOnly = true)
-    public List<KategoriCevabi> kategoriler() {
-        return kategoriRepository.kategoriler().stream().map(DtoMapper::kategoriCevabi).toList();
+    public List<KategoriCevabi> hizmetler() {
+        return kategoriRepository.hizmetler().stream().map(DtoMapper::kategoriCevabi).toList();
     }
 
     @Transactional(readOnly = true)
-    public List<KategoriCevabi> tumKategoriler() {
+    public List<KategoriCevabi> hizmetKategorileri() {
         return kategoriRepository.findAll(Sort.by("name")).stream().map(DtoMapper::kategoriCevabi).toList();
     }
 
@@ -41,7 +41,7 @@ public class KategoriService {
     }
 
     @Transactional
-    public KategoriCevabi kategoriGuncelle(Long id, KategoriIstegi istek) {
+    public KategoriCevabi kategoriyiGizleYayinla(Long id, KategoriIstegi istek) {
         Kategori kategori = kategoriRepository.findById(id)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Kategori bulunamadı."));
         String name = istek.name().trim();

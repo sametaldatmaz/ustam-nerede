@@ -42,7 +42,7 @@ public class AdminService {
     private final AktifKullaniciService aktifKullaniciService;
 
     @Transactional(readOnly = true)
-    public AdminOzetCevabi ozet() {
+    public AdminOzetCevabi adminPaneli() {
         Map<RandevuDurumu, Long> byStatus = new EnumMap<>(RandevuDurumu.class);
         for (RandevuDurumu durum : RandevuDurumu.values()) {
             byStatus.put(durum, 0L);
@@ -57,7 +57,7 @@ public class AdminService {
                 ustaRepository.countByApprovedFalse(),
                 randevuRepository.count(),
                 byStatus,
-                kategoriRepository.kategoriler().size(),
+                kategoriRepository.hizmetler().size(),
                 yorumRepository.count());
     }
 
@@ -67,7 +67,7 @@ public class AdminService {
     }
 
     @Transactional
-    public KullaniciCevabi kullaniciAktiflikDegistir(Long kullaniciId, boolean aktif) {
+    public KullaniciCevabi hesabiAcKapat(Long kullaniciId, boolean aktif) {
         Kullanici kullanici = kullaniciRepository.findById(kullaniciId).orElseThrow(() -> ApiHatasi.bulunamadi("Kullanıcı bulunamadı."));
         if (kullanici.getId().equals(aktifKullaniciService.aktifKullaniciId())) {
             throw ApiHatasi.gecersizIstek("Kendi hesabınızı devre dışı bırakamazsınız.");
@@ -85,7 +85,7 @@ public class AdminService {
     }
 
     @Transactional
-    public AdminUstaCevabi ustaOnayla(Long ustaId, boolean onayli) {
+    public AdminUstaCevabi ustayiOnayla(Long ustaId, boolean onayli) {
         Usta usta = ustaRepository.findById(ustaId)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı."));
         usta.setApproved(onayli);

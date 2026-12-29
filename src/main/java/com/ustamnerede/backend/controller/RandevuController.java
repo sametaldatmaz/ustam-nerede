@@ -2,7 +2,7 @@ package com.ustamnerede.backend.controller;
 
 import com.ustamnerede.backend.dto.request.RandevuIptalIstegi;
 import com.ustamnerede.backend.dto.request.RandevuOlusturmaIstegi;
-import com.ustamnerede.backend.dto.request.RandevuDurumIstegi;
+import com.ustamnerede.backend.dto.request.IsiTamamlaIstegi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
 import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.entity.enums.RandevuDurumu;
@@ -31,8 +31,8 @@ public class RandevuController {
     @PostMapping
     @PreAuthorize("hasRole('CUSTOMER')")
     @ResponseStatus(HttpStatus.CREATED)
-    public RandevuCevabi randevuOlustur(@Valid @RequestBody RandevuOlusturmaIstegi istek) {
-        return randevuService.randevuOlustur(istek);
+    public RandevuCevabi randevuAl(@Valid @RequestBody RandevuOlusturmaIstegi istek) {
+        return randevuService.randevuAl(istek);
     }
 
     @GetMapping("/my")
@@ -43,8 +43,8 @@ public class RandevuController {
 
     @GetMapping("/provider")
     @PreAuthorize("hasRole('PROVIDER')")
-    public ListeCevabi<RandevuCevabi> ustaRandevulari(@RequestParam(required = false) RandevuDurumu status) {
-        return randevuService.ustaRandevulari(status);
+    public ListeCevabi<RandevuCevabi> ustaPaneli(@RequestParam(required = false) RandevuDurumu status) {
+        return randevuService.ustaPaneli(status);
     }
 
     @GetMapping("/{id}")
@@ -52,15 +52,27 @@ public class RandevuController {
         return randevuService.randevuGetir(id);
     }
 
-    @PutMapping("/{id}/status")
+    @PutMapping("/{id}/approve")
     @PreAuthorize("hasRole('PROVIDER')")
-    public RandevuCevabi durumGuncelle(@PathVariable Long id, @Valid @RequestBody RandevuDurumIstegi istek) {
-        return randevuService.durumGuncelle(id, istek);
+    public RandevuCevabi randevuyuOnayla(@PathVariable Long id) {
+        return randevuService.randevuyuOnayla(id);
+    }
+
+    @PutMapping("/{id}/reject")
+    @PreAuthorize("hasRole('PROVIDER')")
+    public RandevuCevabi randevuyuReddet(@PathVariable Long id, @Valid @RequestBody RandevuIptalIstegi istek) {
+        return randevuService.randevuyuReddet(id, istek.reason());
+    }
+
+    @PutMapping("/{id}/complete")
+    @PreAuthorize("hasRole('PROVIDER')")
+    public RandevuCevabi isiTamamla(@PathVariable Long id, @Valid @RequestBody IsiTamamlaIstegi istek) {
+        return randevuService.isiTamamla(id, istek.items());
     }
 
     @PutMapping("/{id}/cancel")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public RandevuCevabi iptalEt(@PathVariable Long id, @Valid @RequestBody(required = false) RandevuIptalIstegi istek) {
-        return randevuService.iptalEt(id, istek);
+    public RandevuCevabi randevuyuIptalEt(@PathVariable Long id, @Valid @RequestBody(required = false) RandevuIptalIstegi istek) {
+        return randevuService.randevuyuIptalEt(id, istek);
     }
 }

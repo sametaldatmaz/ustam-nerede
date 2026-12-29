@@ -38,20 +38,20 @@ public class OdemeController {
 
     @PostMapping("/bookings/{id}/deposit")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public OdemeBaslatmaCevabi kaporaOde(@PathVariable Long id, HttpServletRequest istek) {
-        return odemeService.kaporaOde(id, istemciBilgisi(istek));
+    public OdemeBaslatmaCevabi kaporayiOde(@PathVariable Long id, HttpServletRequest istek) {
+        return odemeService.kaporayiOde(id, istemciBilgisi(istek));
     }
 
     @PostMapping("/bookings/{id}/remaining")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public OdemeBaslatmaCevabi kalaniOde(@PathVariable Long id, HttpServletRequest istek) {
-        return odemeService.kalaniOde(id, istemciBilgisi(istek));
+    public OdemeBaslatmaCevabi kalanTutariOde(@PathVariable Long id, HttpServletRequest istek) {
+        return odemeService.kalanTutariOde(id, istemciBilgisi(istek));
     }
 
     @PostMapping("/bookings/{id}/approve")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public RandevuCevabi ucretiOnayla(@PathVariable Long id) {
-        return odemeService.ucretiOnayla(id);
+    public RandevuCevabi onaylaVeOde(@PathVariable Long id) {
+        return odemeService.onaylaVeOde(id);
     }
 
     @PostMapping("/bookings/{id}/dispute")

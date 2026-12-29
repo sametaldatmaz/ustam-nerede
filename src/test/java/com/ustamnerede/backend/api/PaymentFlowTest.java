@@ -118,7 +118,7 @@ class PaymentFlowTest {
                 .andExpect(jsonPath("$.payment.status").value("DEPOSIT_PENDING"))
                 .andExpect(jsonPath("$.payment.depositAmount").value(100.0));
 
-        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"CONFIRMED\"}")
+        perform(put("/api/bookings/" + id + "/approve"), usta.token, "{}")
                 .andExpect(status().isConflict());
     }
 
@@ -186,8 +186,8 @@ class PaymentFlowTest {
     @Test
     void earlyCompletionIsAllowedButAutoChargeWaitsForAppointmentTime() throws Exception {
         long id = paidAndConfirmed();
-        perform(put("/api/bookings/" + id + "/status"), usta.token,
-                "{\"status\":\"COMPLETED\",\"items\":[{\"description\":\"İşçilik\",\"amount\":300}]}")
+        perform(put("/api/bookings/" + id + "/complete"), usta.token,
+                "{\"items\":[{\"description\":\"İşçilik\",\"amount\":300}]}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.payment.status").value("AWAITING_APPROVAL"))
@@ -204,11 +204,11 @@ class PaymentFlowTest {
     void completingWithoutPriceOrBelowDepositIsRejected() throws Exception {
         long id = paidAndConfirmed();
         moveBookingToPast(id);
-        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"COMPLETED\"}")
+        perform(put("/api/bookings/" + id + "/complete"), usta.token, "{}")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.fieldErrors.items").exists());
-        perform(put("/api/bookings/" + id + "/status"), usta.token,
-                "{\"status\":\"COMPLETED\",\"items\":[{\"description\":\"İşçilik\",\"amount\":50}]}")
+        perform(put("/api/bookings/" + id + "/complete"), usta.token,
+                "{\"items\":[{\"description\":\"İşçilik\",\"amount\":50}]}")
                 .andExpect(status().isBadRequest());
     }
 
@@ -270,7 +270,7 @@ class PaymentFlowTest {
     void rejectingPaidBookingRefundsDeposit() throws Exception {
         long id = createBooking(futureSlot(3));
         payDeposit(id);
-        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"REJECTED\",\"reason\":\"Müsait değilim\"}")
+        perform(put("/api/bookings/" + id + "/reject"), usta.token, "{\"reason\":\"Müsait değilim\"}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.payment.status").value("REFUNDED"));
         assertThat(odemeSaglayici.refunded).hasSize(1);
@@ -287,7 +287,7 @@ class PaymentFlowTest {
     private long paidAndConfirmed() throws Exception {
         long id = createBooking(futureSlot(3));
         payDeposit(id);
-        perform(put("/api/bookings/" + id + "/status"), usta.token, "{\"status\":\"CONFIRMED\"}")
+        perform(put("/api/bookings/" + id + "/approve"), usta.token, "{}")
                 .andExpect(status().isOk());
         return id;
     }
@@ -295,8 +295,8 @@ class PaymentFlowTest {
     private long paidAndCompleted(String itemsJson) throws Exception {
         long id = paidAndConfirmed();
         moveBookingToPast(id);
-        perform(put("/api/bookings/" + id + "/status"), usta.token,
-                "{\"status\":\"COMPLETED\",\"items\":" + itemsJson + "}")
+        perform(put("/api/bookings/" + id + "/complete"), usta.token,
+                "{\"items\":" + itemsJson + "}")
                 .andExpect(status().isOk());
         return id;
     }

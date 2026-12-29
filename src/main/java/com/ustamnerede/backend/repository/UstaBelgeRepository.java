@@ -13,7 +13,7 @@ import java.util.Optional;
 public interface UstaBelgeRepository extends JpaRepository<UstaBelgesi, Long> {
 
     @Query("select b from UstaBelgesi b where b.providerId = :ustaId and b.type = :tur")
-    Optional<UstaBelgesi> belgeGetir(@Param("ustaId") Long ustaId, @Param("tur") BelgeTuru tur);
+    Optional<UstaBelgesi> belgeyiAc(@Param("ustaId") Long ustaId, @Param("tur") BelgeTuru tur);
 
     boolean existsByProviderIdAndType(Long ustaId, BelgeTuru tur);
 

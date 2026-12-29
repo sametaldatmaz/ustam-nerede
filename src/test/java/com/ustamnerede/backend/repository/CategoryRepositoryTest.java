@@ -20,7 +20,7 @@ class CategoryRepositoryTest extends RepositoryTestSupport {
         deleted.setActive(false);
         em.flush();
 
-        assertThat(kategoriRepository.kategoriler())
+        assertThat(kategoriRepository.hizmetler())
                 .contains(plumbing)
                 .doesNotContain(deleted);
         assertThat(kategoriRepository.findById(deleted.getId())).isPresent();

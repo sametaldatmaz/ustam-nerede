@@ -9,7 +9,7 @@ import java.util.List;
 public interface KategoriRepository extends JpaRepository<Kategori, Long> {
 
     @Query("select k from Kategori k where k.active = true order by k.name")
-    List<Kategori> kategoriler();
+    List<Kategori> hizmetler();
 
     boolean existsByName(String name);
 

@@ -32,7 +32,7 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
               and (:durum is null or b.status = :durum)
             order by b.scheduledAt desc, b.id desc
             """)
-    List<Randevu> ustaRandevulari(@Param("ustaId") Long ustaId, @Param("durum") RandevuDurumu durum);
+    List<Randevu> ustaPaneli(@Param("ustaId") Long ustaId, @Param("durum") RandevuDurumu durum);
 
     @Query("""
             select count(b) > 0 from Randevu b

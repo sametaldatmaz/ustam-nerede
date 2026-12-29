@@ -33,7 +33,7 @@ public class YorumService {
     private final IcerikDenetleyici icerikDenetleyici;
 
     @Transactional
-    public YorumCevabi yorumYap(YorumIstegi istek) {
+    public YorumCevabi yorumuGonder(YorumIstegi istek) {
         Kullanici musteri = aktifKullaniciService.kullaniciGetir();
         Randevu randevu = randevuRepository.randevuGetir(istek.bookingId())
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Randevu bulunamadı."));

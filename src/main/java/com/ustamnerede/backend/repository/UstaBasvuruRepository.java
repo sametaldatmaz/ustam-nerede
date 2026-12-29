@@ -17,5 +17,5 @@ public interface UstaBasvuruRepository extends JpaRepository<UstaBasvurusu, Long
               and a.reviewNote is null
             order by a.submittedAt
             """)
-    List<UstaBasvurusu> basvurular();
+    List<UstaBasvurusu> yeniUstaBasvurulari();
 }

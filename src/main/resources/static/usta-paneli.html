@@ -39,8 +39,8 @@ function dugmeler(r) {
     const odeme = r.payment ? r.payment.status : "";
     if (r.status === "PENDING") {
         const bekliyor = odeme === "DEPOSIT_PENDING";
-        return `<button class="yesil" onclick="durumDegistir(${r.id}, 'CONFIRMED')" ${bekliyor ? "disabled" : ""}>Onayla</button>
-            <button class="kirmizi" onclick="durumDegistir(${r.id}, 'REJECTED')">Reddet</button>
+        return `<button class="yesil" onclick="randevuIslemi(${r.id}, 'approve')" ${bekliyor ? "disabled" : ""}>Randevuyu onayla</button>
+            <button class="kirmizi" onclick="randevuIslemi(${r.id}, 'reject')">Randevuyu reddet</button>
             ${bekliyor ? '<p class="soluk">Müşterinin kaporayı ödemesi bekleniyor.</p>' : ""}`;
     }
     if (r.status === "CONFIRMED" && odeme === "DEPOSIT_PAID") {
@@ -50,12 +50,12 @@ function dugmeler(r) {
                     <label>İşçilik (TL) <input name="iscilik" type="number" min="1" step="0.01" required></label>
                     <label>Malzeme (TL, varsa) <input name="malzeme" type="number" min="1" step="0.01"></label>
                     <p class="soluk">Kapora (${para(r.payment.depositAmount)}) toplamdan düşülür.</p>
-                    <button>Ücreti gönder</button>
+                    <button>İşi tamamla</button>
                 </form>
             </details>`;
     }
     if (r.status === "CONFIRMED") {
-        return `<button onclick="durumDegistir(${r.id}, 'COMPLETED')">Tamamlandı</button>`;
+        return `<button onclick="randevuIslemi(${r.id}, 'complete')">İşi tamamla</button>`;
     }
     return "";
 }
@@ -67,10 +67,10 @@ async function listele() {
         || "<p>Bu listede randevu yok.</p>");
 }
 
-function durumDegistir(id, durum) {
-    if (durum === "REJECTED" && !confirm("Randevu reddedilsin mi?")) return;
+function randevuIslemi(id, islem) {
+    if (islem === "reject" && !confirm("Randevu reddedilsin mi?")) return;
     calistir(async () => {
-        await api("PUT", "/bookings/" + id + "/status", { status: durum });
+        await api("PUT", "/bookings/" + id + "/" + islem, {});
         await listele();
         mesaj("Randevu güncellendi.");
     });
@@ -82,7 +82,7 @@ function ucretGir(olay, id) {
     const kalemler = [{ description: "İşçilik", amount: Number(form.iscilik.value) }];
     if (form.malzeme.value) kalemler.push({ description: "Malzeme", amount: Number(form.malzeme.value) });
     calistir(async () => {
-        await api("PUT", "/bookings/" + id + "/status", { status: "COMPLETED", items: kalemler });
+        await api("PUT", "/bookings/" + id + "/complete", { items: kalemler });
         await listele();
         mesaj("Ücret müşteriye gönderildi.");
     });

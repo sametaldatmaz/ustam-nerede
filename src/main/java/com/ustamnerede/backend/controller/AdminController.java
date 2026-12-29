@@ -43,8 +43,8 @@ public class AdminController {
     private final OdemeService odemeService;
 
     @GetMapping("/stats")
-    public AdminOzetCevabi ozet() {
-        return adminService.ozet();
+    public AdminOzetCevabi adminPaneli() {
+        return adminService.adminPaneli();
     }
 
     @GetMapping("/users")
@@ -53,8 +53,8 @@ public class AdminController {
     }
 
     @PutMapping("/users/{id}/enabled")
-    public KullaniciCevabi kullaniciAktiflikDegistir(@PathVariable Long id, @Valid @RequestBody AdminOnayIstegi istek) {
-        return adminService.kullaniciAktiflikDegistir(id, istek.value());
+    public KullaniciCevabi hesabiAcKapat(@PathVariable Long id, @Valid @RequestBody AdminOnayIstegi istek) {
+        return adminService.hesabiAcKapat(id, istek.value());
     }
 
     @GetMapping("/providers")
@@ -63,29 +63,29 @@ public class AdminController {
     }
 
     @PutMapping("/providers/{id}/approval")
-    public AdminUstaCevabi ustaOnayla(@PathVariable Long id, @Valid @RequestBody AdminOnayIstegi istek) {
-        return adminService.ustaOnayla(id, istek.value());
+    public AdminUstaCevabi ustayiOnayla(@PathVariable Long id, @Valid @RequestBody AdminOnayIstegi istek) {
+        return adminService.ustayiOnayla(id, istek.value());
     }
 
     @GetMapping("/applications")
-    public ListeCevabi<AdminBasvuruCevabi> basvurular() {
-        return basvuruService.basvurular();
+    public ListeCevabi<AdminBasvuruCevabi> yeniUstaBasvurulari() {
+        return basvuruService.yeniUstaBasvurulari();
     }
 
     @GetMapping("/providers/{id}/application")
-    public AdminBasvuruCevabi basvuruGetir(@PathVariable Long id) {
-        return basvuruService.basvuruGetir(id);
+    public AdminBasvuruCevabi bilgiVeBelgeler(@PathVariable Long id) {
+        return basvuruService.bilgiVeBelgeler(id);
     }
 
     @PutMapping("/providers/{id}/rejection")
-    public AdminBasvuruCevabi basvuruReddet(@PathVariable Long id,
+    public AdminBasvuruCevabi basvuruyuReddet(@PathVariable Long id,
                                                       @Valid @RequestBody BasvuruRetIstegi istek) {
-        return basvuruService.basvuruReddet(id, istek.reason());
+        return basvuruService.basvuruyuReddet(id, istek.reason());
     }
 
     @GetMapping("/providers/{id}/documents/{type}")
-    public ResponseEntity<byte[]> belgeGetir(@PathVariable Long id, @PathVariable BelgeTuru type) {
-        UstaBelgesi belge = basvuruService.belgeGetir(id, type);
+    public ResponseEntity<byte[]> belgeyiAc(@PathVariable Long id, @PathVariable BelgeTuru type) {
+        UstaBelgesi belge = basvuruService.belgeyiAc(id, type);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(belge.getContentType()))
                 .body(belge.getData());
@@ -102,12 +102,12 @@ public class AdminController {
     }
 
     @PostMapping("/payments/bookings/{id}/resolve")
-    public RandevuCevabi itirazCoz(@PathVariable Long id, @Valid @RequestBody AdminOdemeCozumIstegi istek) {
-        return odemeService.itirazCoz(id, istek.items());
+    public RandevuCevabi ucretiOnaylaVeTahsilEt(@PathVariable Long id, @Valid @RequestBody AdminOdemeCozumIstegi istek) {
+        return odemeService.ucretiOnaylaVeTahsilEt(id, istek.items());
     }
 
     @GetMapping("/categories")
-    public List<KategoriCevabi> tumKategoriler() {
-        return kategoriService.tumKategoriler();
+    public List<KategoriCevabi> hizmetKategorileri() {
+        return kategoriService.hizmetKategorileri();
     }
 }

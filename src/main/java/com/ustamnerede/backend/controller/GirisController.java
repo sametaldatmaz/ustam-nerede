@@ -28,8 +28,8 @@ public class GirisController {
 
     @PostMapping("/api/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public GirisCevabi kayitOl(@Valid @RequestBody KayitIstegi istek) {
-        return girisService.kayitOl(istek);
+    public GirisCevabi uyeOl(@Valid @RequestBody KayitIstegi istek) {
+        return girisService.uyeOl(istek);
     }
 
     @PostMapping("/api/auth/login")
@@ -38,13 +38,13 @@ public class GirisController {
     }
 
     @GetMapping("/api/users/me")
-    public KullaniciCevabi bilgilerim() {
-        return girisService.bilgilerim();
+    public KullaniciCevabi profilim() {
+        return girisService.profilim();
     }
 
     @PutMapping("/api/users/me")
-    public KullaniciCevabi bilgilerimiGuncelle(@Valid @RequestBody HesapGuncellemeIstegi istek) {
-        return girisService.bilgilerimiGuncelle(istek);
+    public KullaniciCevabi profilimiKaydet(@Valid @RequestBody HesapGuncellemeIstegi istek) {
+        return girisService.profilimiKaydet(istek);
     }
 
     @DeleteMapping("/api/users/me")

@@ -46,7 +46,7 @@ public class UstaBasvuruService {
     }
 
     @Transactional
-    public UstaBasvuruCevabi basvuruGonder(UstaBasvuruIstegi istek) {
+    public UstaBasvuruCevabi basvuruyuGonder(UstaBasvuruIstegi istek) {
         Usta profil = duzenlenebilirProfil();
         if (!belgeRepository.existsByProviderIdAndType(profil.getId(), BelgeTuru.MASTERY_CERTIFICATE)) {
             throw ApiHatasi.gecersizIstek("Ustalık belgenizi yükleyin.");
@@ -75,7 +75,7 @@ public class UstaBasvuruService {
         if (veri.length > EN_BUYUK_BELGE) {
             throw ApiHatasi.gecersizIstek("Belge en fazla 900 KB olabilir.");
         }
-        UstaBelgesi belge = belgeRepository.belgeGetir(profil.getId(), tur)
+        UstaBelgesi belge = belgeRepository.belgeyiAc(profil.getId(), tur)
                 .orElseGet(UstaBelgesi::new);
         belge.setProviderId(profil.getId());
         belge.setType(tur);
@@ -87,24 +87,24 @@ public class UstaBasvuruService {
     }
 
     @Transactional(readOnly = true)
-    public ListeCevabi<AdminBasvuruCevabi> basvurular() {
-        return ListeCevabi.of(basvuruRepository.basvurular(), basvuru -> adminCevabinaCevir(basvuru.getProvider()));
+    public ListeCevabi<AdminBasvuruCevabi> yeniUstaBasvurulari() {
+        return ListeCevabi.of(basvuruRepository.yeniUstaBasvurulari(), basvuru -> adminCevabinaCevir(basvuru.getProvider()));
     }
 
     @Transactional(readOnly = true)
-    public AdminBasvuruCevabi basvuruGetir(Long ustaId) {
+    public AdminBasvuruCevabi bilgiVeBelgeler(Long ustaId) {
         return adminCevabinaCevir(ustaRepository.findById(ustaId)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı.")));
     }
 
     @Transactional(readOnly = true)
-    public UstaBelgesi belgeGetir(Long ustaId, BelgeTuru tur) {
-        return belgeRepository.belgeGetir(ustaId, tur)
+    public UstaBelgesi belgeyiAc(Long ustaId, BelgeTuru tur) {
+        return belgeRepository.belgeyiAc(ustaId, tur)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Belge bulunamadı."));
     }
 
     @Transactional
-    public AdminBasvuruCevabi basvuruReddet(Long ustaId, String neden) {
+    public AdminBasvuruCevabi basvuruyuReddet(Long ustaId, String neden) {
         UstaBasvurusu basvuru = basvuruRepository.findById(ustaId)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Bu ustanın başvurusu yok."));
         basvuru.setReviewNote(neden.trim());

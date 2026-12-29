@@ -95,7 +95,7 @@ class BookingRepositoryTest extends RepositoryTestSupport {
 
         assertThat(randevuRepository.randevularim(musteri.getId()))
                 .containsExactly(mine).doesNotContain(notMine);
-        assertThat(randevuRepository.ustaRandevulari(usta.getId(), null))
+        assertThat(randevuRepository.ustaPaneli(usta.getId(), null))
                 .containsExactly(mine).doesNotContain(notMine);
     }
 
@@ -105,7 +105,7 @@ class BookingRepositoryTest extends RepositoryTestSupport {
         Randevu completed = persistBooking(musteri, usta, kategori, TEN_AM.minusDays(3), RandevuDurumu.COMPLETED);
         em.flush();
 
-        assertThat(randevuRepository.ustaRandevulari(
+        assertThat(randevuRepository.ustaPaneli(
                 usta.getId(), RandevuDurumu.COMPLETED))
                 .containsExactly(completed);
     }

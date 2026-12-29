@@ -43,7 +43,7 @@ public class GirisService {
     }
 
     @Transactional
-    public GirisCevabi kayitOl(KayitIstegi istek) {
+    public GirisCevabi uyeOl(KayitIstegi istek) {
         if (istek.role() == Rol.ADMIN) {
             throw ApiHatasi.gecersizIstek("role", "Yönetici hesabı kayıt yoluyla oluşturulamaz.");
         }
@@ -100,13 +100,13 @@ public class GirisService {
     }
 
     @Transactional(readOnly = true)
-    public KullaniciCevabi bilgilerim() {
+    public KullaniciCevabi profilim() {
         Kullanici kullanici = aktifKullaniciService.kullaniciGetir();
         return DtoMapper.kullaniciCevabi(kullanici, ustaIdBul(kullanici));
     }
 
     @Transactional
-    public KullaniciCevabi bilgilerimiGuncelle(HesapGuncellemeIstegi istek) {
+    public KullaniciCevabi profilimiKaydet(HesapGuncellemeIstegi istek) {
         Kullanici kullanici = aktifKullaniciService.kullaniciGetir();
         String telefon = GirdiDuzenleyici.telefonDuzenle(istek.phone());
         if (telefon != null && !telefon.equals(kullanici.getPhone()) && kullaniciRepository.existsByPhone(telefon)) {

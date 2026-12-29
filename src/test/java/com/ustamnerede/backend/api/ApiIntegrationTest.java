@@ -397,12 +397,12 @@ class ApiIntegrationTest {
         long randevuId = ((Number) JsonPath.read(created, "$.id")).longValue();
 
         perform(post("/api/reviews"), musteri, reviewJson(randevuId, 5, "Harika")).andExpect(status().isConflict());
-        perform(put("/api/bookings/" + randevuId + "/status"), musteri, "{\"status\":\"CONFIRMED\"}").andExpect(status().isForbidden());
-        perform(put("/api/bookings/" + randevuId + "/status"), usta.token, "{\"status\":\"COMPLETED\"}").andExpect(status().isConflict());
-        perform(put("/api/bookings/" + randevuId + "/status"), usta.token, "{\"status\":\"CONFIRMED\"}")
+        perform(put("/api/bookings/" + randevuId + "/approve"), musteri, "{}").andExpect(status().isForbidden());
+        perform(put("/api/bookings/" + randevuId + "/complete"), usta.token, "{}").andExpect(status().isConflict());
+        perform(put("/api/bookings/" + randevuId + "/approve"), usta.token, "{}")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.address.addressLine").value("Test Sok. No:1"));
-        perform(put("/api/bookings/" + randevuId + "/status"), usta.token, "{\"status\":\"COMPLETED\"}")
+        perform(put("/api/bookings/" + randevuId + "/complete"), usta.token, "{}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("COMPLETED"));
 
         perform(post("/api/reviews"), stranger, reviewJson(randevuId, 1, "Kötü")).andExpect(status().isForbidden());

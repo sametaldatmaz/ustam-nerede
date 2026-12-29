@@ -42,7 +42,7 @@ public class UstaService {
     }
 
     @Transactional(readOnly = true)
-    public UstaCevabi ustaGetir(Long id) {
+    public UstaCevabi ustaIncele(Long id) {
         return DtoMapper.ustaCevabi(listedekiUstayiBul(id));
     }
 
@@ -53,13 +53,13 @@ public class UstaService {
     }
 
     @Transactional(readOnly = true)
-    public UstaProfilCevabi profilim() {
+    public UstaProfilCevabi ustaProfilim() {
         Usta profil = aktifKullaniciService.ustaProfiliGetir();
         return new UstaProfilCevabi(DtoMapper.ustaCevabi(profil), profil.isApproved());
     }
 
     @Transactional
-    public UstaProfilCevabi profilimiGuncelle(UstaProfilIstegi istek) {
+    public UstaProfilCevabi ustaProfilimiKaydet(UstaProfilIstegi istek) {
         Usta profil = aktifKullaniciService.ustaProfiliGetir();
 
         List<Kategori> kategoriler = kategoriRepository.findAllById(istek.categoryIds());
@@ -97,7 +97,7 @@ public class UstaService {
     }
 
     @Transactional
-    public UstaProfilCevabi fotografSil() {
+    public UstaProfilCevabi fotografiKaldir() {
         Usta profil = aktifKullaniciService.ustaProfiliGetir();
         fotografRepository.deleteById(profil.getId());
         profil.setPhotoUrl(null);
@@ -112,7 +112,7 @@ public class UstaService {
     }
 
     private Usta listedekiUstayiBul(Long id) {
-        return ustaRepository.ustaGetir(id).orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı."));
+        return ustaRepository.ustaIncele(id).orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı."));
     }
 
     private static String fotografAdresiKontrolu(String url) {

@@ -21,7 +21,7 @@ public class YorumController {
     @PostMapping("/api/reviews")
     @PreAuthorize("hasRole('CUSTOMER')")
     @ResponseStatus(HttpStatus.CREATED)
-    public YorumCevabi yorumYap(@Valid @RequestBody YorumIstegi istek) {
-        return yorumService.yorumYap(istek);
+    public YorumCevabi yorumuGonder(@Valid @RequestBody YorumIstegi istek) {
+        return yorumService.yorumuGonder(istek);
     }
 }

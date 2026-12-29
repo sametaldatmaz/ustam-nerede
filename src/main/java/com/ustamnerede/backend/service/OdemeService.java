@@ -125,7 +125,7 @@ public class OdemeService {
     }
 
     @Transactional
-    public OdemeBaslatmaCevabi kaporaOde(Long randevuId, IstemciBilgisi istemci) {
+    public OdemeBaslatmaCevabi kaporayiOde(Long randevuId, IstemciBilgisi istemci) {
         Randevu randevu = randevumuKilitle(randevuId);
         if (randevu.getPaymentStatus() != OdemeDurumu.DEPOSIT_PENDING) {
             throw ApiHatasi.cakisma("Bu randevunun kaporası ödenmiş ya da ödeme gerekmiyor.");
@@ -137,7 +137,7 @@ public class OdemeService {
     }
 
     @Transactional
-    public OdemeBaslatmaCevabi kalaniOde(Long randevuId, IstemciBilgisi istemci) {
+    public OdemeBaslatmaCevabi kalanTutariOde(Long randevuId, IstemciBilgisi istemci) {
         Randevu randevu = randevumuKilitle(randevuId);
         if (!EnumSet.of(OdemeDurumu.AWAITING_APPROVAL, OdemeDurumu.CHARGE_FAILED).contains(randevu.getPaymentStatus())) {
             throw ApiHatasi.cakisma("Bu randevu için ödenecek bir tutar yok.");
@@ -146,7 +146,7 @@ public class OdemeService {
     }
 
     @Transactional
-    public RandevuCevabi ucretiOnayla(Long randevuId) {
+    public RandevuCevabi onaylaVeOde(Long randevuId) {
         Randevu randevu = randevumuKilitle(randevuId);
         if (randevu.getPaymentStatus() != OdemeDurumu.AWAITING_APPROVAL) {
             throw ApiHatasi.cakisma("Onay bekleyen bir ücret yok.");
@@ -233,7 +233,7 @@ public class OdemeService {
     }
 
     @Transactional
-    public RandevuCevabi itirazCoz(Long randevuId, List<UcretKalemiIstegi> kalemler) {
+    public RandevuCevabi ucretiOnaylaVeTahsilEt(Long randevuId, List<UcretKalemiIstegi> kalemler) {
         Randevu randevu = randevuRepository.kilitleyerekGetir(randevuId)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Randevu bulunamadı."));
         if (randevu.getPaymentStatus() != OdemeDurumu.DISPUTED) {

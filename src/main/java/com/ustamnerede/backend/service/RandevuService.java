@@ -4,7 +4,6 @@ import com.ustamnerede.backend.config.AppProperties;
 import com.ustamnerede.backend.dto.request.RandevuIptalIstegi;
 import com.ustamnerede.backend.dto.request.RandevuOlusturmaIstegi;
 import com.ustamnerede.backend.dto.request.UcretKalemiIstegi;
-import com.ustamnerede.backend.dto.request.RandevuDurumIstegi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
 import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.entity.Adres;
@@ -38,8 +37,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class RandevuService {
 
-    private static final Set<RandevuDurumu> USTANIN_SECEBILECEKLERI =
-            EnumSet.of(RandevuDurumu.CONFIRMED, RandevuDurumu.REJECTED, RandevuDurumu.COMPLETED);
     private static final DateTimeFormatter TARIH_BICIMI = DateTimeFormatter.ofPattern("d MMMM yyyy HH:mm", Locale.forLanguageTag("tr"));
 
     private final RandevuRepository randevuRepository;
@@ -52,7 +49,7 @@ public class RandevuService {
     private final Clock saat;
 
     @Transactional
-    public RandevuCevabi randevuOlustur(RandevuOlusturmaIstegi istek) {
+    public RandevuCevabi randevuAl(RandevuOlusturmaIstegi istek) {
         Kullanici musteri = aktifKullaniciService.kullaniciGetir();
         LocalDateTime randevuZamani = istek.scheduledAt();
 
@@ -81,9 +78,9 @@ public class RandevuService {
     }
 
     @Transactional(readOnly = true)
-    public ListeCevabi<RandevuCevabi> ustaRandevulari(RandevuDurumu durum) {
+    public ListeCevabi<RandevuCevabi> ustaPaneli(RandevuDurumu durum) {
         Usta usta = aktifKullaniciService.ustaProfiliGetir();
-        return listeyeCevir(randevuRepository.ustaRandevulari(usta.getId(), durum), Goruntuleyen.PROVIDER);
+        return listeyeCevir(randevuRepository.ustaPaneli(usta.getId(), durum), Goruntuleyen.PROVIDER);
     }
 
     @Transactional(readOnly = true)
@@ -95,31 +92,45 @@ public class RandevuService {
     }
 
     @Transactional
-    public RandevuCevabi durumGuncelle(Long id, RandevuDurumIstegi istek) {
-        Usta ben = aktifKullaniciService.ustaProfiliGetir();
-        Randevu randevu = randevuBul(id);
-        if (!randevu.getProvider().getId().equals(ben.getId())) {
-            throw ApiHatasi.yetkiYok("Bu randevu size ait değil.");
+    public RandevuCevabi randevuyuOnayla(Long id) {
+        Randevu randevu = ustaninRandevusu(id);
+        durumGecisiKontrolu(randevu, RandevuDurumu.CONFIRMED);
+        if (!randevu.getScheduledAt().isAfter(LocalDateTime.now(saat))) {
+            throw ApiHatasi.cakisma("Saati geçmiş bir randevu onaylanamaz.");
         }
-        RandevuDurumu hedefDurum = istek.status();
-        if (!USTANIN_SECEBILECEKLERI.contains(hedefDurum)) {
-            throw ApiHatasi.gecersizIstek("status", "Usta randevuyu yalnızca onaylayabilir, reddedebilir veya tamamlandı olarak işaretleyebilir.");
-        }
-        durumGecisiKontrolu(randevu, hedefDurum);
-
-        switch (hedefDurum) {
-            case CONFIRMED -> onayla(randevu, ben);
-            case REJECTED -> reddet(randevu, istek.reason());
-            case COMPLETED -> tamamla(randevu, istek.items());
-            default -> throw new IllegalStateException("Beklenmeyen durum: " + hedefDurum);
-        }
-        randevu.setStatus(hedefDurum);
+        odemeService.kaporaKontrolu(randevu);
+        Usta usta = randevu.getProvider();
+        ustaRepository.kilitleyerekGetir(usta.getId());
+        cakismaKontrolu(usta, randevu.getScheduledAt(), EnumSet.of(RandevuDurumu.CONFIRMED), randevu.getId());
+        randevu.setStatus(RandevuDurumu.CONFIRMED);
         randevuRepository.flush();
         return DtoMapper.randevuCevabi(randevu, Goruntuleyen.PROVIDER, false);
     }
 
     @Transactional
-    public RandevuCevabi iptalEt(Long id, RandevuIptalIstegi istek) {
+    public RandevuCevabi randevuyuReddet(Long id, String neden) {
+        Randevu randevu = ustaninRandevusu(id);
+        durumGecisiKontrolu(randevu, RandevuDurumu.REJECTED);
+        odemeService.kaporayiIadeEt(randevu);
+        randevu.setCancelReason(GirdiDuzenleyici.metinDuzenle(neden));
+        randevu.setStatus(RandevuDurumu.REJECTED);
+        randevuRepository.flush();
+        return DtoMapper.randevuCevabi(randevu, Goruntuleyen.PROVIDER, false);
+    }
+
+    @Transactional
+    public RandevuCevabi isiTamamla(Long id, List<UcretKalemiIstegi> kalemler) {
+        Randevu randevu = ustaninRandevusu(id);
+        durumGecisiKontrolu(randevu, RandevuDurumu.COMPLETED);
+        odemeService.ucretGir(randevu, kalemler);
+        randevu.setCompletedAt(LocalDateTime.now(saat));
+        randevu.setStatus(RandevuDurumu.COMPLETED);
+        randevuRepository.flush();
+        return DtoMapper.randevuCevabi(randevu, Goruntuleyen.PROVIDER, false);
+    }
+
+    @Transactional
+    public RandevuCevabi randevuyuIptalEt(Long id, RandevuIptalIstegi istek) {
         Kullanici musteri = aktifKullaniciService.kullaniciGetir();
         Randevu randevu = randevuBul(id);
         if (!randevu.getCustomer().getId().equals(musteri.getId())) {
@@ -138,23 +149,13 @@ public class RandevuService {
         return DtoMapper.randevuCevabi(randevu, Goruntuleyen.CUSTOMER, false);
     }
 
-    private void onayla(Randevu randevu, Usta usta) {
-        if (!randevu.getScheduledAt().isAfter(LocalDateTime.now(saat))) {
-            throw ApiHatasi.cakisma("Saati geçmiş bir randevu onaylanamaz.");
+    private Randevu ustaninRandevusu(Long id) {
+        Usta ben = aktifKullaniciService.ustaProfiliGetir();
+        Randevu randevu = randevuBul(id);
+        if (!randevu.getProvider().getId().equals(ben.getId())) {
+            throw ApiHatasi.yetkiYok("Bu randevu size ait değil.");
         }
-        odemeService.kaporaKontrolu(randevu);
-        ustaRepository.kilitleyerekGetir(usta.getId());
-        cakismaKontrolu(usta, randevu.getScheduledAt(), EnumSet.of(RandevuDurumu.CONFIRMED), randevu.getId());
-    }
-
-    private void reddet(Randevu randevu, String neden) {
-        odemeService.kaporayiIadeEt(randevu);
-        randevu.setCancelReason(GirdiDuzenleyici.metinDuzenle(neden));
-    }
-
-    private void tamamla(Randevu randevu, List<UcretKalemiIstegi> kalemler) {
-        odemeService.ucretGir(randevu, kalemler);
-        randevu.setCompletedAt(LocalDateTime.now(saat));
+        return randevu;
     }
 
     private void tarihKontrolu(LocalDateTime randevuZamani) {

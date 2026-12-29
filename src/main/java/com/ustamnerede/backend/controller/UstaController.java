@@ -43,14 +43,14 @@ public class UstaController {
 
     @GetMapping("/me")
     @PreAuthorize("hasRole('PROVIDER')")
-    public UstaProfilCevabi profilim() {
-        return ustaService.profilim();
+    public UstaProfilCevabi ustaProfilim() {
+        return ustaService.ustaProfilim();
     }
 
     @PutMapping("/me")
     @PreAuthorize("hasRole('PROVIDER')")
-    public UstaProfilCevabi profilimiGuncelle(@Valid @RequestBody UstaProfilIstegi istek) {
-        return ustaService.profilimiGuncelle(istek);
+    public UstaProfilCevabi ustaProfilimiKaydet(@Valid @RequestBody UstaProfilIstegi istek) {
+        return ustaService.ustaProfilimiKaydet(istek);
     }
 
     @PutMapping("/me/photo")
@@ -61,8 +61,8 @@ public class UstaController {
 
     @DeleteMapping("/me/photo")
     @PreAuthorize("hasRole('PROVIDER')")
-    public UstaProfilCevabi fotografSil() {
-        return ustaService.fotografSil();
+    public UstaProfilCevabi fotografiKaldir() {
+        return ustaService.fotografiKaldir();
     }
 
     @GetMapping("/me/application")
@@ -73,8 +73,8 @@ public class UstaController {
 
     @PutMapping("/me/application")
     @PreAuthorize("hasRole('PROVIDER')")
-    public UstaBasvuruCevabi basvuruGonder(@Valid @RequestBody UstaBasvuruIstegi istek) {
-        return basvuruService.basvuruGonder(istek);
+    public UstaBasvuruCevabi basvuruyuGonder(@Valid @RequestBody UstaBasvuruIstegi istek) {
+        return basvuruService.basvuruyuGonder(istek);
     }
 
     @PutMapping("/me/documents/{type}")
@@ -92,8 +92,8 @@ public class UstaController {
     }
 
     @GetMapping("/{id}")
-    public UstaCevabi ustaGetir(@PathVariable Long id) {
-        return ustaService.ustaGetir(id);
+    public UstaCevabi ustaIncele(@PathVariable Long id) {
+        return ustaService.ustaIncele(id);
     }
 
     @GetMapping("/{id}/reviews")
