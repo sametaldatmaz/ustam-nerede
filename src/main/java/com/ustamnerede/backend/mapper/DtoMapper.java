@@ -22,9 +22,9 @@ import java.util.Set;
 
 public final class DtoMapper {
 
-    private static final Set<RandevuDurumu> CONTACT_VISIBLE = EnumSet.of(RandevuDurumu.CONFIRMED, RandevuDurumu.COMPLETED);
+    private static final Set<RandevuDurumu> ILETISIMI_GORUNENLER = EnumSet.of(RandevuDurumu.CONFIRMED, RandevuDurumu.COMPLETED);
 
-    public enum Viewer { CUSTOMER, PROVIDER, ADMIN }
+    public enum Goruntuleyen { CUSTOMER, PROVIDER, ADMIN }
 
     private DtoMapper() {
     }
@@ -68,22 +68,22 @@ public final class DtoMapper {
                 kisaAd(musteri), yorum.getCreatedAt());
     }
 
-    public static RandevuCevabi randevuCevabi(Randevu randevu, Viewer viewer, boolean reviewed) {
-        boolean contactVisible = viewer == Viewer.ADMIN || CONTACT_VISIBLE.contains(randevu.getStatus());
+    public static RandevuCevabi randevuCevabi(Randevu randevu, Goruntuleyen goruntuleyen, boolean reviewed) {
+        boolean iletisimGorunur = goruntuleyen == Goruntuleyen.ADMIN || ILETISIMI_GORUNENLER.contains(randevu.getStatus());
         Usta usta = randevu.getProvider();
         Kullanici providerUser = usta.getUser();
         Kullanici musteri = randevu.getCustomer();
 
         RandevuCevabi.Party providerParty = new RandevuCevabi.Party(usta.getId(), tamAd(providerUser),
                 usta.getHeadline(), usta.getPhotoUrl(),
-                viewer == Viewer.PROVIDER || contactVisible ? providerUser.getPhone() : null);
+                goruntuleyen == Goruntuleyen.PROVIDER || iletisimGorunur ? providerUser.getPhone() : null);
 
         RandevuCevabi.Party customerParty = new RandevuCevabi.Party(musteri.getId(),
-                viewer == Viewer.CUSTOMER || contactVisible ? tamAd(musteri) : kisaAd(musteri), null, null,
-                viewer == Viewer.CUSTOMER || contactVisible ? musteri.getPhone() : null);
+                goruntuleyen == Goruntuleyen.CUSTOMER || iletisimGorunur ? tamAd(musteri) : kisaAd(musteri), null, null,
+                goruntuleyen == Goruntuleyen.CUSTOMER || iletisimGorunur ? musteri.getPhone() : null);
 
         RandevuCevabi.Address adres = new RandevuCevabi.Address(randevu.getAddressCity(), randevu.getAddressDistrict(),
-                viewer == Viewer.CUSTOMER || contactVisible ? randevu.getAddressLine() : null);
+                goruntuleyen == Goruntuleyen.CUSTOMER || iletisimGorunur ? randevu.getAddressLine() : null);
 
         return new RandevuCevabi(randevu.getId(), randevu.getStatus(), randevu.getScheduledAt(), randevu.getDescription(),
                 randevu.getCancelReason(), randevu.getCreatedAt(), randevu.getCancelledAt(), randevu.getCompletedAt(),

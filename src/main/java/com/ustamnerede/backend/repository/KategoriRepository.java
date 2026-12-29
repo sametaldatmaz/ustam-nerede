@@ -1,16 +1,15 @@
 package com.ustamnerede.backend.repository;
 
+import org.springframework.data.jpa.repository.Query;
 import com.ustamnerede.backend.entity.Kategori;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface KategoriRepository extends JpaRepository<Kategori, Long> {
 
-    List<Kategori> findAllByActiveTrueOrderByNameAsc();
-
-    Optional<Kategori> findByIdAndActiveTrue(Long id);
+    @Query("select k from Kategori k where k.active = true order by k.name")
+    List<Kategori> kategoriler();
 
     boolean existsByName(String name);
 

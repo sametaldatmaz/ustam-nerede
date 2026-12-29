@@ -35,7 +35,7 @@ public class YorumService {
     @Transactional
     public YorumCevabi yorumYap(YorumIstegi istek) {
         Kullanici musteri = aktifKullaniciService.kullaniciGetir();
-        Randevu randevu = randevuRepository.detayliGetir(istek.bookingId())
+        Randevu randevu = randevuRepository.randevuGetir(istek.bookingId())
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Randevu bulunamadı."));
         if (!randevu.getCustomer().getId().equals(musteri.getId())) {
             throw ApiHatasi.yetkiYok("Yalnızca kendi randevunuzu değerlendirebilirsiniz.");

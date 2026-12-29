@@ -6,7 +6,7 @@ import com.ustamnerede.backend.dto.response.RandevuCevabi;
 import com.ustamnerede.backend.dto.response.OdemeBaslatmaCevabi;
 import com.ustamnerede.backend.dto.response.OdemeAyarCevabi;
 import com.ustamnerede.backend.service.OdemeService;
-import com.ustamnerede.backend.service.OdemeService.ClientContext;
+import com.ustamnerede.backend.service.OdemeService.IstemciBilgisi;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -39,13 +39,13 @@ public class OdemeController {
     @PostMapping("/bookings/{id}/deposit")
     @PreAuthorize("hasRole('CUSTOMER')")
     public OdemeBaslatmaCevabi kaporaOde(@PathVariable Long id, HttpServletRequest istek) {
-        return odemeService.kaporaBaslat(id, istemciBilgisi(istek));
+        return odemeService.kaporaOde(id, istemciBilgisi(istek));
     }
 
     @PostMapping("/bookings/{id}/remaining")
     @PreAuthorize("hasRole('CUSTOMER')")
     public OdemeBaslatmaCevabi kalaniOde(@PathVariable Long id, HttpServletRequest istek) {
-        return odemeService.kalanOdemeBaslat(id, istemciBilgisi(istek));
+        return odemeService.kalaniOde(id, istemciBilgisi(istek));
     }
 
     @PostMapping("/bookings/{id}/approve")
@@ -61,13 +61,13 @@ public class OdemeController {
     }
 
     @PostMapping("/callback/{conversationId}")
-    public ResponseEntity<Void> odemeDonusu(@PathVariable String conversationId,
+    public ResponseEntity<Void> odemeSonucu(@PathVariable String conversationId,
                                          @RequestParam(required = false) String token) {
-        String yonlendirmeAdresi = odemeService.odemeSonucunuIsle(conversationId, token);
+        String yonlendirmeAdresi = odemeService.odemeSonucu(conversationId, token);
         return ResponseEntity.status(HttpStatus.SEE_OTHER).header(HttpHeaders.LOCATION, yonlendirmeAdresi).build();
     }
 
-    private ClientContext istemciBilgisi(HttpServletRequest istek) {
+    private IstemciBilgisi istemciBilgisi(HttpServletRequest istek) {
         String configured = ayarlar.payment().publicUrl();
         String origin = istek.getHeader(HttpHeaders.ORIGIN);
         String baseUrl;
@@ -78,7 +78,7 @@ public class OdemeController {
         } else {
             baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         }
-        return new ClientContext(istemciIp(istek), baseUrl);
+        return new IstemciBilgisi(istemciIp(istek), baseUrl);
     }
 
     private static String istemciIp(HttpServletRequest istek) {

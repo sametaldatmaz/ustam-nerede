@@ -16,5 +16,5 @@ public interface UstaBasvuruRepository extends JpaRepository<UstaBasvurusu, Long
               and a.provider.user.enabled = true
               and a.reviewNote is null
             """)
-    Page<UstaBasvurusu> bekleyenleriGetir(Pageable pageable);
+    Page<UstaBasvurusu> basvurular(Pageable pageable);
 }

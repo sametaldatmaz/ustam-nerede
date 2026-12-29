@@ -21,16 +21,15 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
     @Query("select b from Randevu b where b.id = :id")
-    Optional<Randevu> detayliGetir(@Param("id") Long id);
+    Optional<Randevu> randevuGetir(@Param("id") Long id);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    Page<Randevu> findAllByCustomerId(Long musteriId, Pageable pageable);
+    @Query("select b from Randevu b where b.customer.id = :musteriId")
+    Page<Randevu> randevularim(@Param("musteriId") Long musteriId, Pageable pageable);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    Page<Randevu> findAllByProviderId(Long ustaId, Pageable pageable);
-
-    @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    Page<Randevu> findAllByProviderIdAndStatus(Long ustaId, RandevuDurumu durum, Pageable pageable);
+    @Query("select b from Randevu b where b.provider.id = :ustaId and (:durum is null or b.status = :durum)")
+    Page<Randevu> ustaRandevulari(@Param("ustaId") Long ustaId, @Param("durum") RandevuDurumu durum, Pageable pageable);
 
     @Query("""
             select count(b) > 0 from Randevu b
@@ -48,7 +47,7 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
     @Query("select b from Randevu b where (:status is null or b.status = :status)")
-    Page<Randevu> adminIcinListele(@Param("status") RandevuDurumu durum, Pageable pageable);
+    Page<Randevu> randevular(@Param("status") RandevuDurumu durum, Pageable pageable);
 
     @Query("select new com.ustamnerede.backend.repository.DurumSayisi(b.status, count(b)) from Randevu b group by b.status")
     List<DurumSayisi> durumaGoreSay();
@@ -68,5 +67,6 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
     boolean existsByCustomerIdAndPaymentStatus(Long musteriId, OdemeDurumu durum);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    Page<Randevu> findAllByPaymentStatusIn(Collection<OdemeDurumu> durumlar, Pageable pageable);
+    @Query("select b from Randevu b where b.paymentStatus in :durumlar")
+    Page<Randevu> odemeSorunlari(@Param("durumlar") Collection<OdemeDurumu> durumlar, Pageable pageable);
 }

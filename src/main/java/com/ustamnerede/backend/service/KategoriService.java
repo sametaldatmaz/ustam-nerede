@@ -20,14 +20,8 @@ public class KategoriService {
     private final KategoriRepository kategoriRepository;
 
     @Transactional(readOnly = true)
-    public List<KategoriCevabi> aktifKategoriler() {
-        return kategoriRepository.findAllByActiveTrueOrderByNameAsc().stream().map(DtoMapper::kategoriCevabi).toList();
-    }
-
-    @Transactional(readOnly = true)
-    public KategoriCevabi aktifKategoriGetir(Long id) {
-        return kategoriRepository.findByIdAndActiveTrue(id).map(DtoMapper::kategoriCevabi)
-                .orElseThrow(() -> ApiHatasi.bulunamadi("Kategori bulunamadı."));
+    public List<KategoriCevabi> kategoriler() {
+        return kategoriRepository.kategoriler().stream().map(DtoMapper::kategoriCevabi).toList();
     }
 
     @Transactional(readOnly = true)
@@ -56,13 +50,6 @@ public class KategoriService {
         }
         bilgileriDoldur(kategori, istek, name);
         return DtoMapper.kategoriCevabi(kategori);
-    }
-
-    @Transactional
-    public void kategoriSil(Long id) {
-        Kategori kategori = kategoriRepository.findById(id)
-                .orElseThrow(() -> ApiHatasi.bulunamadi("Kategori bulunamadı."));
-        kategori.setActive(false);
     }
 
     private static void bilgileriDoldur(Kategori kategori, KategoriIstegi istek, String name) {

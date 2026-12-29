@@ -79,7 +79,7 @@ class ReviewRepositoryTest extends RepositoryTestSupport {
 
         assertThat(ozet.count()).isEqualTo(3);
         assertThat(ozet.average()).isEqualTo(4.0);
-        assertThat(yorumRepository.findAllByProviderId(usta.getId(), Pageable.unpaged())).hasSize(3);
+        assertThat(yorumRepository.yorumlar(usta.getId(), Pageable.unpaged())).hasSize(3);
     }
 
     @Test

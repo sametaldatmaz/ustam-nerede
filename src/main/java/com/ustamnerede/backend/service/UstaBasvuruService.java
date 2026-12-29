@@ -32,7 +32,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class UstaBasvuruService {
 
-    private static final int MAX_DOCUMENT_BYTES = 900 * 1024;
+    private static final int EN_BUYUK_BELGE = 900 * 1024;
 
     private final UstaBasvuruRepository basvuruRepository;
     private final UstaBelgeRepository belgeRepository;
@@ -73,10 +73,10 @@ public class UstaBasvuruService {
     @Transactional
     public UstaBasvuruCevabi belgeYukle(BelgeTuru tur, byte[] veri) {
         Usta profil = duzenlenebilirProfil();
-        if (veri.length > MAX_DOCUMENT_BYTES) {
+        if (veri.length > EN_BUYUK_BELGE) {
             throw ApiHatasi.gecersizIstek("Belge en fazla 900 KB olabilir.");
         }
-        UstaBelgesi belge = belgeRepository.findByProviderIdAndType(profil.getId(), tur)
+        UstaBelgesi belge = belgeRepository.belgeGetir(profil.getId(), tur)
                 .orElseGet(UstaBelgesi::new);
         belge.setProviderId(profil.getId());
         belge.setType(tur);
@@ -88,8 +88,8 @@ public class UstaBasvuruService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<AdminBasvuruCevabi> bekleyenBasvurular(int sayfa, int boyut) {
-        return SayfaCevabi.of(basvuruRepository.bekleyenleriGetir(Sayfalama.sayfaAyari(sayfa, boyut, Sort.by("submittedAt"))),
+    public SayfaCevabi<AdminBasvuruCevabi> basvurular(int sayfa, int boyut) {
+        return SayfaCevabi.of(basvuruRepository.basvurular(Sayfalama.sayfaAyari(sayfa, boyut, Sort.by("submittedAt"))),
                 basvuru -> adminCevabinaCevir(basvuru.getProvider()));
     }
 
@@ -101,7 +101,7 @@ public class UstaBasvuruService {
 
     @Transactional(readOnly = true)
     public UstaBelgesi belgeGetir(Long ustaId, BelgeTuru tur) {
-        return belgeRepository.findByProviderIdAndType(ustaId, tur)
+        return belgeRepository.belgeGetir(ustaId, tur)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Belge bulunamadı."));
     }
 

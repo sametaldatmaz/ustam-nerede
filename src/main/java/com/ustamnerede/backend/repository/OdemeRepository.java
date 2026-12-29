@@ -6,7 +6,6 @@ import com.ustamnerede.backend.entity.enums.OdemeTuru;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.List;
 import java.util.Optional;
 
 public interface OdemeRepository extends JpaRepository<Odeme, Long> {
@@ -16,5 +15,4 @@ public interface OdemeRepository extends JpaRepository<Odeme, Long> {
 
     Optional<Odeme> findFirstByBookingIdAndTypeAndStatusOrderByIdDesc(Long randevuId, OdemeTuru tur, OdemeKayitDurumu durum);
 
-    List<Odeme> findAllByBookingIdOrderByIdAsc(Long randevuId);
 }

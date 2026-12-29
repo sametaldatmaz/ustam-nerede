@@ -77,7 +77,7 @@ public class AdminController {
     @GetMapping("/applications")
     public SayfaCevabi<AdminBasvuruCevabi> basvurular(@RequestParam(defaultValue = "0") int page,
                                                                @RequestParam(defaultValue = "20") int size) {
-        return basvuruService.bekleyenBasvurular(page, size);
+        return basvuruService.basvurular(page, size);
     }
 
     @GetMapping("/providers/{id}/application")
@@ -113,12 +113,12 @@ public class AdminController {
     }
 
     @PostMapping("/payments/bookings/{id}/resolve")
-    public RandevuCevabi odemeSorunuCoz(@PathVariable Long id, @Valid @RequestBody AdminOdemeCozumIstegi istek) {
+    public RandevuCevabi itirazCoz(@PathVariable Long id, @Valid @RequestBody AdminOdemeCozumIstegi istek) {
         return odemeService.itirazCoz(id, istek.items());
     }
 
     @GetMapping("/categories")
-    public List<KategoriCevabi> kategoriler() {
+    public List<KategoriCevabi> tumKategoriler() {
         return kategoriService.tumKategoriler();
     }
 }

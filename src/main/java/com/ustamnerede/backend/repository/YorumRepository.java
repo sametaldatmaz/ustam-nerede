@@ -16,7 +16,8 @@ public interface YorumRepository extends JpaRepository<Yorum, Long> {
     boolean existsByBookingId(Long randevuId);
 
     @EntityGraph(attributePaths = "customer")
-    Page<Yorum> findAllByProviderId(Long ustaId, Pageable pageable);
+    @Query("select y from Yorum y where y.provider.id = :ustaId")
+    Page<Yorum> yorumlar(@Param("ustaId") Long ustaId, Pageable pageable);
 
     @Query("""
             select new com.ustamnerede.backend.repository.PuanOzeti(

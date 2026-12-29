@@ -33,7 +33,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class AdminService {
 
-    private static final Sort NEWEST = Sort.by(Sort.Direction.DESC, "createdAt");
+    private static final Sort YENIDEN_ESKIYE = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final KullaniciRepository kullaniciRepository;
     private final UstaRepository ustaRepository;
@@ -59,14 +59,14 @@ public class AdminService {
                 ustaRepository.countByApprovedFalse(),
                 randevuRepository.count(),
                 byStatus,
-                kategoriRepository.findAllByActiveTrueOrderByNameAsc().size(),
+                kategoriRepository.kategoriler().size(),
                 yorumRepository.count());
     }
 
     @Transactional(readOnly = true)
     public SayfaCevabi<KullaniciCevabi> kullanicilar(Rol role, int sayfa, int boyut) {
-        var pageable = Sayfalama.sayfaAyari(sayfa, boyut, NEWEST);
-        Page<Kullanici> kullanicilar = role == null ? kullaniciRepository.findAll(pageable) : kullaniciRepository.findAllByRole(role, pageable);
+        var pageable = Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE);
+        Page<Kullanici> kullanicilar = kullaniciRepository.kullanicilar(role, pageable);
         return SayfaCevabi.of(kullanicilar, kullanici -> DtoMapper.kullaniciCevabi(kullanici, null));
     }
 
@@ -85,7 +85,7 @@ public class AdminService {
 
     @Transactional(readOnly = true)
     public SayfaCevabi<AdminUstaCevabi> ustalar(Boolean onayli, int sayfa, int boyut) {
-        return SayfaCevabi.of(ustaRepository.adminIcinListele(onayli, Sayfalama.sayfaAyari(sayfa, boyut, NEWEST)),
+        return SayfaCevabi.of(ustaRepository.ustalar(onayli, Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE)),
                 DtoMapper::adminUstaCevabi);
     }
 
@@ -103,10 +103,10 @@ public class AdminService {
     @Transactional(readOnly = true)
     public SayfaCevabi<RandevuCevabi> randevular(RandevuDurumu durum, int sayfa, int boyut) {
         Page<com.ustamnerede.backend.entity.Randevu> randevular =
-                randevuRepository.adminIcinListele(durum, Sayfalama.sayfaAyari(sayfa, boyut, NEWEST));
+                randevuRepository.randevular(durum, Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE));
         Set<Long> reviewed = randevular.isEmpty() ? Set.of()
                 : yorumRepository.yorumlananRandevular(randevular.map(b -> b.getId()).getContent());
         return SayfaCevabi.of(randevular,
-                randevu -> DtoMapper.randevuCevabi(randevu, DtoMapper.Viewer.ADMIN, reviewed.contains(randevu.getId())));
+                randevu -> DtoMapper.randevuCevabi(randevu, DtoMapper.Goruntuleyen.ADMIN, reviewed.contains(randevu.getId())));
     }
 }

@@ -94,9 +94,9 @@ class BookingRepositoryTest extends RepositoryTestSupport {
         Randevu notMine = persistBooking(otherCustomer, otherProvider, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
 
-        assertThat(randevuRepository.findAllByCustomerId(musteri.getId(), Pageable.unpaged()))
+        assertThat(randevuRepository.randevularim(musteri.getId(), Pageable.unpaged()))
                 .containsExactly(mine).doesNotContain(notMine);
-        assertThat(randevuRepository.findAllByProviderId(usta.getId(), Pageable.unpaged()))
+        assertThat(randevuRepository.ustaRandevulari(usta.getId(), null, Pageable.unpaged()))
                 .containsExactly(mine).doesNotContain(notMine);
     }
 
@@ -106,7 +106,7 @@ class BookingRepositoryTest extends RepositoryTestSupport {
         Randevu completed = persistBooking(musteri, usta, kategori, TEN_AM.minusDays(3), RandevuDurumu.COMPLETED);
         em.flush();
 
-        assertThat(randevuRepository.findAllByProviderIdAndStatus(
+        assertThat(randevuRepository.ustaRandevulari(
                 usta.getId(), RandevuDurumu.COMPLETED, Pageable.unpaged()))
                 .containsExactly(completed);
     }
@@ -129,7 +129,7 @@ class BookingRepositoryTest extends RepositoryTestSupport {
         em.flush();
         em.clear();
 
-        assertThat(randevuRepository.detayliGetir(randevu.getId()))
+        assertThat(randevuRepository.randevuGetir(randevu.getId()))
                 .hasValueSatisfying(bulunan -> {
                     assertThat(bulunan.getCustomer().getId()).isEqualTo(musteri.getId());
                     assertThat(bulunan.getProvider().getUser().getId()).isEqualTo(usta.getUser().getId());

@@ -160,8 +160,6 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name", hasItems("Elektrikçi", "Tesisatçı", "Boyacı", "Marangoz",
                         "Kombi Servisi", "Klima Servisi", "Temizlik", "Çilingir")));
-        mvc.perform(get("/api/categories/" + electricId)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Elektrikçi"));
     }
 
     @Test
@@ -175,9 +173,10 @@ class ApiIntegrationTest {
         int id = JsonPath.read(created, "$.id");
 
         perform(post("/api/categories"), adminToken, body).andExpect(status().isConflict());
-        perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/categories/" + id),
-                adminToken, null).andExpect(status().isNoContent());
-        mvc.perform(get("/api/categories/" + id)).andExpect(status().isNotFound());
+        String hidden = body.replace("}", ",\"active\":false}");
+        perform(put("/api/categories/" + id), adminToken, hidden).andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+        mvc.perform(get("/api/categories")).andExpect(jsonPath("$[*].id", org.hamcrest.Matchers.not(hasItems(id))));
     }
 
     @Test

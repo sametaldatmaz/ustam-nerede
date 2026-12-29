@@ -29,9 +29,9 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class UstaService {
 
-    private static final Sort LISTING_SORT = Sort.by(Sort.Order.desc("averageRating"), Sort.Order.desc("reviewCount"),
+    private static final Sort PUANA_GORE = Sort.by(Sort.Order.desc("averageRating"), Sort.Order.desc("reviewCount"),
             Sort.Order.asc("id"));
-    private static final int MAX_PHOTO_BYTES = 500 * 1024;
+    private static final int EN_BUYUK_FOTOGRAF = 500 * 1024;
 
     private final UstaRepository ustaRepository;
     private final UstaFotografRepository fotografRepository;
@@ -42,7 +42,7 @@ public class UstaService {
     @Transactional(readOnly = true)
     public SayfaCevabi<UstaCevabi> ustaAra(Long kategoriId, String il, int sayfa, int boyut) {
         return SayfaCevabi.of(
-                ustaRepository.ustaAra(kategoriId, GirdiDuzenleyici.metinDuzenle(il), Sayfalama.sayfaAyari(sayfa, boyut, LISTING_SORT)),
+                ustaRepository.ustaAra(kategoriId, GirdiDuzenleyici.metinDuzenle(il), Sayfalama.sayfaAyari(sayfa, boyut, PUANA_GORE)),
                 DtoMapper::ustaCevabi);
     }
 
@@ -55,7 +55,7 @@ public class UstaService {
     public SayfaCevabi<YorumCevabi> yorumlar(Long ustaId, int sayfa, int boyut) {
         listedekiUstayiBul(ustaId);
         return SayfaCevabi.of(
-                yorumRepository.findAllByProviderId(ustaId, Sayfalama.sayfaAyari(sayfa, boyut, Sort.by(Sort.Direction.DESC, "createdAt"))),
+                yorumRepository.yorumlar(ustaId, Sayfalama.sayfaAyari(sayfa, boyut, Sort.by(Sort.Direction.DESC, "createdAt"))),
                 DtoMapper::yorumCevabi);
     }
 
@@ -91,7 +91,7 @@ public class UstaService {
 
     @Transactional
     public UstaProfilCevabi fotografYukle(byte[] veri) {
-        if (veri.length > MAX_PHOTO_BYTES) {
+        if (veri.length > EN_BUYUK_FOTOGRAF) {
             throw ApiHatasi.gecersizIstek("Fotoğraf en fazla 500 KB olabilir.");
         }
         if (veri.length < 3 || veri[0] != (byte) 0xFF || veri[1] != (byte) 0xD8 || veri[2] != (byte) 0xFF) {
@@ -119,7 +119,7 @@ public class UstaService {
     }
 
     private Usta listedekiUstayiBul(Long id) {
-        return ustaRepository.onayliUstaGetir(id).orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı."));
+        return ustaRepository.ustaGetir(id).orElseThrow(() -> ApiHatasi.bulunamadi("Usta bulunamadı."));
     }
 
     private static String fotografAdresiKontrolu(String url) {

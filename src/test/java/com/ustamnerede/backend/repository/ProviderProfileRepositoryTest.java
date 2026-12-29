@@ -27,9 +27,9 @@ class ProviderProfileRepositoryTest extends RepositoryTestSupport {
         assertThat(ustaRepository.ustaAra(kategori.getId(), null, Pageable.unpaged()))
                 .containsExactly(onayli)
                 .doesNotContain(pending, disabled);
-        assertThat(ustaRepository.onayliUstaGetir(onayli.getId())).isPresent();
-        assertThat(ustaRepository.onayliUstaGetir(pending.getId())).isEmpty();
-        assertThat(ustaRepository.onayliUstaGetir(disabled.getId())).isEmpty();
+        assertThat(ustaRepository.ustaGetir(onayli.getId())).isPresent();
+        assertThat(ustaRepository.ustaGetir(pending.getId())).isEmpty();
+        assertThat(ustaRepository.ustaGetir(disabled.getId())).isEmpty();
     }
 
     @Test

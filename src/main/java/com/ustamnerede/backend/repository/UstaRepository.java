@@ -36,7 +36,7 @@ public interface UstaRepository extends JpaRepository<Usta, Long> {
             select p from Usta p
             where p.id = :id and p.approved = true and p.user.enabled = true
             """)
-    Optional<Usta> onayliUstaGetir(@Param("id") Long id);
+    Optional<Usta> ustaGetir(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Usta p where p.id = :id")
@@ -44,7 +44,7 @@ public interface UstaRepository extends JpaRepository<Usta, Long> {
 
     @EntityGraph(attributePaths = "user")
     @Query("select p from Usta p where (:approved is null or p.approved = :approved)")
-    Page<Usta> adminIcinListele(@Param("approved") Boolean onayli, Pageable pageable);
+    Page<Usta> ustalar(@Param("approved") Boolean onayli, Pageable pageable);
 
     long countByApprovedFalse();
 }

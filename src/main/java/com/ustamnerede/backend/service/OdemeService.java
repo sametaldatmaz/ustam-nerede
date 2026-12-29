@@ -17,7 +17,7 @@ import com.ustamnerede.backend.entity.enums.OdemeDurumu;
 import com.ustamnerede.backend.entity.enums.OdemeTuru;
 import com.ustamnerede.backend.exception.ApiHatasi;
 import com.ustamnerede.backend.mapper.DtoMapper;
-import com.ustamnerede.backend.mapper.DtoMapper.Viewer;
+import com.ustamnerede.backend.mapper.DtoMapper.Goruntuleyen;
 import com.ustamnerede.backend.payment.OdemeSaglayici;
 import com.ustamnerede.backend.payment.OdemeSaglayici.CheckoutResult;
 import com.ustamnerede.backend.payment.OdemeSaglayici.ChargeResult;
@@ -47,7 +47,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OdemeService {
 
-    private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("priceSubmittedAt"), Sort.Order.desc("id"));
+    private static final Sort YENIDEN_ESKIYE = Sort.by(Sort.Order.desc("priceSubmittedAt"), Sort.Order.desc("id"));
 
     private final RandevuRepository randevuRepository;
     private final OdemeRepository odemeRepository;
@@ -56,7 +56,7 @@ public class OdemeService {
     private final AppProperties ayarlar;
     private final Clock saat;
 
-    public record ClientContext(String ip, String baseUrl) {
+    public record IstemciBilgisi(String ip, String baseUrl) {
     }
 
     public OdemeAyarCevabi ayarlar() {
@@ -127,7 +127,7 @@ public class OdemeService {
     }
 
     @Transactional
-    public OdemeBaslatmaCevabi kaporaBaslat(Long randevuId, ClientContext istemci) {
+    public OdemeBaslatmaCevabi kaporaOde(Long randevuId, IstemciBilgisi istemci) {
         Randevu randevu = randevumuKilitle(randevuId);
         if (randevu.getPaymentStatus() != OdemeDurumu.DEPOSIT_PENDING) {
             throw ApiHatasi.cakisma("Bu randevunun kaporası ödenmiş ya da ödeme gerekmiyor.");
@@ -139,7 +139,7 @@ public class OdemeService {
     }
 
     @Transactional
-    public OdemeBaslatmaCevabi kalanOdemeBaslat(Long randevuId, ClientContext istemci) {
+    public OdemeBaslatmaCevabi kalaniOde(Long randevuId, IstemciBilgisi istemci) {
         Randevu randevu = randevumuKilitle(randevuId);
         if (!EnumSet.of(OdemeDurumu.AWAITING_APPROVAL, OdemeDurumu.CHARGE_FAILED).contains(randevu.getPaymentStatus())) {
             throw ApiHatasi.cakisma("Bu randevu için ödenecek bir tutar yok.");
@@ -154,7 +154,7 @@ public class OdemeService {
             throw ApiHatasi.cakisma("Onay bekleyen bir ücret yok.");
         }
         kalaniTahsilEt(randevu);
-        return DtoMapper.randevuCevabi(randevu, Viewer.CUSTOMER, false);
+        return DtoMapper.randevuCevabi(randevu, Goruntuleyen.CUSTOMER, false);
     }
 
     @Transactional
@@ -167,11 +167,11 @@ public class OdemeService {
         randevu.setChargeDueAt(null);
         randevu.setPaymentNote(GirdiDuzenleyici.metinDuzenle(neden));
         randevuRepository.flush();
-        return DtoMapper.randevuCevabi(randevu, Viewer.CUSTOMER, false);
+        return DtoMapper.randevuCevabi(randevu, Goruntuleyen.CUSTOMER, false);
     }
 
     @Transactional
-    public String odemeSonucunuIsle(String conversationId, String token) {
+    public String odemeSonucu(String conversationId, String token) {
         Odeme odeme = odemeRepository.findByConversationId(conversationId)
                 .orElseThrow(() -> ApiHatasi.bulunamadi("Ödeme kaydı bulunamadı."));
         Randevu randevu = randevuRepository.kilitleyerekGetir(odeme.getBooking().getId()).orElseThrow();
@@ -231,9 +231,9 @@ public class OdemeService {
 
     @Transactional(readOnly = true)
     public SayfaCevabi<RandevuCevabi> odemeSorunlari(int sayfa, int boyut) {
-        var randevular = randevuRepository.findAllByPaymentStatusIn(
-                EnumSet.of(OdemeDurumu.DISPUTED, OdemeDurumu.CHARGE_FAILED), Sayfalama.sayfaAyari(sayfa, boyut, NEWEST_FIRST));
-        return SayfaCevabi.of(randevular, randevu -> DtoMapper.randevuCevabi(randevu, Viewer.ADMIN, false));
+        var randevular = randevuRepository.odemeSorunlari(
+                EnumSet.of(OdemeDurumu.DISPUTED, OdemeDurumu.CHARGE_FAILED), Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE));
+        return SayfaCevabi.of(randevular, randevu -> DtoMapper.randevuCevabi(randevu, Goruntuleyen.ADMIN, false));
     }
 
     @Transactional
@@ -247,10 +247,10 @@ public class OdemeService {
             kalemleriDegistir(randevu, kalemler);
         }
         kalaniTahsilEt(randevu);
-        return DtoMapper.randevuCevabi(randevu, Viewer.ADMIN, false);
+        return DtoMapper.randevuCevabi(randevu, Goruntuleyen.ADMIN, false);
     }
 
-    private OdemeBaslatmaCevabi odemeFormuBaslat(Randevu randevu, OdemeTuru tur, BigDecimal tutar, ClientContext istemci) {
+    private OdemeBaslatmaCevabi odemeFormuBaslat(Randevu randevu, OdemeTuru tur, BigDecimal tutar, IstemciBilgisi istemci) {
         Kullanici musteri = randevu.getCustomer();
         Odeme odeme = yeniOdemeKaydi(randevu, tur, OdemeYontemi.CHECKOUT_FORM, tutar, istemci.ip());
         String callbackUrl = sonSlashSil(istemci.baseUrl()) + "/api/payments/callback/" + odeme.getConversationId();

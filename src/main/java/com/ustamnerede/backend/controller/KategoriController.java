@@ -7,7 +7,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,13 +26,8 @@ public class KategoriController {
     private final KategoriService kategoriService;
 
     @GetMapping
-    public List<KategoriCevabi> listele() {
-        return kategoriService.aktifKategoriler();
-    }
-
-    @GetMapping("/{id}")
-    public KategoriCevabi kategoriGetir(@PathVariable Long id) {
-        return kategoriService.aktifKategoriGetir(id);
+    public List<KategoriCevabi> kategoriler() {
+        return kategoriService.kategoriler();
     }
 
     @PostMapping
@@ -47,12 +41,5 @@ public class KategoriController {
     @PreAuthorize("hasRole('ADMIN')")
     public KategoriCevabi kategoriGuncelle(@PathVariable Long id, @Valid @RequestBody KategoriIstegi istek) {
         return kategoriService.kategoriGuncelle(id, istek);
-    }
-
-    @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void kategoriSil(@PathVariable Long id) {
-        kategoriService.kategoriSil(id);
     }
 }
