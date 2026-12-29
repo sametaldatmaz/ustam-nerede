@@ -11,7 +11,6 @@ import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 
@@ -79,7 +78,7 @@ class ReviewRepositoryTest extends RepositoryTestSupport {
 
         assertThat(ozet.count()).isEqualTo(3);
         assertThat(ozet.average()).isEqualTo(4.0);
-        assertThat(yorumRepository.yorumlar(usta.getId(), Pageable.unpaged())).hasSize(3);
+        assertThat(yorumRepository.yorumlar(usta.getId())).hasSize(3);
     }
 
     @Test

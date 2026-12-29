@@ -4,7 +4,7 @@ import com.ustamnerede.backend.config.AppProperties;
 import com.ustamnerede.backend.dto.request.UcretKalemiIstegi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
 import com.ustamnerede.backend.dto.response.OdemeBaslatmaCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.dto.response.OdemeAyarCevabi;
 import com.ustamnerede.backend.entity.Randevu;
 import com.ustamnerede.backend.entity.RandevuUcretKalemi;
@@ -28,7 +28,6 @@ import com.ustamnerede.backend.repository.OdemeRepository;
 import com.ustamnerede.backend.security.AktifKullaniciService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +46,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class OdemeService {
 
-    private static final Sort YENIDEN_ESKIYE = Sort.by(Sort.Order.desc("priceSubmittedAt"), Sort.Order.desc("id"));
 
     private final RandevuRepository randevuRepository;
     private final OdemeRepository odemeRepository;
@@ -226,14 +224,12 @@ public class OdemeService {
 
     @Transactional(readOnly = true)
     public List<Long> suresiDolanRandevular() {
-        return randevuRepository.suresiDolanlariBul(OdemeDurumu.AWAITING_APPROVAL, LocalDateTime.now(saat));
+        return randevuRepository.suresiDolanlariBul(LocalDateTime.now(saat));
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<RandevuCevabi> odemeSorunlari(int sayfa, int boyut) {
-        var randevular = randevuRepository.odemeSorunlari(
-                EnumSet.of(OdemeDurumu.DISPUTED, OdemeDurumu.CHARGE_FAILED), Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE));
-        return SayfaCevabi.of(randevular, randevu -> DtoMapper.randevuCevabi(randevu, Goruntuleyen.ADMIN, false));
+    public ListeCevabi<RandevuCevabi> odemeSorunlari() {
+        return ListeCevabi.of(randevuRepository.odemeSorunlari(), randevu -> DtoMapper.randevuCevabi(randevu, Goruntuleyen.ADMIN, false));
     }
 
     @Transactional

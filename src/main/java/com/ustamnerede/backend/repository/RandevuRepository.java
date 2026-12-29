@@ -5,8 +5,6 @@ import com.ustamnerede.backend.entity.enums.RandevuDurumu;
 import com.ustamnerede.backend.entity.enums.OdemeDurumu;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -24,12 +22,17 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
     Optional<Randevu> randevuGetir(@Param("id") Long id);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    @Query("select b from Randevu b where b.customer.id = :musteriId")
-    Page<Randevu> randevularim(@Param("musteriId") Long musteriId, Pageable pageable);
+    @Query("select b from Randevu b where b.customer.id = :musteriId order by b.scheduledAt desc, b.id desc")
+    List<Randevu> randevularim(@Param("musteriId") Long musteriId);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    @Query("select b from Randevu b where b.provider.id = :ustaId and (:durum is null or b.status = :durum)")
-    Page<Randevu> ustaRandevulari(@Param("ustaId") Long ustaId, @Param("durum") RandevuDurumu durum, Pageable pageable);
+    @Query("""
+            select b from Randevu b
+            where b.provider.id = :ustaId
+              and (:durum is null or b.status = :durum)
+            order by b.scheduledAt desc, b.id desc
+            """)
+    List<Randevu> ustaRandevulari(@Param("ustaId") Long ustaId, @Param("durum") RandevuDurumu durum);
 
     @Query("""
             select count(b) > 0 from Randevu b
@@ -46,8 +49,8 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
                            @Param("excludeId") Long haricId);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    @Query("select b from Randevu b where (:status is null or b.status = :status)")
-    Page<Randevu> randevular(@Param("status") RandevuDurumu durum, Pageable pageable);
+    @Query("select b from Randevu b order by b.createdAt desc")
+    List<Randevu> randevular();
 
     @Query("select new com.ustamnerede.backend.repository.DurumSayisi(b.status, count(b)) from Randevu b group by b.status")
     List<DurumSayisi> durumaGoreSay();
@@ -61,12 +64,16 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
     @Query("select b from Randevu b where b.id = :id")
     Optional<Randevu> kilitleyerekGetir(@Param("id") Long id);
 
-    @Query("select b.id from Randevu b where b.paymentStatus = :status and b.chargeDueAt <= :now")
-    List<Long> suresiDolanlariBul(@Param("status") OdemeDurumu durum, @Param("now") LocalDateTime simdi);
+    @Query("select b.id from Randevu b where b.paymentStatus = AWAITING_APPROVAL and b.chargeDueAt <= :now")
+    List<Long> suresiDolanlariBul(@Param("now") LocalDateTime simdi);
 
     boolean existsByCustomerIdAndPaymentStatus(Long musteriId, OdemeDurumu durum);
 
     @EntityGraph(attributePaths = {"customer", "provider", "provider.user", "category"})
-    @Query("select b from Randevu b where b.paymentStatus in :durumlar")
-    Page<Randevu> odemeSorunlari(@Param("durumlar") Collection<OdemeDurumu> durumlar, Pageable pageable);
+    @Query("""
+            select b from Randevu b
+            where b.paymentStatus in (DISPUTED, CHARGE_FAILED)
+            order by b.priceSubmittedAt desc, b.id desc
+            """)
+    List<Randevu> odemeSorunlari();
 }

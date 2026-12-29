@@ -62,7 +62,7 @@ function dugmeler(r) {
 
 async function listele() {
     const durum = document.getElementById("durum").value;
-    const sonuc = await api("GET", "/bookings/provider?size=50" + (durum ? "&status=" + durum : ""));
+    const sonuc = await api("GET", "/bookings/provider" + (durum ? "?status=" + durum : ""));
     goster("randevular", sonuc.content.map(r => randevuKutusu(r, r.customer, dugmeler(r))).join("")
         || "<p>Bu listede randevu yok.</p>");
 }

@@ -4,7 +4,7 @@ import com.ustamnerede.backend.dto.request.RandevuIptalIstegi;
 import com.ustamnerede.backend.dto.request.RandevuOlusturmaIstegi;
 import com.ustamnerede.backend.dto.request.RandevuDurumIstegi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.entity.enums.RandevuDurumu;
 import com.ustamnerede.backend.service.RandevuService;
 import jakarta.validation.Valid;
@@ -37,17 +37,14 @@ public class RandevuController {
 
     @GetMapping("/my")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public SayfaCevabi<RandevuCevabi> randevularim(@RequestParam(defaultValue = "0") int page,
-                                              @RequestParam(defaultValue = "20") int size) {
-        return randevuService.randevularim(page, size);
+    public ListeCevabi<RandevuCevabi> randevularim() {
+        return randevuService.randevularim();
     }
 
     @GetMapping("/provider")
     @PreAuthorize("hasRole('PROVIDER')")
-    public SayfaCevabi<RandevuCevabi> ustaRandevulari(@RequestParam(required = false) RandevuDurumu status,
-                                                     @RequestParam(defaultValue = "0") int page,
-                                                     @RequestParam(defaultValue = "20") int size) {
-        return randevuService.ustaRandevulari(status, page, size);
+    public ListeCevabi<RandevuCevabi> ustaRandevulari(@RequestParam(required = false) RandevuDurumu status) {
+        return randevuService.ustaRandevulari(status);
     }
 
     @GetMapping("/{id}")

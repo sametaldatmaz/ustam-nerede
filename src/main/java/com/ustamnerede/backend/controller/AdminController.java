@@ -8,12 +8,10 @@ import com.ustamnerede.backend.dto.response.AdminUstaCevabi;
 import com.ustamnerede.backend.dto.response.AdminOzetCevabi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
 import com.ustamnerede.backend.dto.response.KategoriCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.dto.response.KullaniciCevabi;
 import com.ustamnerede.backend.entity.UstaBelgesi;
-import com.ustamnerede.backend.entity.enums.RandevuDurumu;
 import com.ustamnerede.backend.entity.enums.BelgeTuru;
-import com.ustamnerede.backend.entity.enums.Rol;
 import com.ustamnerede.backend.service.AdminService;
 import com.ustamnerede.backend.service.KategoriService;
 import com.ustamnerede.backend.service.OdemeService;
@@ -29,7 +27,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -51,10 +48,8 @@ public class AdminController {
     }
 
     @GetMapping("/users")
-    public SayfaCevabi<KullaniciCevabi> kullanicilar(@RequestParam(required = false) Rol role,
-                                            @RequestParam(defaultValue = "0") int page,
-                                            @RequestParam(defaultValue = "20") int size) {
-        return adminService.kullanicilar(role, page, size);
+    public ListeCevabi<KullaniciCevabi> kullanicilar() {
+        return adminService.kullanicilar();
     }
 
     @PutMapping("/users/{id}/enabled")
@@ -63,10 +58,8 @@ public class AdminController {
     }
 
     @GetMapping("/providers")
-    public SayfaCevabi<AdminUstaCevabi> ustalar(@RequestParam(required = false) Boolean approved,
-                                                         @RequestParam(defaultValue = "0") int page,
-                                                         @RequestParam(defaultValue = "20") int size) {
-        return adminService.ustalar(approved, page, size);
+    public ListeCevabi<AdminUstaCevabi> ustalar() {
+        return adminService.ustalar();
     }
 
     @PutMapping("/providers/{id}/approval")
@@ -75,9 +68,8 @@ public class AdminController {
     }
 
     @GetMapping("/applications")
-    public SayfaCevabi<AdminBasvuruCevabi> basvurular(@RequestParam(defaultValue = "0") int page,
-                                                               @RequestParam(defaultValue = "20") int size) {
-        return basvuruService.basvurular(page, size);
+    public ListeCevabi<AdminBasvuruCevabi> basvurular() {
+        return basvuruService.basvurular();
     }
 
     @GetMapping("/providers/{id}/application")
@@ -100,16 +92,13 @@ public class AdminController {
     }
 
     @GetMapping("/bookings")
-    public SayfaCevabi<RandevuCevabi> randevular(@RequestParam(required = false) RandevuDurumu status,
-                                                  @RequestParam(defaultValue = "0") int page,
-                                                  @RequestParam(defaultValue = "20") int size) {
-        return adminService.randevular(status, page, size);
+    public ListeCevabi<RandevuCevabi> randevular() {
+        return adminService.randevular();
     }
 
     @GetMapping("/payments/issues")
-    public SayfaCevabi<RandevuCevabi> odemeSorunlari(@RequestParam(defaultValue = "0") int page,
-                                                       @RequestParam(defaultValue = "20") int size) {
-        return odemeService.odemeSorunlari(page, size);
+    public ListeCevabi<RandevuCevabi> odemeSorunlari() {
+        return odemeService.odemeSorunlari();
     }
 
     @PostMapping("/payments/bookings/{id}/resolve")

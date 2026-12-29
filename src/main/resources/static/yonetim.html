@@ -95,12 +95,12 @@ function onayDugmeleri(kayit) {
 async function listele() {
     const [o, basvurular, ustalar, kullanicilar, kategoriler, randevular, sorunlar] = await Promise.all([
         api("GET", "/admin/stats"),
-        api("GET", "/admin/applications?size=50"),
-        api("GET", "/admin/providers?size=50"),
-        api("GET", "/admin/users?size=50"),
+        api("GET", "/admin/applications"),
+        api("GET", "/admin/providers"),
+        api("GET", "/admin/users"),
         api("GET", "/admin/categories"),
-        api("GET", "/admin/bookings?size=50"),
-        api("GET", "/admin/payments/issues?size=50")
+        api("GET", "/admin/bookings"),
+        api("GET", "/admin/payments/issues")
     ]);
     kategoriListesi = kategoriler;
 

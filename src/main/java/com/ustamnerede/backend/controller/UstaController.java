@@ -3,7 +3,7 @@ package com.ustamnerede.backend.controller;
 import com.ustamnerede.backend.dto.request.UstaBasvuruIstegi;
 import com.ustamnerede.backend.dto.request.UstaProfilIstegi;
 import com.ustamnerede.backend.dto.response.UstaProfilCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.dto.response.UstaBasvuruCevabi;
 import com.ustamnerede.backend.dto.response.UstaCevabi;
 import com.ustamnerede.backend.dto.response.YorumCevabi;
@@ -36,11 +36,9 @@ public class UstaController {
     private final UstaBasvuruService basvuruService;
 
     @GetMapping
-    public SayfaCevabi<UstaCevabi> ustaAra(@RequestParam(required = false) Long categoryId,
-                                                 @RequestParam(required = false) String city,
-                                                 @RequestParam(defaultValue = "0") int page,
-                                                 @RequestParam(defaultValue = "12") int size) {
-        return ustaService.ustaAra(categoryId, city, page, size);
+    public ListeCevabi<UstaCevabi> ustaAra(@RequestParam(required = false) Long categoryId,
+                                           @RequestParam(required = false) String city) {
+        return ustaService.ustaAra(categoryId, city);
     }
 
     @GetMapping("/me")
@@ -99,9 +97,7 @@ public class UstaController {
     }
 
     @GetMapping("/{id}/reviews")
-    public SayfaCevabi<YorumCevabi> yorumlar(@PathVariable Long id,
-                                                @RequestParam(defaultValue = "0") int page,
-                                                @RequestParam(defaultValue = "10") int size) {
-        return ustaService.yorumlar(id, page, size);
+    public ListeCevabi<YorumCevabi> yorumlar(@PathVariable Long id) {
+        return ustaService.yorumlar(id);
     }
 }

@@ -10,7 +10,6 @@ import com.ustamnerede.backend.entity.enums.Rol;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 
@@ -94,9 +93,9 @@ class BookingRepositoryTest extends RepositoryTestSupport {
         Randevu notMine = persistBooking(otherCustomer, otherProvider, kategori, TEN_AM, RandevuDurumu.PENDING);
         em.flush();
 
-        assertThat(randevuRepository.randevularim(musteri.getId(), Pageable.unpaged()))
+        assertThat(randevuRepository.randevularim(musteri.getId()))
                 .containsExactly(mine).doesNotContain(notMine);
-        assertThat(randevuRepository.ustaRandevulari(usta.getId(), null, Pageable.unpaged()))
+        assertThat(randevuRepository.ustaRandevulari(usta.getId(), null))
                 .containsExactly(mine).doesNotContain(notMine);
     }
 
@@ -107,7 +106,7 @@ class BookingRepositoryTest extends RepositoryTestSupport {
         em.flush();
 
         assertThat(randevuRepository.ustaRandevulari(
-                usta.getId(), RandevuDurumu.COMPLETED, Pageable.unpaged()))
+                usta.getId(), RandevuDurumu.COMPLETED))
                 .containsExactly(completed);
     }
 

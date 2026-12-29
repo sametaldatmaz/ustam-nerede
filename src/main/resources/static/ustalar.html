@@ -51,7 +51,7 @@ async function ustalariGetir() {
     const secilen = kategoriler.find(k => k.id === Number(kategori));
     document.getElementById("baslik").textContent = secilen ? secilen.name : "Ustalar";
 
-    const arama = new URLSearchParams({ size: 50 });
+    const arama = new URLSearchParams();
     if (kategori) arama.set("categoryId", kategori);
     if (il) arama.set("city", il);
 

@@ -189,9 +189,9 @@ class ApiIntegrationTest {
 
         approve(usta.id);
 
-        mvc.perform(get("/api/providers").param("categoryId", String.valueOf(electricId)).param("size", "50"))
+        mvc.perform(get("/api/providers").param("categoryId", String.valueOf(electricId)))
                 .andExpect(jsonPath("$.content[*].id", hasItem((int) usta.id)));
-        mvc.perform(get("/api/providers").param("categoryId", String.valueOf(categoryIdByName("Çilingir"))).param("size", "50"))
+        mvc.perform(get("/api/providers").param("categoryId", String.valueOf(categoryIdByName("Çilingir"))))
                 .andExpect(jsonPath("$.content[*].id", not(hasItem((int) usta.id))));
         mvc.perform(get("/api/providers/" + usta.id))
                 .andExpect(status().isOk())
@@ -285,7 +285,7 @@ class ApiIntegrationTest {
         byte[] shown = perform(get(adminDocument), adminToken, null).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsByteArray();
         assertThat(shown).isEqualTo(pdf);
-        perform(get("/api/admin/applications").param("size", "100"), adminToken, null)
+        perform(get("/api/admin/applications"), adminToken, null)
                 .andExpect(jsonPath("$.content[*].provider.profile.id", hasItem((int) id)));
 
         perform(put("/api/admin/providers/" + id + "/rejection"), token, "{\"reason\":\"x\"}").andExpect(status().isForbidden());
@@ -294,7 +294,7 @@ class ApiIntegrationTest {
         perform(get(mine), token, null)
                 .andExpect(jsonPath("$.status").value("REJECTED"))
                 .andExpect(jsonPath("$.reviewNote").value("Belge okunmuyor"));
-        perform(get("/api/admin/applications").param("size", "100"), adminToken, null)
+        perform(get("/api/admin/applications"), adminToken, null)
                 .andExpect(jsonPath("$.content[*].provider.profile.id", not(hasItem((int) id))));
 
         perform(put(mine), token, basvuru).andExpect(jsonPath("$.status").value("PENDING"));
@@ -438,7 +438,7 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalUsers").isNumber())
                 .andExpect(jsonPath("$.bookingsByStatus.PENDING").isNumber());
-        perform(get("/api/admin/providers").param("approved", "false"), adminToken, null)
+        perform(get("/api/admin/providers"), adminToken, null)
                 .andExpect(jsonPath("$.content[*].profile.id", hasItem((int) usta.id)));
     }
 

@@ -3,10 +3,11 @@ package com.ustamnerede.backend.service;
 import com.ustamnerede.backend.dto.response.AdminUstaCevabi;
 import com.ustamnerede.backend.dto.response.AdminOzetCevabi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.dto.response.KullaniciCevabi;
 import com.ustamnerede.backend.entity.Usta;
 import com.ustamnerede.backend.entity.Kullanici;
+import com.ustamnerede.backend.entity.Randevu;
 import com.ustamnerede.backend.entity.enums.RandevuDurumu;
 import com.ustamnerede.backend.entity.enums.Rol;
 import com.ustamnerede.backend.exception.ApiHatasi;
@@ -20,20 +21,17 @@ import com.ustamnerede.backend.repository.DurumSayisi;
 import com.ustamnerede.backend.repository.KullaniciRepository;
 import com.ustamnerede.backend.security.AktifKullaniciService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class AdminService {
-
-    private static final Sort YENIDEN_ESKIYE = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final KullaniciRepository kullaniciRepository;
     private final UstaRepository ustaRepository;
@@ -64,10 +62,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<KullaniciCevabi> kullanicilar(Rol role, int sayfa, int boyut) {
-        var pageable = Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE);
-        Page<Kullanici> kullanicilar = kullaniciRepository.kullanicilar(role, pageable);
-        return SayfaCevabi.of(kullanicilar, kullanici -> DtoMapper.kullaniciCevabi(kullanici, null));
+    public ListeCevabi<KullaniciCevabi> kullanicilar() {
+        return ListeCevabi.of(kullaniciRepository.kullanicilar(), kullanici -> DtoMapper.kullaniciCevabi(kullanici, null));
     }
 
     @Transactional
@@ -84,9 +80,8 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<AdminUstaCevabi> ustalar(Boolean onayli, int sayfa, int boyut) {
-        return SayfaCevabi.of(ustaRepository.ustalar(onayli, Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE)),
-                DtoMapper::adminUstaCevabi);
+    public ListeCevabi<AdminUstaCevabi> ustalar() {
+        return ListeCevabi.of(ustaRepository.ustalar(), DtoMapper::adminUstaCevabi);
     }
 
     @Transactional
@@ -101,12 +96,11 @@ public class AdminService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<RandevuCevabi> randevular(RandevuDurumu durum, int sayfa, int boyut) {
-        Page<com.ustamnerede.backend.entity.Randevu> randevular =
-                randevuRepository.randevular(durum, Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE));
+    public ListeCevabi<RandevuCevabi> randevular() {
+        List<Randevu> randevular = randevuRepository.randevular();
         Set<Long> reviewed = randevular.isEmpty() ? Set.of()
-                : yorumRepository.yorumlananRandevular(randevular.map(b -> b.getId()).getContent());
-        return SayfaCevabi.of(randevular,
+                : yorumRepository.yorumlananRandevular(randevular.stream().map(Randevu::getId).toList());
+        return ListeCevabi.of(randevular,
                 randevu -> DtoMapper.randevuCevabi(randevu, DtoMapper.Goruntuleyen.ADMIN, reviewed.contains(randevu.getId())));
     }
 }

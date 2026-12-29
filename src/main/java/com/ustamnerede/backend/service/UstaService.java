@@ -2,7 +2,7 @@ package com.ustamnerede.backend.service;
 
 import com.ustamnerede.backend.dto.request.UstaProfilIstegi;
 import com.ustamnerede.backend.dto.response.UstaProfilCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.dto.response.UstaCevabi;
 import com.ustamnerede.backend.dto.response.YorumCevabi;
 import com.ustamnerede.backend.entity.Kategori;
@@ -16,7 +16,6 @@ import com.ustamnerede.backend.repository.UstaRepository;
 import com.ustamnerede.backend.repository.YorumRepository;
 import com.ustamnerede.backend.security.AktifKullaniciService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,8 +28,6 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class UstaService {
 
-    private static final Sort PUANA_GORE = Sort.by(Sort.Order.desc("averageRating"), Sort.Order.desc("reviewCount"),
-            Sort.Order.asc("id"));
     private static final int EN_BUYUK_FOTOGRAF = 500 * 1024;
 
     private final UstaRepository ustaRepository;
@@ -40,10 +37,8 @@ public class UstaService {
     private final AktifKullaniciService aktifKullaniciService;
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<UstaCevabi> ustaAra(Long kategoriId, String il, int sayfa, int boyut) {
-        return SayfaCevabi.of(
-                ustaRepository.ustaAra(kategoriId, GirdiDuzenleyici.metinDuzenle(il), Sayfalama.sayfaAyari(sayfa, boyut, PUANA_GORE)),
-                DtoMapper::ustaCevabi);
+    public ListeCevabi<UstaCevabi> ustaAra(Long kategoriId, String il) {
+        return ListeCevabi.of(ustaRepository.ustaAra(kategoriId, GirdiDuzenleyici.metinDuzenle(il)), DtoMapper::ustaCevabi);
     }
 
     @Transactional(readOnly = true)
@@ -52,11 +47,9 @@ public class UstaService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<YorumCevabi> yorumlar(Long ustaId, int sayfa, int boyut) {
+    public ListeCevabi<YorumCevabi> yorumlar(Long ustaId) {
         listedekiUstayiBul(ustaId);
-        return SayfaCevabi.of(
-                yorumRepository.yorumlar(ustaId, Sayfalama.sayfaAyari(sayfa, boyut, Sort.by(Sort.Direction.DESC, "createdAt"))),
-                DtoMapper::yorumCevabi);
+        return ListeCevabi.of(yorumRepository.yorumlar(ustaId), DtoMapper::yorumCevabi);
     }
 
     @Transactional(readOnly = true)

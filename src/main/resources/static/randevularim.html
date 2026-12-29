@@ -67,7 +67,7 @@ function dugmeler(r) {
 }
 
 async function listele() {
-    const sonuc = await api("GET", "/bookings/my?size=50");
+    const sonuc = await api("GET", "/bookings/my");
     goster("randevular", sonuc.content.map(r => randevuKutusu(r, r.provider, dugmeler(r))).join("")
         || '<p>Henüz randevun yok. <a href="ustalar.html">Usta bul</a></p>');
 }

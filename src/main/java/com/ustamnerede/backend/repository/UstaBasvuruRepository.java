@@ -1,11 +1,11 @@
 package com.ustamnerede.backend.repository;
 
 import com.ustamnerede.backend.entity.UstaBasvurusu;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
 
 public interface UstaBasvuruRepository extends JpaRepository<UstaBasvurusu, Long> {
 
@@ -15,6 +15,7 @@ public interface UstaBasvuruRepository extends JpaRepository<UstaBasvurusu, Long
             where a.provider.approved = false
               and a.provider.user.enabled = true
               and a.reviewNote is null
+            order by a.submittedAt
             """)
-    Page<UstaBasvurusu> basvurular(Pageable pageable);
+    List<UstaBasvurusu> basvurular();
 }

@@ -6,7 +6,7 @@ import com.ustamnerede.backend.dto.request.RandevuOlusturmaIstegi;
 import com.ustamnerede.backend.dto.request.UcretKalemiIstegi;
 import com.ustamnerede.backend.dto.request.RandevuDurumIstegi;
 import com.ustamnerede.backend.dto.response.RandevuCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.entity.Adres;
 import com.ustamnerede.backend.entity.Randevu;
 import com.ustamnerede.backend.entity.Kategori;
@@ -23,8 +23,6 @@ import com.ustamnerede.backend.repository.UstaRepository;
 import com.ustamnerede.backend.repository.YorumRepository;
 import com.ustamnerede.backend.security.AktifKullaniciService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,7 +38,6 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class RandevuService {
 
-    private static final Sort YENIDEN_ESKIYE = Sort.by(Sort.Order.desc("scheduledAt"), Sort.Order.desc("id"));
     private static final Set<RandevuDurumu> USTANIN_SECEBILECEKLERI =
             EnumSet.of(RandevuDurumu.CONFIRMED, RandevuDurumu.REJECTED, RandevuDurumu.COMPLETED);
     private static final DateTimeFormatter TARIH_BICIMI = DateTimeFormatter.ofPattern("d MMMM yyyy HH:mm", Locale.forLanguageTag("tr"));
@@ -78,16 +75,15 @@ public class RandevuService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<RandevuCevabi> randevularim(int sayfa, int boyut) {
+    public ListeCevabi<RandevuCevabi> randevularim() {
         Kullanici musteri = aktifKullaniciService.kullaniciGetir();
-        return sayfayaCevir(randevuRepository.randevularim(musteri.getId(), Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE)), Goruntuleyen.CUSTOMER);
+        return listeyeCevir(randevuRepository.randevularim(musteri.getId()), Goruntuleyen.CUSTOMER);
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<RandevuCevabi> ustaRandevulari(RandevuDurumu durum, int sayfa, int boyut) {
+    public ListeCevabi<RandevuCevabi> ustaRandevulari(RandevuDurumu durum) {
         Usta usta = aktifKullaniciService.ustaProfiliGetir();
-        var pageable = Sayfalama.sayfaAyari(sayfa, boyut, YENIDEN_ESKIYE);
-        return sayfayaCevir(randevuRepository.ustaRandevulari(usta.getId(), durum, pageable), Goruntuleyen.PROVIDER);
+        return listeyeCevir(randevuRepository.ustaRandevulari(usta.getId(), durum), Goruntuleyen.PROVIDER);
     }
 
     @Transactional(readOnly = true)
@@ -242,10 +238,10 @@ public class RandevuService {
         throw ApiHatasi.yetkiYok("Bu randevuyu görüntüleme yetkiniz yok.");
     }
 
-    private SayfaCevabi<RandevuCevabi> sayfayaCevir(Page<Randevu> randevular, Goruntuleyen goruntuleyen) {
+    private ListeCevabi<RandevuCevabi> listeyeCevir(List<Randevu> randevular, Goruntuleyen goruntuleyen) {
         Set<Long> reviewed = randevular.isEmpty() ? Set.of()
-                : yorumRepository.yorumlananRandevular(randevular.map(Randevu::getId).getContent());
-        return SayfaCevabi.of(randevular, randevu -> DtoMapper.randevuCevabi(randevu, goruntuleyen, reviewed.contains(randevu.getId())));
+                : yorumRepository.yorumlananRandevular(randevular.stream().map(Randevu::getId).toList());
+        return ListeCevabi.of(randevular, randevu -> DtoMapper.randevuCevabi(randevu, goruntuleyen, reviewed.contains(randevu.getId())));
     }
 
     static String durumAdi(RandevuDurumu durum) {

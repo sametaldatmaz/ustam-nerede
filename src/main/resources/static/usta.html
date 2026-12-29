@@ -40,7 +40,7 @@ async function ustayiGetir() {
             ? `<a class="btn" href="randevu.html?usta=${u.id}">Randevu Al</a>`
             : '<p class="hata">Bu usta şu an müsait değil.</p>'}`);
 
-    const yorumlar = await api("GET", "/providers/" + id + "/reviews?size=50");
+    const yorumlar = await api("GET", "/providers/" + id + "/reviews");
     goster("yorumlar", yorumlar.content.map(y => `
         <div class="kutu">
             <b>★ ${y.rating}</b> <span class="soluk">${temizle(y.customerName)} · ${tarih(y.createdAt)}</span>

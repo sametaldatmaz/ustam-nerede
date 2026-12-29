@@ -2,7 +2,7 @@ package com.ustamnerede.backend.service;
 
 import com.ustamnerede.backend.dto.request.UstaBasvuruIstegi;
 import com.ustamnerede.backend.dto.response.AdminBasvuruCevabi;
-import com.ustamnerede.backend.dto.response.SayfaCevabi;
+import com.ustamnerede.backend.dto.response.ListeCevabi;
 import com.ustamnerede.backend.dto.response.UstaBasvuruCevabi;
 import com.ustamnerede.backend.entity.Kategori;
 import com.ustamnerede.backend.entity.UstaBasvurusu;
@@ -18,7 +18,6 @@ import com.ustamnerede.backend.repository.UstaBelgeRepository;
 import com.ustamnerede.backend.repository.UstaRepository;
 import com.ustamnerede.backend.security.AktifKullaniciService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -88,9 +87,8 @@ public class UstaBasvuruService {
     }
 
     @Transactional(readOnly = true)
-    public SayfaCevabi<AdminBasvuruCevabi> basvurular(int sayfa, int boyut) {
-        return SayfaCevabi.of(basvuruRepository.basvurular(Sayfalama.sayfaAyari(sayfa, boyut, Sort.by("submittedAt"))),
-                basvuru -> adminCevabinaCevir(basvuru.getProvider()));
+    public ListeCevabi<AdminBasvuruCevabi> basvurular() {
+        return ListeCevabi.of(basvuruRepository.basvurular(), basvuru -> adminCevabinaCevir(basvuru.getProvider()));
     }
 
     @Transactional(readOnly = true)

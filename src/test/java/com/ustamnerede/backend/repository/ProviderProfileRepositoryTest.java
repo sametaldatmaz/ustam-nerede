@@ -5,7 +5,6 @@ import com.ustamnerede.backend.entity.Usta;
 import jakarta.persistence.PersistenceException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Pageable;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -24,7 +23,7 @@ class ProviderProfileRepositoryTest extends RepositoryTestSupport {
         disabled.getUser().setEnabled(false);
         em.flush();
 
-        assertThat(ustaRepository.ustaAra(kategori.getId(), null, Pageable.unpaged()))
+        assertThat(ustaRepository.ustaAra(kategori.getId(), null))
                 .containsExactly(onayli)
                 .doesNotContain(pending, disabled);
         assertThat(ustaRepository.ustaGetir(onayli.getId())).isPresent();
@@ -41,11 +40,11 @@ class ProviderProfileRepositoryTest extends RepositoryTestSupport {
         Usta electrician = persistProvider("Test Ankara", true, electric);
         em.flush();
 
-        assertThat(ustaRepository.ustaAra(plumbing.getId(), null, Pageable.unpaged()))
+        assertThat(ustaRepository.ustaAra(plumbing.getId(), null))
                 .containsExactlyInAnyOrder(plumberA, plumberB);
-        assertThat(ustaRepository.ustaAra(electric.getId(), "Test Ankara", Pageable.unpaged()))
+        assertThat(ustaRepository.ustaAra(electric.getId(), "Test Ankara"))
                 .containsExactly(electrician);
-        assertThat(ustaRepository.ustaAra(null, "Test İzmir", Pageable.unpaged()))
+        assertThat(ustaRepository.ustaAra(null, "Test İzmir"))
                 .containsExactly(plumberB);
     }
 
@@ -56,7 +55,7 @@ class ProviderProfileRepositoryTest extends RepositoryTestSupport {
         retired.setActive(false);
         em.flush();
 
-        assertThat(ustaRepository.ustaAra(retired.getId(), null, Pageable.unpaged())).isEmpty();
+        assertThat(ustaRepository.ustaAra(retired.getId(), null)).isEmpty();
     }
 
     @Test
